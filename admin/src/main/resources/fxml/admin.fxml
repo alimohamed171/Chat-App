@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<VBox spacing="10" alignment="CENTER"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.iti.jets.admin.controller.AdminController">
+
+    <Label text="Registered Users"/>
+    <ListView fx:id="usersList"/>
+</VBox>

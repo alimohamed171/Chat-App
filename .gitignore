@@ -1,0 +1,10 @@
+/shelf/
+/workspace.xml
+**/target/
+**/db.properties/
+.idea/
+*.iml
+*.iws
+.mvn/wrapper/maven-wrapper.jar
+.env
+**/db.properties
