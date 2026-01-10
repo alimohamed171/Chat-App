@@ -3,11 +3,12 @@ package com.iti.jets.client.presentation.controllers;
 
 import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.common.model.dto.BaseResponse;
-import com.iti.jets.common.model.dto.UserRegistrationResponse;
 import com.iti.jets.common.model.dto.user.UserLoginRequest;
-import com.iti.jets.common.model.entity.User;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
 
 import java.rmi.RemoteException;
 
