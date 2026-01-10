@@ -16,7 +16,7 @@ import java.util.UUID;
 public class UserService {
 
     private final UserRepository userRepository;
-    private final String uploadDir = "uploads/profile_pics";
+    private final String uploadDir = "server/uploads/profile_pics";
 
 
     public UserService(UserRepository userRepository) {
