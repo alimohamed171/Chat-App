@@ -2,6 +2,9 @@ package com.iti.jets.server.service;
 
 import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.enums.UserStatus;
+import com.iti.jets.common.model.dto.BaseResponse;
+import com.iti.jets.common.model.dto.ResponseFactory;
+import com.iti.jets.common.model.dto.user.UserLoginRequest;
 import com.iti.jets.common.model.mapper.UserMapper;
 import com.iti.jets.server.repository.UserRepository;
 import com.iti.jets.common.model.dto.UserRegistrationRequest;
@@ -10,6 +13,7 @@ import com.iti.jets.common.model.entity.User;
 
 import java.io.*;
 import java.nio.file.Files;
+import java.util.Optional;
 import java.util.UUID;
 
 
@@ -23,6 +27,17 @@ public class UserService {
         this.userRepository = userRepository;
         File dir = new File(uploadDir);
         if (!dir.exists()) dir.mkdirs();
+    }
+
+    public BaseResponse<User> login(UserLoginRequest request) {
+
+        return userRepository.login(request)
+                .map(user -> ResponseFactory.success(user, "Login successful"))
+                .orElseGet(() -> {
+
+
+                    return ResponseFactory.failure("Invalid phone number or password");
+                });
     }
 
     public UserRegistrationResponse registerUserLogic(UserRegistrationRequest request) {

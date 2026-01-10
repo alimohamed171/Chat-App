@@ -10,8 +10,8 @@ import java.time.LocalDate;
 
 public class User implements Serializable {
 
-    //@Serial
-    //private static final long serialVersionUID = 1L;
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     // ===== Fields =====
     private int userId;
@@ -155,6 +155,24 @@ public class User implements Serializable {
     }
     public void setChatbotEnabled(boolean chatbotEnabled) {
         this.chatbotEnabled = chatbotEnabled;
+    }
+    @Override
+    public String toString() {
+        return "User{" +
+                "userId=" + userId +
+                ", phoneNumber='" + phoneNumber + '\'' +
+                ", userName='" + userName + '\'' +
+                ", passwordHash='" + passwordHash + '\'' +
+                ", email='" + email + '\'' +
+                ", gender=" + gender +
+                ", country='" + country + '\'' +
+                ", dateOfBirth=" + dateOfBirth +
+                ", bio='" + bio + '\'' +
+                ", profilePicturePath='" + profilePicturePath + '\'' +
+                ", userStatus=" + userStatus +
+                ", appearOffline=" + appearOffline +
+                ", chatbotEnabled=" + chatbotEnabled +
+                '}';
     }
 }
 

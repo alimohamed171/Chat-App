@@ -1,8 +1,13 @@
 package com.iti.jets.server.repository;
 
+import com.iti.jets.common.model.dto.user.UserLoginRequest;
 import com.iti.jets.common.model.entity.User;
 import com.iti.jets.server.config.DBConnection;
+import com.iti.jets.server.util.SqlMapper;
+
 import java.sql.*;
+import java.util.Objects;
+import java.util.Optional;
 
 public class UserRepository {
 
@@ -44,8 +49,7 @@ public class UserRepository {
                 return user;
             }
 
-        }
-        catch (SQLIntegrityConstraintViolationException e) {
+        } catch (SQLIntegrityConstraintViolationException e) {
             String msg = e.getMessage().toLowerCase();
             if (msg.contains("phone")) {
                 throw new RuntimeException("Phone number already exists");
@@ -55,17 +59,17 @@ public class UserRepository {
             }
             throw new RuntimeException("Duplicate value", e);
 
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             e.printStackTrace();
         }
 
         return null;
     }
+
     public boolean existsByEmail(String email) {
         String sql = "SELECT 1 FROM users WHERE email = ?";
         try (Connection conn = DBConnection.getConnection();
-            PreparedStatement stmt = conn.prepareStatement(sql)) {
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, email);
             ResultSet rs = stmt.executeQuery();
             return rs.next();
@@ -87,4 +91,99 @@ public class UserRepository {
             return false;
         }
     }
+
+    public Optional<User> login(UserLoginRequest request) {
+
+        String sql = """
+                    SELECT 
+                        user_id,
+                        phone_number,
+                        user_name,
+                        password_hash,
+                        email,
+                        gender,
+                        country,
+                        date_of_birth,
+                        bio,
+                        profile_picture,
+                        user_status,
+                        is_appear_offline,
+                        is_chatbot_enabled
+                    FROM users
+                    WHERE phone_number = ?
+                """;
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement stmt = con.prepareStatement(sql)) {
+
+            stmt.setString(1, request.getPhoneNumber());
+
+            ResultSet rs = stmt.executeQuery();
+
+            if (!rs.next()) {
+                System.out.println("server empty");
+
+                return Optional.empty();
+            }
+
+            String storedHash = rs.getString("password_hash");
+
+//            if (!BCrypt.checkpw(request.getPassword(), storedHash)) {
+//                return Optional.empty();
+//            }
+            if (!Objects.equals(storedHash, request.getPasswordHash())) {
+                System.out.println("server" + request.getPasswordHash());
+                System.out.println("server" + storedHash);
+                return Optional.empty();
+            }
+
+            User user = SqlMapper.mapToUser(rs);
+
+            System.out.println("server" + user);
+            return Optional.of(user);
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return Optional.empty();
+        }
+    }
+
+    public Optional<User> getUserById(int userId) {
+
+        String sql = """
+                    SELECT 
+                        user_id,
+                        phone_number,
+                        user_name,
+                        email,
+                        gender,
+                        country,
+                        date_of_birth,
+                        bio,
+                        profile_picture,
+                        user_status,
+                        is_appear_offline,
+                        is_chatbot_enabled
+                    FROM users
+                    WHERE user_id = ?
+                """;
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement stmt = con.prepareStatement(sql)) {
+
+            stmt.setInt(1, userId);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                return Optional.of(SqlMapper.mapToUser(rs));
+            }
+
+            return Optional.empty();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return Optional.empty();
+        }
+    }
+
 }
