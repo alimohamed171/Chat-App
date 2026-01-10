@@ -80,15 +80,15 @@ public class LoginController {
     }
 
 
-//    @FXML
-//    private void handleRegister() {
+    @FXML
+    private void handleRegister() {
 //        try {
 //            ClientMain.showRegister();
 //        } catch (Exception e) {
 //            errorLabel.setText("Error loading register page");
 //            errorLabel.setVisible(true);
 //        }
-//    }
+    }
 
     private void clearErrors() {
         errorLabel.setVisible(false);

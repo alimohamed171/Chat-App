@@ -114,11 +114,11 @@
             <HBox alignment="CENTER" spacing="4">
                 <Label text="Don't have an account?"
                        styleClass="form-subtitle"/>
-                <!--
+
                 <Button text="Sign Up"
                         styleClass="btn-link"
                         onAction="#handleRegister"/>
-                -->
+
             </HBox>
         </VBox>
     </VBox>
