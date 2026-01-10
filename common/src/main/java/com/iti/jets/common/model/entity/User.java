@@ -2,7 +2,6 @@ package com.iti.jets.common.model.entity;
 
 
 import com.iti.jets.common.enums.Gender;
-import com.iti.jets.common.enums.UserRole;
 import com.iti.jets.common.enums.UserStatus;
 
 import java.io.Serial;
@@ -20,7 +19,6 @@ public class User implements Serializable {
     private String userName;
     private String passwordHash;
     private String email;
-    private UserRole userRole = UserRole.USER;
     private Gender gender;
     private String country;
     private LocalDate dateOfBirth;
@@ -41,7 +39,6 @@ public class User implements Serializable {
                 String userName,
                 String passwordHash,
                 String email,
-                UserRole userRole,
                 Gender gender,
                 String country,
                 LocalDate dateOfBirth,
@@ -56,7 +53,6 @@ public class User implements Serializable {
         this.userName = userName;
         this.passwordHash = passwordHash;
         this.email = email;
-        this.userRole = userRole;
         this.gender = gender;
         this.country = country;
         this.dateOfBirth = dateOfBirth;
@@ -104,12 +100,6 @@ public class User implements Serializable {
         this.email = email;
     }
 
-    public UserRole getUserRole() {
-        return userRole;
-    }
-    public void setUserRole(UserRole userRole) {
-        this.userRole = userRole;
-    }
 
     public Gender getGender() {
         return gender;

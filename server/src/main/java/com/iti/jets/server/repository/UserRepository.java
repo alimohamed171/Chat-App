@@ -10,8 +10,8 @@ public class UserRepository {
         String sql = """
                 INSERT INTO users (
                 phone_number, user_name, password_hash, email, gender, country, date_of_birth, bio, profile_picture,
-                user_role, user_status, is_appear_offline, is_chatbot_enabled)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                user_status, is_appear_offline, is_chatbot_enabled)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
                 """;
 
         try (Connection conn = DBConnection.getInstance().getConnection();
@@ -35,11 +35,10 @@ public class UserRepository {
             stmt.setString(9, user.getProfilePicturePath());
 
 
-            stmt.setString(10, user.getUserRole() != null ? user.getUserRole().name() : "USER");
-            stmt.setString(11, user.getUserStatus() != null ? user.getUserStatus().name() : "AVAILABLE");
+            stmt.setString(10, user.getUserStatus() != null ? user.getUserStatus().name() : "AVAILABLE");
 
-            stmt.setBoolean(12, user.isAppearOffline());
-            stmt.setBoolean(13, user.isChatbotEnabled());
+            stmt.setBoolean(11, user.isAppearOffline());
+            stmt.setBoolean(12, user.isChatbotEnabled());
 
             int affectedRows = stmt.executeUpdate();
 
