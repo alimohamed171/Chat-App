@@ -2,6 +2,7 @@ package com.iti.jets.common.model.dto;
 
 import com.iti.jets.common.enums.Gender;
 
+import java.io.File;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDate;
@@ -10,6 +11,18 @@ public class UserRegistrationRequest implements Serializable {
 
     //@Serial
     //private static final long serialVersionUID = 1L;
+    private String phoneNumber;
+    private String userName;
+    private String passwordHash;
+    private String email;
+    private Gender gender;
+    private String country;
+    private LocalDate dateOfBirth;
+    private String bio;
+    private File profilePicturePath;
+
+
+
 
     public UserRegistrationRequest() {
     }
@@ -22,7 +35,7 @@ public class UserRegistrationRequest implements Serializable {
                                    String country,
                                    LocalDate dateOfBirth,
                                    String bio,
-                                   String profilePicturePath) {
+                                   File profilePicturePath) {
 
         this.phoneNumber = phoneNumber;
         this.userName = userName;
@@ -34,18 +47,6 @@ public class UserRegistrationRequest implements Serializable {
         this.bio = bio;
         this.profilePicturePath = profilePicturePath;
     }
-
-
-    private String phoneNumber;
-    private String userName;
-    private String passwordHash;
-    private String email;
-
-    private Gender gender;
-    private String country;
-    private LocalDate dateOfBirth;
-    private String bio;
-    private String profilePicturePath;
 
 
     public String getPhoneNumber() {
@@ -110,10 +111,10 @@ public class UserRegistrationRequest implements Serializable {
         this.bio = bio;
     }
 
-    public String getProfilePicturePath() {
+    public File getProfilePicturePath() {
         return profilePicturePath;
     }
-    public void setProfilePicture(String profilePicturePath) {
+    public void setProfilePicture(File profilePicturePath) {
         this.profilePicturePath = profilePicturePath;
     }
 }
