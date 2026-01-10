@@ -74,4 +74,17 @@ public class UserRepository {
             return false;
         }
     }
+
+    public boolean existsByPhoneNumber(String number) {
+        String sql = "SELECT 1 FROM users WHERE phone_number = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, number);
+            ResultSet rs = stmt.executeQuery();
+            return rs.next();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 }
