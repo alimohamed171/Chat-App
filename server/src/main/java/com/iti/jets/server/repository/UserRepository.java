@@ -9,12 +9,11 @@ public class UserRepository {
     public User save(User user) {
         String sql = """
                 INSERT INTO users (
-                phone_number, user_name, password_hash, email, gender, country, date_of_birth, bio, profile_picture,
-                user_status, is_appear_offline, is_chatbot_enabled)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                phone_number, user_name, password_hash, email, gender, country, date_of_birth, bio, profile_picture)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
                 """;
 
-        try (Connection conn = DBConnection.getInstance().getConnection();
+        try (Connection conn = DBConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             stmt.setString(1, user.getPhoneNumber());
@@ -34,12 +33,6 @@ public class UserRepository {
             stmt.setString(8, user.getBio());
             stmt.setString(9, user.getProfilePicturePath());
 
-
-            stmt.setString(10, user.getUserStatus() != null ? user.getUserStatus().name() : "AVAILABLE");
-
-            stmt.setBoolean(11, user.isAppearOffline());
-            stmt.setBoolean(12, user.isChatbotEnabled());
-
             int affectedRows = stmt.executeUpdate();
 
             if (affectedRows > 0) {
@@ -51,7 +44,19 @@ public class UserRepository {
                 return user;
             }
 
-        } catch (SQLException e) {
+        }
+        catch (SQLIntegrityConstraintViolationException e) {
+            String msg = e.getMessage().toLowerCase();
+            if (msg.contains("phone")) {
+                throw new RuntimeException("Phone number already exists");
+            }
+            if (msg.contains("email")) {
+                throw new RuntimeException("Email already exists");
+            }
+            throw new RuntimeException("Duplicate value", e);
+
+        }
+        catch (SQLException e) {
             e.printStackTrace();
         }
 
@@ -59,7 +64,7 @@ public class UserRepository {
     }
     public boolean existsByEmail(String email) {
         String sql = "SELECT 1 FROM users WHERE email = ?";
-        try (Connection conn = DBConnection.getInstance().getConnection();
+        try (Connection conn = DBConnection.getConnection();
             PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, email);
             ResultSet rs = stmt.executeQuery();
