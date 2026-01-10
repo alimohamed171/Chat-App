@@ -10,7 +10,7 @@ CREATE TABLE users (
     country VARCHAR(50) NULL,
     date_of_birth DATE NULL,
     bio TEXT,
-    profile_picture BLOB NULL,
+    profile_picture TEXT NULL,
     user_status ENUM('offline','available','busy','away')  NOT NULL DEFAULT 'available',
     is_appear_offline BOOLEAN  NOT NULL DEFAULT FALSE,		-- Real offline when statue = offline and appear_offline = false
     is_chatbot_enabled BOOLEAN  NOT NULL DEFAULT FALSE
@@ -46,7 +46,7 @@ CREATE TABLE chat_users (
 CREATE TABLE group_chats (
     group_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     group_name VARCHAR(100) NOT NULL,
-    group_picture BLOB NULL,
+    group_picture TEXT NULL,
     group_description TEXT NULL,
     admin_id INT UNSIGNED NOT NULL,
     chat_id INT UNSIGNED NOT NULL UNIQUE,
