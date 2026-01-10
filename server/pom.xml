@@ -11,7 +11,6 @@
     </parent>
 
     <artifactId>server</artifactId>
-    <version>1.0-SNAPSHOT</version>
     <name>server</name>
 
     <dependencies>
@@ -19,31 +18,29 @@
         <dependency>
             <groupId>com.iti.jets</groupId>
             <artifactId>common</artifactId>
-            <version>1.0-SNAPSHOT</version>
         </dependency>
 
+        <!-- Junit -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+        </dependency>
+
+        <!-- JDBC connection pool library -->
         <dependency>
             <groupId>com.zaxxer</groupId>
             <artifactId>HikariCP</artifactId>
             <version>5.1.0</version>
         </dependency>
 
-
         <!-- JDBC MySQL -->
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
-            <version>8.4.0</version>
-        </dependency>
-
-        <!-- JUnit -->
-        <dependency>
-            <groupId>junit</groupId>
-            <artifactId>junit</artifactId>
-            <version>3.8.1</version>
-            <scope>test</scope>
+            <version>9.5.0</version>
         </dependency>
     </dependencies>
+
     <build>
         <plugins>
             <plugin>
@@ -53,9 +50,7 @@
                 <configuration>
                     <mainClass>com.iti.jets.server.ServerMain</mainClass>
                 </configuration>
-
             </plugin>
         </plugins>
     </build>
-
 </project>
