@@ -6,12 +6,12 @@ CREATE TABLE users (
     user_name VARCHAR(100) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     email VARCHAR(255) UNIQUE NULL,
-    gender ENUM('male','female') NULL,
+    gender ENUM('MALE','FEMALE') NULL,
     country VARCHAR(50) NULL,
     date_of_birth DATE NULL,
     bio TEXT,
     profile_picture TEXT NULL,
-    user_status ENUM('offline','available','busy','away')  NOT NULL DEFAULT 'available',
+    user_status ENUM('OFFLINE','AVAILABLE','BUSY','AWAY')  NOT NULL DEFAULT 'AVAILABLE',
     is_appear_offline BOOLEAN  NOT NULL DEFAULT FALSE,		-- Real offline when statue = offline and appear_offline = false
     is_chatbot_enabled BOOLEAN  NOT NULL DEFAULT FALSE
 );
@@ -19,7 +19,7 @@ CREATE TABLE users (
 CREATE TABLE contacts (
     owner_id INT UNSIGNED NOT NULL,
     contact_user_id INT UNSIGNED NOT NULL,
-    invitation_status ENUM('pending','accepted','rejected') NULL,
+    invitation_status ENUM('PENDING','ACCEPTED','REJECTED') NULL,
     category VARCHAR(50) NULL,
     is_blocked BOOLEAN NOT NULL DEFAULT FALSE,
 
@@ -31,7 +31,7 @@ CREATE TABLE contacts (
 
 CREATE TABLE chat_rooms (
     chat_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    chat_type ENUM('direct','group') NOT NULL DEFAULT 'direct'
+    chat_type ENUM('DIRECT','GROUP') NOT NULL DEFAULT 'DIRECT'
 );
 
 CREATE TABLE chat_users (
@@ -59,7 +59,7 @@ CREATE TABLE messages (
     message_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     chat_id INT UNSIGNED NOT NULL,
     sender_id INT UNSIGNED NOT NULL,
-    message_type ENUM('text','file') NOT NULL DEFAULT 'text',
+    message_type ENUM('TEXT','FILE') NOT NULL DEFAULT 'TEXT',
     message_content TEXT NOT NULL,
     file_path VARCHAR(255),
     is_seen BOOLEAN NOT NULL DEFAULT FALSE,
@@ -74,7 +74,7 @@ CREATE TABLE notifications (
     notification_id INT AUTO_INCREMENT PRIMARY KEY,
     receiver_id INT UNSIGNED NOT NULL,
     sender_id INT UNSIGNED NULL,
-    notification_type ENUM('status','message','invitation') NOT NULL DEFAULT 'message',
+    notification_type ENUM('STATUS','MESSAGE','INVITATION') NOT NULL DEFAULT 'MESSAGE',
     content TEXT NOT NULL,
     message_id INT UNSIGNED NULL,
     is_read BOOLEAN DEFAULT FALSE,
