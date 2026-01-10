@@ -1,11 +1,15 @@
 package com.iti.jets.client.presentation.controllers;
 
 
+import com.iti.jets.client.network.RmiManager;
+import com.iti.jets.common.model.dto.BaseResponse;
+import com.iti.jets.common.model.dto.UserRegistrationResponse;
+import com.iti.jets.common.model.dto.user.UserLoginRequest;
+import com.iti.jets.common.model.entity.User;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
+
+import java.rmi.RemoteException;
 
 public class LoginController {
 
@@ -70,13 +74,24 @@ public class LoginController {
         if (!valid) {
             errorLabel.setVisible(true);
         }
+        try {
+            BaseResponse response =
+                    RmiManager.getInstance().getUserService().login(new UserLoginRequest(phone,password));
+            System.out.println(response);
 
-//        try {
-//            ClientMain.showChat();
-//        } catch (Exception e) {
-//            errorLabel.setText("Error loading chat");
-//            errorLabel.setVisible(true);
-//        }
+
+            if (response.isSuccess()) {
+//                showAlert(Alert.AlertType.INFORMATION, "Success", response.getMessage());
+                System.out.println(response.getData());
+            } else {
+//                showAlert(Alert.AlertType.ERROR, "Registration Failed", response.getMessage());
+            }
+
+        } catch (RemoteException e) {
+            e.printStackTrace();
+//            showAlert(Alert.AlertType.ERROR, "Connection Error", "Could not reach server.");
+        }
+
     }
 
 
