@@ -10,6 +10,7 @@ import com.iti.jets.server.repository.UserRepository;
 import com.iti.jets.common.model.dto.UserRegistrationRequest;
 import com.iti.jets.common.model.dto.UserRegistrationResponse;
 import com.iti.jets.common.model.entity.User;
+import com.iti.jets.server.security.PasswordHasher;
 
 import java.io.*;
 import java.nio.file.Files;
@@ -106,7 +107,7 @@ public class UserService {
         }
 
 
-
+        request.setPasswordHash(PasswordHasher.hash(request.getPasswordHash()));
         User newUser = UserMapper.INSTANCE.toUser(request);
 
 
