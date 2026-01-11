@@ -1,6 +1,7 @@
 package com.iti.jets.client.presentation.controllers;
 
 
+import com.iti.jets.client.ClientMain;
 import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.common.model.dto.BaseResponse;
 import com.iti.jets.common.model.dto.user.UserLoginRequest;
@@ -98,12 +99,12 @@ public class LoginController {
 
     @FXML
     private void handleRegister() {
-//        try {
-//            ClientMain.showRegister();
-//        } catch (Exception e) {
-//            errorLabel.setText("Error loading register page");
-//            errorLabel.setVisible(true);
-//        }
+        try {
+            ClientMain.showRegister();
+        } catch (Exception e) {
+            errorLabel.setText("Error loading register page");
+            errorLabel.setVisible(true);
+        }
     }
 
     private void clearErrors() {

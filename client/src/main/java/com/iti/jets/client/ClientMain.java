@@ -8,31 +8,38 @@ import javafx.stage.Stage;
 
 public class ClientMain extends Application {
 
-//    @Override
-//    public void start(Stage stage) throws Exception {
-//        FXMLLoader loader = new FXMLLoader(
-//                getClass().getResource("/fxml/register.fxml")
-//        );
-//
-//        Scene scene = new Scene(loader.load(), 400, 300);
-//        stage.setTitle("User Client - Register");
-//        stage.setScene(scene);
-//        stage.show();
-//    }
-
     private static Stage primaryStage;
 
     @Override
     public void start(Stage stage) throws Exception {
         primaryStage = stage;
-        showLogin();
+        showLogin(); // default screen
     }
 
+
     public static void showLogin() throws Exception {
-        Parent root = FXMLLoader.load(ClientMain.class.getResource("/fxml/Login.fxml"));
+        loadScene(
+                "/fxml/Login.fxml",
+                "ChatApp - Login"
+        );
+    }
+
+    public static void showRegister() throws Exception {
+        loadScene(
+                "/fxml/register.fxml",
+                "ChatApp - Register"
+        );
+    }
+
+    private static void loadScene(String fxml, String title) throws Exception {
+        Parent root = FXMLLoader.load(ClientMain.class.getResource(fxml));
         Scene scene = new Scene(root, 900, 600);
-        scene.getStylesheets().add(ClientMain.class.getResource("/styles/styles.css").toExternalForm());
-        primaryStage.setTitle("ChatApp - Login");
+        scene.getStylesheets().add(
+                ClientMain.class
+                        .getResource("/styles/styles.css")
+                        .toExternalForm()
+        );
+        primaryStage.setTitle(title);
         primaryStage.setScene(scene);
         primaryStage.show();
     }
