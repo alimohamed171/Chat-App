@@ -2,10 +2,10 @@ package com.iti.jets.client.presentation.controllers;
 
 import com.iti.jets.client.ClientMain;
 import com.iti.jets.client.network.RmiManager;
+import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.model.dto.UserRegistrationRequest;
 import com.iti.jets.common.model.dto.UserRegistrationResponse;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -15,9 +15,11 @@ import javafx.stage.FileChooser;
 
 import java.io.File;
 import java.rmi.RemoteException;
+import java.time.LocalDate;
 
 public class RegisterController {
 
+    public Button nextButton;
     @FXML
     private VBox step1;
     @FXML
@@ -39,9 +41,9 @@ public class RegisterController {
     @FXML
     private TextField emailField;
     @FXML
-    private ComboBox<String> genderCombo;
+    private ComboBox<Gender> genderCombo;
     @FXML
-    private ComboBox<String> countryCombo;
+    private ComboBox<Countries> countryCombo;
     @FXML
     private DatePicker birthDatePicker;
     @FXML
@@ -57,10 +59,8 @@ public class RegisterController {
 
     @FXML
     public void initialize() {
-        genderCombo.getItems().addAll("Male", "Female");
-        countryCombo.getItems().addAll(
-                "Egypt", "USA", "UK", "Germany", "France", "Other"
-        );
+        genderCombo.getItems().setAll(Gender.values());
+        countryCombo.getItems().addAll(Countries.values());
         showStep(1);
     }
 
@@ -119,9 +119,34 @@ public class RegisterController {
             showError("Please enter a valid email address");
             return false;
         }
+        if(genderCombo.getValue() == null)
+        {
+            showError("Gender is required");
+            return false;
+        }
+
         return true;
     }
-
+    private boolean validateStep3()
+    {
+        if(countryCombo.getValue() == null)
+        {
+            showError("Country is required");
+            return false;
+        }
+        if (birthDatePicker.getValue() == null)
+        {
+            showError("Birth Date is required");
+            return false;
+        }
+        LocalDate today = LocalDate.now();
+        if(birthDatePicker.getValue().isAfter(today.minusYears(3)))
+        {
+            showError("Age must be greater than 3 years");
+            return false;
+        }
+        return true;
+    }
 
     @FXML
     private void handleNext() {
@@ -137,7 +162,8 @@ public class RegisterController {
                 showStep(3);
             }
         } else {
-            handleRegister();
+            if (validateStep3())
+                handleRegister();
         }
     }
 
@@ -161,6 +187,7 @@ public class RegisterController {
         step3.setManaged(step == 3);
 
         stepLabel.setText("Step " + step + " of 3");
+        nextButton.setText(step == 3 ? "Submit" : "Next");
     }
 
     @FXML
@@ -179,11 +206,11 @@ public class RegisterController {
                 usernameField.getText(),
                 passwordField.getText(),
                 emailField.getText(),
-                mapGender(genderCombo.getValue()),
-                countryCombo.getValue(),
+                genderCombo.getValue(),
+                countryCombo.getValue().toString(),
                 birthDatePicker.getValue(),
                 bioArea.getText(),
-                selectedProfilePicture // profile picture ignored for now
+                selectedProfilePicture
         );
 
         try {
@@ -194,19 +221,17 @@ public class RegisterController {
 
             if (response.isSuccess()) {
                 showAlert(Alert.AlertType.INFORMATION, "Success", response.getMessage());
+                handleLogin();
             } else {
                 showError(response.getMessage());
             }
 
         } catch (RemoteException e) {
+            System.out.println(e.getMessage());
             showError("Could not reach server");
         }
     }
 
-    private Gender mapGender(String value) {
-        if (value == null) return null;
-        return Gender.valueOf(value.toUpperCase());
-    }
 
 
     private void showError(String msg) {
