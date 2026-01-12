@@ -1,7 +1,6 @@
 package com.iti.jets.server.service;
 
 import com.iti.jets.common.enums.Gender;
-import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.model.dto.BaseResponse;
 import com.iti.jets.common.model.dto.ResponseFactory;
 import com.iti.jets.common.model.dto.user.UserLoginRequest;
@@ -13,8 +12,7 @@ import com.iti.jets.common.model.entity.User;
 import com.iti.jets.server.security.PasswordHasher;
 
 import java.io.*;
-import java.nio.file.Files;
-import java.util.Optional;
+import java.time.LocalDate;
 import java.util.UUID;
 
 
@@ -75,32 +73,51 @@ public class UserService {
             response.setMessage("Password too weak");
             return response;
         }
-
-        if (request.getEmail() != null && !request.getEmail().isBlank()) {
-            if (!request.getEmail().matches("^[\\w.-]+@[\\w.-]+\\.\\w+$")) {
-                response.setMessage("Invalid email format");
-                return response;
-            }
-            if (userRepository.existsByEmail(request.getEmail())) {
-                response.setMessage("Email already exists");
-                return response;
-            }
+        if (request.getEmail() == null || !request.getEmail().isBlank()) {
+            response.setMessage("Email is required");
+            return response;
         }
-
-        if (request.getGender() != null) {
-            try {
-                Gender.valueOf(request.getGender().toString().toUpperCase());
-            } catch (IllegalArgumentException e) {
-                response.setMessage("Invalid gender");
-                return response;
-            }
+        if (!request.getEmail().matches("^[\\w.-]+@[\\w.-]+\\.\\w+$")) {
+            response.setMessage("Invalid email format");
+            return response;
         }
-
-        if (request.getCountry() != null && request.getCountry().length() > 50) {
-            response.setMessage("Country name too long");
+        if (userRepository.existsByEmail(request.getEmail())) {
+            response.setMessage("Email already exists");
             return response;
         }
 
+        if (request.getGender() == null) {
+            response.setMessage("Gender is required");
+            return response;
+        }
+        try {
+            Gender.valueOf(request.getGender().toString().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            response.setMessage("Invalid gender");
+            return response;
+        }
+
+        if (request.getCountry() == null) {
+            response.setMessage("Country is required");
+            return response;
+        }
+        try {
+            Gender.valueOf(request.getCountry().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            response.setMessage("Invalid Country");
+            return response;
+        }
+        if (request.getDateOfBirth() == null)
+        {
+            response.setMessage("Birth Date is required");
+            return response;
+        }
+        LocalDate today = LocalDate.now();
+        if(request.getDateOfBirth().isAfter(today.minusYears(3)))
+        {
+            response.setMessage("Age must be greater than 3 years");
+            return response;
+        }
         if (request.getBio() != null && request.getBio().length() > 200) {
             response.setMessage("Bio too long");
             return response;
