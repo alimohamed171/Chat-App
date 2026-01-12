@@ -1,44 +1,52 @@
 package com.iti.jets.client.presentation.controllers;
 
-
 import com.iti.jets.client.ClientMain;
 import com.iti.jets.client.network.RmiManager;
+import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.common.model.dto.response.BaseResponse;
 import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
 import com.iti.jets.common.model.entity.User;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 
 import java.rmi.RemoteException;
 
 public class LoginController {
+
+    private static final String PHONE_REGEX = "\\+?[0-9]{10,15}";
+    private static final String INPUT_ERROR_CLASS = "input-error";
 
     @FXML
     private TextField phoneField;
 
     @FXML
     private PasswordField passwordField;
-    @FXML
-    private TextField passwordVisibleField;
 
     @FXML
-    private Label errorLabel;
+    private TextField passwordVisibleField;
 
     @FXML
     private Button signInButton;
 
     @FXML
     private void initialize() {
+        setupPasswordVisibilityBinding();
+        setupSignInButtonBinding();
+    }
+
+    /**
+     * Sets up bidirectional binding between password field and visible password field
+     */
+    private void setupPasswordVisibilityBinding() {
         passwordVisibleField.managedProperty().bind(passwordVisibleField.visibleProperty());
         passwordField.managedProperty().bind(passwordField.visibleProperty());
-
         passwordVisibleField.textProperty().bindBidirectional(passwordField.textProperty());
+    }
 
-        errorLabel.setVisible(false);
-
+    /**
+     * Disables sign-in button when phone or password is empty
+     */
+    private void setupSignInButtonBinding() {
         signInButton.disableProperty().bind(
                 phoneField.textProperty().isEmpty()
                         .or(passwordField.textProperty().isEmpty())
@@ -47,78 +55,128 @@ public class LoginController {
 
     @FXML
     private void handleLogin() {
-
         clearErrors();
 
         String phone = phoneField.getText().trim();
         String password = passwordField.getText();
 
-        boolean valid = true;
-
-        if (phone.isEmpty()) {
-            phoneField.getStyleClass().add("input-error");
-            errorLabel.setText("Phone number is required");
-            valid = false;
+        // Validate inputs
+        if (!validateInputs(phone, password)) {
+            return;
         }
 
-        else if (!phone.matches("\\+?[0-9]{10,15}")) {
-            phoneField.getStyleClass().add("input-error");
-            errorLabel.setText("Invalid phone number");
-            valid = false;
+        // Attempt login
+        performLogin(phone, password);
+    }
+
+    /**
+     * Validates phone and password inputs
+     * @return true if all inputs are valid, false otherwise
+     */
+    private boolean validateInputs(String phone, String password) {
+        if (phone.isEmpty()) {
+            markFieldAsError(phoneField);
+            AlertFactory.showError("Phone number is required");
+            return false;
+        }
+
+        if (!phone.matches(PHONE_REGEX)) {
+            markFieldAsError(phoneField);
+            AlertFactory.showError("Invalid phone number format");
+            return false;
         }
 
         if (password.isEmpty()) {
-            passwordField.getStyleClass().add("input-error");
-            passwordVisibleField.getStyleClass().add("input-error");
-            errorLabel.setText("Password is required");
-            valid = false;
+            markFieldAsError(passwordField);
+            markFieldAsError(passwordVisibleField);
+            AlertFactory.showError("Password is required");
+            return false;
         }
 
-        if (!valid) {
-            errorLabel.setVisible(true);
-        }
+        return true;
+    }
+
+    /**
+     * Performs the login operation via RMI
+     */
+    private void performLogin(String phone, String password) {
         try {
-            BaseResponse<User> response =
-                    RmiManager.getInstance().getUserService().login(new UserLoginRequest(phone,password));
-            System.out.println(response);
-
-
-            if (response.isSuccess()) {
-//                showAlert(Alert.AlertType.INFORMATION, "Success", response.getMessage());
-                System.out.println(response.getData());
-            } else {
-//                showAlert(Alert.AlertType.ERROR, "Registration Failed", response.getMessage());
+            // Check RMI connection
+            if (RmiManager.getInstance().getUserService() == null) {
+                AlertFactory.showError("Connection Error: Failed to connect to server");
+                return;
             }
+
+            // Send login request
+            BaseResponse<User> response = RmiManager.getInstance()
+                    .getUserService()
+                    .login(new UserLoginRequest(phone, password));
+
+            // Handle response
+            handleLoginResponse(response);
 
         } catch (RemoteException e) {
             e.printStackTrace();
-//            showAlert(Alert.AlertType.ERROR, "Connection Error", "Could not reach server.");
+            AlertFactory.showError("Connection Error: Failed to connect to server");
+        } catch (Exception e) {
+            e.printStackTrace();
+            AlertFactory.showError("An unexpected error occurred. Please try again.");
         }
-
     }
 
+    /**
+     * Handles the login response from server
+     */
+    private void handleLoginResponse(BaseResponse<User> response) {
+        if (response == null) {
+            AlertFactory.showError("Invalid server response");
+            return;
+        }
+
+        if (response.isSuccess()) {
+            User user = response.getData();
+            if (user != null) {
+                AlertFactory.showSuccess("Welcome " + user.getUserName());
+            } else {
+                AlertFactory.showError("User data not received from server");
+            }
+        } else {
+            AlertFactory.showError(response.getMessage());
+        }
+    }
 
     @FXML
     private void handleRegister() {
         try {
             ClientMain.showRegister();
         } catch (Exception e) {
-            errorLabel.setText("Error loading register page");
-            errorLabel.setVisible(true);
+            e.printStackTrace();
+            AlertFactory.showError("Error loading register page");
         }
     }
 
+    /**
+     * Clears error styling from input fields
+     */
     private void clearErrors() {
-        errorLabel.setVisible(false);
-        phoneField.getStyleClass().remove("input-error");
-        passwordField.getStyleClass().remove("input-error");
-        passwordVisibleField.getStyleClass().remove("input-error");
+        phoneField.getStyleClass().remove(INPUT_ERROR_CLASS);
+        passwordField.getStyleClass().remove(INPUT_ERROR_CLASS);
+        passwordVisibleField.getStyleClass().remove(INPUT_ERROR_CLASS);
+    }
+
+    /**
+     * Marks a field as having an error
+     */
+    private void markFieldAsError(TextInputControl field) {
+        if (!field.getStyleClass().contains(INPUT_ERROR_CLASS)) {
+            field.getStyleClass().add(INPUT_ERROR_CLASS);
+        }
     }
 
     @FXML
     private void togglePasswordVisibility() {
-        boolean show = passwordVisibleField.isVisible();
-        passwordVisibleField.setVisible(!show);
-        passwordField.setVisible(show);
+        boolean isPasswordFieldVisible = passwordField.isVisible();
+        passwordField.setVisible(!isPasswordFieldVisible);
+        passwordVisibleField.setVisible(isPasswordFieldVisible);
     }
 }
