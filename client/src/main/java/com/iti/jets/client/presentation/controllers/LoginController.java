@@ -64,7 +64,6 @@ public class LoginController {
         if (!validateInputs(phone, password)) {
             return;
         }
-
         // Attempt login
         performLogin(phone, password);
     }
@@ -137,6 +136,13 @@ public class LoginController {
             User user = response.getData();
             if (user != null) {
                 AlertFactory.showSuccess("Welcome " + user.getUserName());
+                // Switching to chat room scene
+                try {
+                    ClientMain.showChat();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    AlertFactory.showError("Error loading register page");
+                }
             } else {
                 AlertFactory.showError("User data not received from server");
             }
