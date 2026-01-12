@@ -33,13 +33,18 @@ public class UserService {
 
     public BaseResponse<User> login(UserLoginRequest request) {
 
+        // Validate request
+        if (request == null || request.getPhoneNumber() == null || request.getPhoneNumber().isEmpty()) {
+            return ResponseFactory.failure("Phone number is required");
+        }
+
+        if (request.getPasswordHash() == null || request.getPasswordHash().isEmpty()) {
+            return ResponseFactory.failure("Password is required");
+        }
+
         return userRepository.login(request)
                 .map(user -> ResponseFactory.success(user, "Login successful"))
-                .orElseGet(() -> {
-
-
-                    return ResponseFactory.failure("Invalid phone number or password");
-                });
+                .orElseGet(() -> ResponseFactory.failure("Invalid phone number or password"));
     }
 
     public BaseResponse<Integer> registerUserLogic(UserRegistrationRequest request) {

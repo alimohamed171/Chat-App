@@ -3,9 +3,6 @@ package com.iti.jets.client.util;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.ButtonType;
-import javafx.scene.control.Label;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 
 /**
  * Utility class for showing JavaFX alerts in a unified way.
