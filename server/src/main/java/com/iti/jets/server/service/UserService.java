@@ -1,5 +1,6 @@
 package com.iti.jets.server.service;
 
+import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.model.dto.BaseResponse;
 import com.iti.jets.common.model.dto.ResponseFactory;
@@ -73,7 +74,7 @@ public class UserService {
             response.setMessage("Password too weak");
             return response;
         }
-        if (request.getEmail() == null || !request.getEmail().isBlank()) {
+        if (request.getEmail() == null || request.getEmail().isBlank()) {
             response.setMessage("Email is required");
             return response;
         }
@@ -102,7 +103,7 @@ public class UserService {
             return response;
         }
         try {
-            Gender.valueOf(request.getCountry().toUpperCase());
+            Countries.valueOf(request.getCountry());
         } catch (IllegalArgumentException e) {
             response.setMessage("Invalid Country");
             return response;
@@ -128,7 +129,7 @@ public class UserService {
         User newUser = UserMapper.INSTANCE.toUser(request);
 
 
-        String picPath = uploadProfilePicture(request.getProfilePicturePath());
+        String picPath = uploadProfilePicture(request.getProfilePictureFile());
 
         if (picPath != null) {
             if (picPath.startsWith("Error:")) {
@@ -198,12 +199,4 @@ public class UserService {
         }
     }
 
-
-
 }
-
-
-
-
-
-

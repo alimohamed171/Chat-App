@@ -210,6 +210,7 @@ public class RegisterController {
                 countryCombo.getValue().toString(),
                 birthDatePicker.getValue(),
                 bioArea.getText(),
+                null,
                 selectedProfilePicture
         );
 
