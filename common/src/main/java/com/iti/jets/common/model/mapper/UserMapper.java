@@ -15,7 +15,4 @@ public interface UserMapper {
 
     User toUser(UserRegistrationRequest dto);
 
-    default String map(File file) {
-        return file != null ? file.getAbsolutePath() : null;
-    }
 }

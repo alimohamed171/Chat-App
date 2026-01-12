@@ -19,7 +19,8 @@ public class UserRegistrationRequest implements Serializable {
     private String country;
     private LocalDate dateOfBirth;
     private String bio;
-    private File profilePicturePath;
+    private String profilePicturePath;
+    private File profilePictureFile;
 
 
 
@@ -35,7 +36,8 @@ public class UserRegistrationRequest implements Serializable {
                                    String country,
                                    LocalDate dateOfBirth,
                                    String bio,
-                                   File profilePicturePath) {
+                                   String profilePicturePath,
+                                   File profilePictureFile) {
 
         this.phoneNumber = phoneNumber;
         this.userName = userName;
@@ -46,6 +48,8 @@ public class UserRegistrationRequest implements Serializable {
         this.dateOfBirth = dateOfBirth;
         this.bio = bio;
         this.profilePicturePath = profilePicturePath;
+        this.profilePictureFile = profilePictureFile;
+
     }
 
 
@@ -111,10 +115,16 @@ public class UserRegistrationRequest implements Serializable {
         this.bio = bio;
     }
 
-    public File getProfilePicturePath() {
+    public String getProfilePicturePath() {
         return profilePicturePath;
     }
-    public void setProfilePicture(File profilePicturePath) {
+    public void setProfilePicture(String profilePicturePath) {
         this.profilePicturePath = profilePicturePath;
+    }
+    public File getProfilePictureFile() {
+        return profilePictureFile;
+    }
+    public void setProfilePictureFile(File profilePictureFile) {
+        this.profilePictureFile = profilePictureFile;
     }
 }
