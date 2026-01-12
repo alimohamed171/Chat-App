@@ -5,6 +5,7 @@ import com.iti.jets.client.ClientMain;
 import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.common.model.dto.BaseResponse;
 import com.iti.jets.common.model.dto.user.UserLoginRequest;
+import com.iti.jets.common.model.entity.User;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -77,7 +78,7 @@ public class LoginController {
             errorLabel.setVisible(true);
         }
         try {
-            BaseResponse response =
+            BaseResponse<User> response =
                     RmiManager.getInstance().getUserService().login(new UserLoginRequest(phone,password));
             System.out.println(response);
 

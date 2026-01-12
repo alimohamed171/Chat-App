@@ -4,15 +4,17 @@ import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.model.dto.BaseResponse;
 import com.iti.jets.common.model.dto.ResponseFactory;
+import com.iti.jets.common.model.dto.UserRegistrationRequest;
 import com.iti.jets.common.model.dto.user.UserLoginRequest;
+import com.iti.jets.common.model.entity.User;
 import com.iti.jets.common.model.mapper.UserMapper;
 import com.iti.jets.server.repository.UserRepository;
-import com.iti.jets.common.model.dto.UserRegistrationRequest;
-import com.iti.jets.common.model.dto.UserRegistrationResponse;
-import com.iti.jets.common.model.entity.User;
 import com.iti.jets.server.security.PasswordHasher;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -40,118 +42,104 @@ public class UserService {
                 });
     }
 
-    public UserRegistrationResponse registerUserLogic(UserRegistrationRequest request) {
-
-        UserRegistrationResponse response = new UserRegistrationResponse(false, "", -1);
+    public BaseResponse<Integer> registerUserLogic(UserRegistrationRequest request) {
 
         if (request.getPhoneNumber() == null || request.getPhoneNumber().isBlank()) {
-            response.setMessage("Phone number is required");
-            return response;
+            return ResponseFactory.failure("Phone number is required");
         }
+
         if (request.getPhoneNumber().length() != 11) {
-            response.setMessage("Phone number should be 11 numbers");
-            return response;
+            return ResponseFactory.failure("Phone number should be 11 numbers");
         }
+
         if (!request.getPhoneNumber().matches("\\d{11}")) {
-            response.setMessage("Phone number must contain only numbers");
-            return response;
+            return ResponseFactory.failure("Phone number must contain only numbers");
         }
+
         if (userRepository.existsByPhoneNumber(request.getPhoneNumber())) {
-            response.setMessage("Phone number already exists");
-            return response;
+            return ResponseFactory.failure("Phone number already exists");
         }
 
         if (request.getUserName() == null || request.getUserName().isBlank()) {
-            response.setMessage("User name is required");
-            return response;
+            return ResponseFactory.failure("User name is required");
         }
+
         if (request.getUserName().length() > 100) {
-            response.setMessage("User name too long");
-            return response;
+            return ResponseFactory.failure("User name too long");
         }
 
         if (request.getPasswordHash() == null || request.getPasswordHash().length() < 8) {
-            response.setMessage("Password too weak");
-            return response;
+            return ResponseFactory.failure("Password too weak");
         }
+
         if (request.getEmail() == null || request.getEmail().isBlank()) {
-            response.setMessage("Email is required");
-            return response;
+            return ResponseFactory.failure("Email is required");
         }
+
         if (!request.getEmail().matches("^[\\w.-]+@[\\w.-]+\\.\\w+$")) {
-            response.setMessage("Invalid email format");
-            return response;
+            return ResponseFactory.failure("Invalid email format");
         }
+
         if (userRepository.existsByEmail(request.getEmail())) {
-            response.setMessage("Email already exists");
-            return response;
+            return ResponseFactory.failure("Email already exists");
         }
 
         if (request.getGender() == null) {
-            response.setMessage("Gender is required");
-            return response;
+            return ResponseFactory.failure("Gender is required");
         }
+
         try {
             Gender.valueOf(request.getGender().toString().toUpperCase());
         } catch (IllegalArgumentException e) {
-            response.setMessage("Invalid gender");
-            return response;
+            return ResponseFactory.failure("Invalid gender");
         }
 
         if (request.getCountry() == null) {
-            response.setMessage("Country is required");
-            return response;
+            return ResponseFactory.failure("Country is required");
         }
+
         try {
             Countries.valueOf(request.getCountry());
         } catch (IllegalArgumentException e) {
-            response.setMessage("Invalid Country");
-            return response;
-        }
-        if (request.getDateOfBirth() == null)
-        {
-            response.setMessage("Birth Date is required");
-            return response;
-        }
-        LocalDate today = LocalDate.now();
-        if(request.getDateOfBirth().isAfter(today.minusYears(3)))
-        {
-            response.setMessage("Age must be greater than 3 years");
-            return response;
-        }
-        if (request.getBio() != null && request.getBio().length() > 200) {
-            response.setMessage("Bio too long");
-            return response;
+            return ResponseFactory.failure("Invalid Country");
         }
 
+        if (request.getDateOfBirth() == null) {
+            return ResponseFactory.failure("Birth Date is required");
+        }
+
+        LocalDate today = LocalDate.now();
+        if (request.getDateOfBirth().isAfter(today.minusYears(3))) {
+            return ResponseFactory.failure("Age must be greater than 3 years");
+        }
+
+        if (request.getBio() != null && request.getBio().length() > 200) {
+            return ResponseFactory.failure("Bio too long");
+        }
 
         request.setPasswordHash(PasswordHasher.hash(request.getPasswordHash()));
         User newUser = UserMapper.INSTANCE.toUser(request);
 
-
         String picPath = uploadProfilePicture(request.getProfilePictureFile());
 
+        if (picPath != null && picPath.startsWith("Error:")) {
+            return ResponseFactory.failure(picPath);
+        }
+
         if (picPath != null) {
-            if (picPath.startsWith("Error:")) {
-                response.setMessage(picPath);
-                return response;
-            }
             newUser.setProfilePicturePath(picPath);
         }
 
         User savedUser = userRepository.save(newUser);
 
-        if (savedUser != null) {
-            response.setSuccess(true);
-            response.setMessage("Success");
-            response.setUserId(savedUser.getUserId());
-            return response;
+        if (savedUser == null) {
+            return ResponseFactory.failure("Database Error");
         }
 
-
-
-        response.setMessage("Database Error");
-        return response;
+        return ResponseFactory.success(
+                savedUser.getUserId(),
+                "Success"
+        );
     }
 
     private String uploadProfilePicture(File file) {

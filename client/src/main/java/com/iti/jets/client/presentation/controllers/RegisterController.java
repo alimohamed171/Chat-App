@@ -4,8 +4,8 @@ import com.iti.jets.client.ClientMain;
 import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
+import com.iti.jets.common.model.dto.BaseResponse;
 import com.iti.jets.common.model.dto.UserRegistrationRequest;
-import com.iti.jets.common.model.dto.UserRegistrationResponse;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -215,7 +215,7 @@ public class RegisterController {
         );
 
         try {
-            UserRegistrationResponse response =
+            BaseResponse<Integer> response =
                     RmiManager.getInstance()
                             .getUserService()
                             .registerUser(request);
