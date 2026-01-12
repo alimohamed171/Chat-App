@@ -1,4 +1,4 @@
-package com.iti.jets.common.model.dto;
+package com.iti.jets.common.model.dto.response;
 
 import java.io.Serializable;
 

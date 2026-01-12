@@ -3,8 +3,8 @@ package com.iti.jets.client.presentation.controllers;
 
 import com.iti.jets.client.ClientMain;
 import com.iti.jets.client.network.RmiManager;
-import com.iti.jets.common.model.dto.BaseResponse;
-import com.iti.jets.common.model.dto.user.UserLoginRequest;
+import com.iti.jets.common.model.dto.response.BaseResponse;
+import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
 import com.iti.jets.common.model.entity.User;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;

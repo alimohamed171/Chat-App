@@ -1,4 +1,6 @@
-package com.iti.jets.common.model.dto;
+package com.iti.jets.common.model.dto.response;
+
+import com.iti.jets.common.model.dto.response.BaseResponse;
 
 public class ResponseFactory {
 

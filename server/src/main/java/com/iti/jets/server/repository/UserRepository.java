@@ -1,6 +1,6 @@
 package com.iti.jets.server.repository;
 
-import com.iti.jets.common.model.dto.user.UserLoginRequest;
+import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
 import com.iti.jets.common.model.entity.User;
 import com.iti.jets.server.config.DBConnection;
 import com.iti.jets.server.util.SqlMapper;

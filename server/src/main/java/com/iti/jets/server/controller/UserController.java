@@ -1,9 +1,9 @@
 package com.iti.jets.server.controller;
 
-import com.iti.jets.common.model.dto.BaseResponse;
-import com.iti.jets.common.model.dto.ResponseFactory;
-import com.iti.jets.common.model.dto.UserRegistrationRequest;
-import com.iti.jets.common.model.dto.user.UserLoginRequest;
+import com.iti.jets.common.model.dto.response.BaseResponse;
+import com.iti.jets.common.model.dto.response.ResponseFactory;
+import com.iti.jets.common.model.dto.request.user.UserRegistrationRequest;
+import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
 import com.iti.jets.common.model.entity.User;
 import com.iti.jets.common.rmi.IUserService;
 import com.iti.jets.server.service.UserService;

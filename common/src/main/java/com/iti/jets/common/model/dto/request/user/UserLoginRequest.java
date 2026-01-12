@@ -1,4 +1,4 @@
-package com.iti.jets.common.model.dto.user;
+package com.iti.jets.common.model.dto.request.user;
 
 import java.io.Serializable;
 
