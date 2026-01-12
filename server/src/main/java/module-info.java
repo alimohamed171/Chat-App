@@ -4,6 +4,4 @@ module com.iti.jets.server {
     requires com.iti.jets.common;
     requires com.zaxxer.hikari;
     requires jbcrypt;
-
-    exports com.iti.jets.server.service;
 }
