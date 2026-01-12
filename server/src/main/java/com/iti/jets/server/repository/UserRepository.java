@@ -3,6 +3,7 @@ package com.iti.jets.server.repository;
 import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
 import com.iti.jets.common.model.entity.User;
 import com.iti.jets.server.config.DBConnection;
+import com.iti.jets.server.security.PasswordHasher;
 import com.iti.jets.server.util.SqlMapper;
 
 import java.sql.*;
@@ -128,9 +129,10 @@ public class UserRepository {
 
             String storedHash = rs.getString("password_hash");
 
-//            if (!BCrypt.checkpw(request.getPassword(), storedHash)) {
-//                return Optional.empty();
-//            }
+            if(!PasswordHasher.verify(request.getPasswordHash(), storedHash)){
+                return Optional.empty();
+            }
+
             if (!Objects.equals(storedHash, request.getPasswordHash())) {
                 System.out.println("server" + request.getPasswordHash());
                 System.out.println("server" + storedHash);
