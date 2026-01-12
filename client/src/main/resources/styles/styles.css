@@ -114,6 +114,43 @@
   -fx-background-color: #0c8a89;
 }
 
+.menu-button{
+  -fx-background-color: #0ea5a4;
+}
+
+.menu-button:hover{
+  -fx-background-color: #0bc1c0;
+}
+
+.signout-item.label {
+  -fx-text-fill: red;           /* or #e74c3c, #c0392b, etc. */
+}
+
+.settings-item:hover{
+  -fx-background-color: #0bc1c0;
+}
+.available-item:hover{
+  -fx-background-color: #0bc1c0;
+}
+.away-item:hover{
+  -fx-background-color: #0bc1c0;
+}
+.busy-item:hover{
+  -fx-background-color: #0bc1c0;
+}
+.appear-offline-item:hover{
+  -fx-background-color: #0bc1c0;
+}
+.signout-item:hover{
+  -fx-background-color: #0bc1c0;
+}
+
+.sidebar-header {
+  -fx-background-color: #1abc9c;
+  -fx-background-radius: 10;
+  -fx-background-insets: 0;
+}
+
 .btn-secondary {
   -fx-background-color: #e8f8f8;
   -fx-text-fill: #0ea5a4;
