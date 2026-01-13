@@ -3,6 +3,7 @@ package com.iti.jets.client.presentation.controllers;
 import com.iti.jets.client.ClientMain;
 import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.client.util.AlertFactory;
+import com.iti.jets.client.util.UserSession;
 import com.iti.jets.common.model.dto.response.BaseResponse;
 import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
 import com.iti.jets.common.model.entity.User;
@@ -70,6 +71,7 @@ public class LoginController {
 
     /**
      * Validates phone and password inputs
+     *
      * @return true if all inputs are valid, false otherwise
      */
     private boolean validateInputs(String phone, String password) {
@@ -135,6 +137,9 @@ public class LoginController {
         if (response.isSuccess()) {
             User user = response.getData();
             if (user != null) {
+
+                UserSession.setCurrentUser(user);
+
                 AlertFactory.showSuccess("Welcome " + user.getUserName());
                 // Switching to chat room scene
                 try {
