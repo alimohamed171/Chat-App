@@ -13,6 +13,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.Circle?>
+<?import javafx.scene.text.Font?>
 
 <BorderPane prefHeight="700" prefWidth="1200" styleClass="root" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.presentation.controllers.ChatController">
 
@@ -83,22 +84,24 @@
                 <padding>
                     <Insets bottom="12" left="16" right="16" top="12" />
                 </padding>
-                <TextField promptText="Search contacts or messages..." styleClass="search-input" />
-            </VBox>
-
-            <!-- Tabs -->
-            <HBox spacing="0" styleClass="tabs-container">
-                <padding>
-                    <Insets bottom="0" left="16" right="16" top="0" />
-                </padding>
-                <Label styleClass="tab-active" text="Chats" />
-                <Label styleClass="tab-inactive" text="Contacts" />
-                <Label styleClass="tab-inactive" text="Groups" />
+                <TextField promptText="Search contacts..." styleClass="search-input" />
+            <HBox prefHeight="100.0" prefWidth="200.0">
+               <children>
+                  <Button fx:id="addContactsButton" mnemonicParsing="false" onAction="#HandleAddContact" prefHeight="30.0" prefWidth="127.0" styleClass="add-contacts-button" text="+   Add Contacts">
+                     <HBox.margin>
+                        <Insets top="10.0" />
+                     </HBox.margin>
+                     <font>
+                        <Font size="14.0" />
+                     </font>
+                  </Button>
+               </children>
             </HBox>
+            </VBox>
 
             <!-- Contact List -->
             <ScrollPane fitToWidth="true" styleClass="contact-scroll" VBox.vgrow="ALWAYS">
-                <VBox fx:id="contactList" spacing="0" styleClass="contact-list">
+                <VBox fx:id="contactList" prefWidth="318.0" spacing="0" styleClass="contact-list">
                     <padding>
                         <Insets bottom="8" left="8" right="8" top="8" />
                     </padding>
