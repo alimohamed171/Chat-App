@@ -6,10 +6,7 @@ import com.iti.jets.common.model.entity.User;
 import com.iti.jets.server.config.DBConnection;
 import com.iti.jets.server.security.PasswordHasher;
 import com.iti.jets.server.util.SqlMapper;
-
 import java.sql.*;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -104,7 +101,7 @@ public class UserRepository {
         }
 
         String sql = """
-                SELECT 
+                SELECT
                     user_id,
                     phone_number,
                     user_name,
@@ -153,7 +150,7 @@ public class UserRepository {
     public Optional<User> getUserById(int userId) {
 
         String sql = """
-                    SELECT 
+                    SELECT
                         user_id,
                         phone_number,
                         user_name,
@@ -193,7 +190,13 @@ public class UserRepository {
         //(5, ?)
         String inClause = request.getContacts().stream().map(c -> "?").collect(Collectors.joining(","));
         String sql = "INSERT INTO contacts (owner_id, contact_user_id) " +
-                "SELECT ?, user_id FROM users WHERE phone_number IN (" + inClause + ")";
+                "SELECT ?, user_id FROM users WHERE phone_number IN (" + inClause + ")" + "AND NOT EXISTS (\n" +
+                "      SELECT 1 \n" +
+                "      FROM contacts c\n" +
+                "      WHERE c.owner_id = user_id\n" +
+                "        AND c.contact_user_id = ?\n" +
+                "  )";
+
         try (Connection con = DBConnection.getConnection();
              PreparedStatement stmt = con.prepareStatement(sql)) {
 
