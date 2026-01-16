@@ -1,5 +1,6 @@
 package com.iti.jets.server.repository;
 
+import com.iti.jets.common.model.dto.contacts.AddContactRequest;
 import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
 import com.iti.jets.common.model.entity.User;
 import com.iti.jets.server.config.DBConnection;
@@ -7,8 +8,10 @@ import com.iti.jets.server.security.PasswordHasher;
 import com.iti.jets.server.util.SqlMapper;
 
 import java.sql.*;
-import java.util.Objects;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class UserRepository {
 
@@ -185,4 +188,44 @@ public class UserRepository {
         }
     }
 
+    public Optional<Integer> addContacts(AddContactRequest request)
+    {
+        //(5, ?)
+        String inClause = request.getContacts().stream().map(c -> "?").collect(Collectors.joining(","));
+        String selectQuery = "SELECT user_id FROM users WHERE phone_number IN (" + inClause + ")";
+
+        try (Connection con = DBConnection.getConnection();PreparedStatement stmtSelect = con.prepareStatement(selectQuery)) {
+            for(int i = 1; i<= request.getContacts().size();i++)
+            {
+                stmtSelect.setString(i, request.getContacts().get(i-1));
+            }
+
+            ResultSet rs = stmtSelect.executeQuery();
+            List<Integer> userIds = new ArrayList<>();
+
+            while (rs.next()) {
+                userIds.add(rs.getInt("user_id"));
+            }
+            StringBuilder sql = new StringBuilder("INSERT INTO contacts (owner_id, contact_user_id) VALUES ");
+            for(int i = 1; i< userIds.size();i++)
+            {
+                sql.append("(").append(request.getOwnerId()).append(", ?),");
+            }
+            sql.append("(").append(request.getOwnerId()).append(", ?)");
+
+            PreparedStatement stmt = con.prepareStatement(sql.toString());
+            for(int i = 1; i<= userIds.size();i++)
+            {
+                stmt.setInt(i, userIds.get(i-1));
+            }
+            int count = stmt.executeUpdate();
+            return Optional.of(count);
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return Optional.empty();
+        } catch (RuntimeException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

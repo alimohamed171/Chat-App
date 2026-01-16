@@ -19,7 +19,7 @@ CREATE TABLE users (
 CREATE TABLE contacts (
     owner_id INT UNSIGNED NOT NULL,
     contact_user_id INT UNSIGNED NOT NULL,
-    invitation_status ENUM('PENDING','ACCEPTED','REJECTED') NULL,
+    invitation_status ENUM('PENDING','ACCEPTED','REJECTED') NULL DEFAULT 'PENDING',
     category VARCHAR(50) NULL,
     is_blocked BOOLEAN NOT NULL DEFAULT FALSE,
 
