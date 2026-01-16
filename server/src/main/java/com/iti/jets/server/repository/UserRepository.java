@@ -192,31 +192,15 @@ public class UserRepository {
     {
         //(5, ?)
         String inClause = request.getContacts().stream().map(c -> "?").collect(Collectors.joining(","));
-        String selectQuery = "SELECT user_id FROM users WHERE phone_number IN (" + inClause + ")";
+        String sql = "INSERT INTO contacts (owner_id, contact_user_id) " +
+                "SELECT ?, user_id FROM users WHERE phone_number IN (" + inClause + ")";
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement stmt = con.prepareStatement(sql)) {
 
-        try (Connection con = DBConnection.getConnection();PreparedStatement stmtSelect = con.prepareStatement(selectQuery)) {
-            for(int i = 1; i<= request.getContacts().size();i++)
-            {
-                stmtSelect.setString(i, request.getContacts().get(i-1));
-            }
+            stmt.setInt(1, request.getOwnerId());
 
-            ResultSet rs = stmtSelect.executeQuery();
-            List<Integer> userIds = new ArrayList<>();
-
-            while (rs.next()) {
-                userIds.add(rs.getInt("user_id"));
-            }
-            StringBuilder sql = new StringBuilder("INSERT INTO contacts (owner_id, contact_user_id) VALUES ");
-            for(int i = 1; i< userIds.size();i++)
-            {
-                sql.append("(").append(request.getOwnerId()).append(", ?),");
-            }
-            sql.append("(").append(request.getOwnerId()).append(", ?)");
-
-            PreparedStatement stmt = con.prepareStatement(sql.toString());
-            for(int i = 1; i<= userIds.size();i++)
-            {
-                stmt.setInt(i, userIds.get(i-1));
+            for (int i = 0; i < request.getContacts().size(); i++) {
+                stmt.setString(i + 2, request.getContacts().get(i));
             }
             int count = stmt.executeUpdate();
             return Optional.of(count);
