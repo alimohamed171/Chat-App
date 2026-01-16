@@ -198,6 +198,20 @@ public class UserService {
         if(request.getContacts().isEmpty())
             return ResponseFactory.failure("The Contacts Can't be Empty");
 
+        for(String contact: request.getContacts())
+        {
+            if (contact == null || contact.isBlank()) {
+                return ResponseFactory.failure("Phone number is required");
+            }
+
+            if (contact.length() != 11) {
+                return ResponseFactory.failure("Phone number should be 11 numbers");
+            }
+
+            if (!contact.matches("\\d{11}")) {
+                return ResponseFactory.failure("Phone number must contain only numbers");
+            }
+        }
         return userRepository.addContacts(request)
                 .map(count -> ResponseFactory.success(count, "The request sent successfully"))
                 .orElseGet(() -> ResponseFactory.failure("Something went wrong"));
