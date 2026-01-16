@@ -1,5 +1,6 @@
 package com.iti.jets.server.controller;
 
+import com.iti.jets.common.model.dto.contacts.AddContactRequest;
 import com.iti.jets.common.model.dto.response.BaseResponse;
 import com.iti.jets.common.model.dto.response.ResponseFactory;
 import com.iti.jets.common.model.dto.request.user.UserRegistrationRequest;
@@ -30,9 +31,18 @@ public class UserController extends UnicastRemoteObject implements IUserService 
     }
 
     @Override
-    public BaseResponse<User> login(UserLoginRequest request) throws RemoteException {
+    public BaseResponse<User> login(UserLoginRequest request) {
         try {
             return userService.login(request);
+        }catch (Exception e){
+            e.printStackTrace();
+            return ResponseFactory.failure("Server Internal Error");
+        }
+    }
+    @Override
+    public BaseResponse<Integer> addContacts(AddContactRequest request) {
+        try {
+            return userService.addContacts(request);
         }catch (Exception e){
             e.printStackTrace();
             return ResponseFactory.failure("Server Internal Error");
