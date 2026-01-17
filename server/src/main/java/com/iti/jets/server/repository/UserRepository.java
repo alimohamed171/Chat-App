@@ -1,6 +1,5 @@
 package com.iti.jets.server.repository;
 
-import com.iti.jets.common.model.dto.contacts.AddContactRequest;
 import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
 import com.iti.jets.common.model.entity.User;
 import com.iti.jets.server.config.DBConnection;
@@ -8,7 +7,6 @@ import com.iti.jets.server.security.PasswordHasher;
 import com.iti.jets.server.util.SqlMapper;
 import java.sql.*;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 public class UserRepository {
 
@@ -182,37 +180,6 @@ public class UserRepository {
         } catch (SQLException e) {
             e.printStackTrace();
             return Optional.empty();
-        }
-    }
-
-    public Optional<Integer> addContacts(AddContactRequest request)
-    {
-        //(5, ?)
-        String inClause = request.getContacts().stream().map(c -> "?").collect(Collectors.joining(","));
-        String sql = "INSERT INTO contacts (owner_id, contact_user_id) " +
-                "SELECT ?, user_id FROM users WHERE phone_number IN (" + inClause + ")" + "AND NOT EXISTS (\n" +
-                "      SELECT 1 \n" +
-                "      FROM contacts c\n" +
-                "      WHERE c.owner_id = user_id\n" +
-                "        AND c.contact_user_id = ?\n" +
-                "  )";
-
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement stmt = con.prepareStatement(sql)) {
-
-            stmt.setInt(1, request.getOwnerId());
-
-            for (int i = 0; i < request.getContacts().size(); i++) {
-                stmt.setString(i + 2, request.getContacts().get(i));
-            }
-            int count = stmt.executeUpdate();
-            return Optional.of(count);
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return Optional.empty();
-        } catch (RuntimeException e) {
-            throw new RuntimeException(e);
         }
     }
 }
