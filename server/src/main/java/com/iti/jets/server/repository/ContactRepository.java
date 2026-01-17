@@ -1,6 +1,9 @@
 package com.iti.jets.server.repository;
 
+import com.iti.jets.common.enums.Gender;
+import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.model.dto.contacts.AddContact;
+import com.iti.jets.common.model.dto.contacts.FriendDto;
 import com.iti.jets.common.model.dto.contacts.GetValidContactRequest;
 import com.iti.jets.common.model.dto.contacts.GetValidContactResponse;
 import com.iti.jets.server.config.DBConnection;
@@ -9,6 +12,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public class ContactRepository {
@@ -104,4 +109,60 @@ public class ContactRepository {
     }
 
 
-}
+    public List<FriendDto> getFriends(int userId) {
+
+        String sql = """
+                SELECT
+                    u.user_id,
+                    u.phone_number,
+                    u.user_name,
+                    u.email,
+                    u.gender,
+                    u.country,
+                    u.date_of_birth,
+                    u.bio,
+                    u.profile_picture,
+                    u.user_status,
+                    c.category
+                FROM contacts c
+                JOIN users u ON c.contact_user_id = u.user_id
+                WHERE c.owner_id = ?
+                  AND c.invitation_status = 'ACCEPTED'
+                  AND c.is_blocked = FALSE;
+            """;
+
+            List<FriendDto> contacts = new ArrayList<>();
+
+            try (Connection con = DBConnection.getConnection();
+                 PreparedStatement stmt = con.prepareStatement(sql)) {
+
+                stmt.setInt(1, userId);
+
+                ResultSet rs = stmt.executeQuery();
+
+                while (rs.next()) {
+                    FriendDto contact = new FriendDto(
+                            rs.getInt("user_id"),
+                            rs.getString("phone_number"),
+                            rs.getString("user_name"),
+                            rs.getString("email"),
+                            rs.getString("gender") != null ? Gender.valueOf(rs.getString("gender").toUpperCase()) : null,
+                            rs.getString("country"),
+                            rs.getDate("date_of_birth") != null ? rs.getDate("date_of_birth").toLocalDate() : null,
+                            rs.getString("bio"),
+                            rs.getString("profile_picture"),
+                            rs.getString("user_status") != null ? UserStatus.valueOf(rs.getString("user_status").toUpperCase()) : UserStatus.AVAILABLE,
+                            rs.getString("category")
+                    );
+                    contacts.add(contact);
+                }
+                System.out.println(contacts);
+
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+
+            return contacts;
+        }
+
+    }

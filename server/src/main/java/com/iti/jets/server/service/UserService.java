@@ -2,12 +2,15 @@ package com.iti.jets.server.service;
 
 import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
+import com.iti.jets.common.model.dto.contacts.FriendDto;
 import com.iti.jets.common.model.dto.response.BaseResponse;
+import com.iti.jets.common.model.dto.response.LoginResponseDto;
 import com.iti.jets.common.model.dto.response.ResponseFactory;
 import com.iti.jets.common.model.dto.request.user.UserRegistrationRequest;
 import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
 import com.iti.jets.common.model.entity.User;
 import com.iti.jets.common.model.mapper.UserMapper;
+import com.iti.jets.server.repository.ContactRepository;
 import com.iti.jets.server.repository.UserRepository;
 import com.iti.jets.server.security.PasswordHasher;
 
@@ -16,24 +19,28 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 
 public class UserService {
 
     private final UserRepository userRepository;
+    private final ContactRepository contactRepository;
+
     private final String uploadDir = "server/uploads/profile_pics";
 
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, ContactRepository contactRepository) {
         this.userRepository = userRepository;
+        this.contactRepository = contactRepository;
         File dir = new File(uploadDir);
         if (!dir.exists()) dir.mkdirs();
     }
 
-    public BaseResponse<User> login(UserLoginRequest request) {
+    public BaseResponse<LoginResponseDto> login(UserLoginRequest request) {
 
-        // Validate request
         if (request == null || request.getPhoneNumber() == null || request.getPhoneNumber().isEmpty()) {
             return ResponseFactory.failure("Phone number is required");
         }
@@ -41,10 +48,26 @@ public class UserService {
         if (request.getPasswordHash() == null || request.getPasswordHash().isEmpty()) {
             return ResponseFactory.failure("Password is required");
         }
+        Optional<User> userOptional = userRepository.login(request);
 
-        return userRepository.login(request)
-                .map(user -> ResponseFactory.success(user, "Login successful"))
-                .orElseGet(() -> ResponseFactory.failure("Invalid phone number or password"));
+        if (userOptional.isEmpty()) {
+            return ResponseFactory.failure("Invalid phone number or password");
+        }
+
+        User user = userOptional.get();
+        try {
+            List<FriendDto> contacts = contactRepository.getFriends(user.getUserId());
+            //List<ChatRoomDto> chats = chatRepository.getChatsByUserId(user.getUserId());
+
+            //LoginResponseDto payload = new LoginResponseDto(user, contacts, chats);
+            LoginResponseDto payload = new LoginResponseDto(user, contacts);
+
+            return ResponseFactory.success(payload, "Login successful");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseFactory.failure("Login succeeded, but failed to load user data.");
+        }
     }
 
     public BaseResponse<Integer> registerUserLogic(UserRegistrationRequest request) {

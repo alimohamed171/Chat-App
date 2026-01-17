@@ -6,6 +6,7 @@ import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.UserSession;
 import com.iti.jets.common.model.dto.response.BaseResponse;
 import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
+import com.iti.jets.common.model.dto.response.LoginResponseDto;
 import com.iti.jets.common.model.entity.User;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -109,7 +110,7 @@ public class LoginController {
             }
 
             // Send login request
-            BaseResponse<User> response = RmiManager.getInstance()
+            BaseResponse<LoginResponseDto> response = RmiManager.getInstance()
                     .getUserService()
                     .login(new UserLoginRequest(phone, password));
 
@@ -128,18 +129,20 @@ public class LoginController {
     /**
      * Handles the login response from server
      */
-    private void handleLoginResponse(BaseResponse<User> response) {
+    private void handleLoginResponse(BaseResponse<LoginResponseDto> response) {
         if (response == null) {
             AlertFactory.showError("Invalid server response");
             return;
         }
 
         if (response.isSuccess()) {
-            User user = response.getData();
+            LoginResponseDto payload = response.getData();
+            User user = payload.getUser();
             if (user != null) {
 
                 UserSession.setCurrentUser(user);
 
+                UserSession.setFriends(payload.getFriends());
                 AlertFactory.showSuccess("Welcome " + user.getUserName());
                 // Switching to chat room scene
                 try {
