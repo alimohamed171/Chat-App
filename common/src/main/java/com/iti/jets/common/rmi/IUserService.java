@@ -1,5 +1,6 @@
 package com.iti.jets.common.rmi;
 
+import com.iti.jets.common.model.dto.contacts.AddContactsRequest;
 import com.iti.jets.common.model.dto.response.BaseResponse;
 import com.iti.jets.common.model.dto.request.user.UserRegistrationRequest;
 import com.iti.jets.common.model.dto.request.user.UserLoginRequest;

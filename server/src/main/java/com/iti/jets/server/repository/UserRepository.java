@@ -5,9 +5,7 @@ import com.iti.jets.common.model.entity.User;
 import com.iti.jets.server.config.DBConnection;
 import com.iti.jets.server.security.PasswordHasher;
 import com.iti.jets.server.util.SqlMapper;
-
 import java.sql.*;
-import java.util.Objects;
 import java.util.Optional;
 
 public class UserRepository {
@@ -101,7 +99,7 @@ public class UserRepository {
         }
 
         String sql = """
-                SELECT 
+                SELECT
                     user_id,
                     phone_number,
                     user_name,
@@ -150,7 +148,7 @@ public class UserRepository {
     public Optional<User> getUserById(int userId) {
 
         String sql = """
-                    SELECT 
+                    SELECT
                         user_id,
                         phone_number,
                         user_name,
@@ -184,5 +182,4 @@ public class UserRepository {
             return Optional.empty();
         }
     }
-
 }

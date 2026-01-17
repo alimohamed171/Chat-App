@@ -1,9 +1,14 @@
 package com.iti.jets.client.presentation.controllers;
 
 import com.iti.jets.client.ClientMain;
+import com.iti.jets.client.util.PopupWindowFactory;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.ScrollPane;
@@ -14,7 +19,10 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
+import java.io.IOException;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -220,6 +228,15 @@ public class ChatController {
             ClientMain.showLogin();
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void HandleAddContact() {
+        try{
+            PopupWindowFactory.showPopUpWindow("Add New Contacts", "/fxml/add-contact-view.fxml");
+        }catch(RuntimeException e){
+            System.out.println("Failed to load the add contacts pop-up window: " + e.getMessage());
         }
     }
 
