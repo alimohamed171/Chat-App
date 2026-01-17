@@ -2,7 +2,6 @@ package com.iti.jets.server.service;
 
 import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
-import com.iti.jets.common.model.dto.contacts.AddContactRequest;
 import com.iti.jets.common.model.dto.response.BaseResponse;
 import com.iti.jets.common.model.dto.response.ResponseFactory;
 import com.iti.jets.common.model.dto.request.user.UserRegistrationRequest;
@@ -193,27 +192,4 @@ public class UserService {
         }
     }
 
-    public BaseResponse<Integer> addContacts(AddContactRequest request)
-    {
-        if(request.getContacts().isEmpty())
-            return ResponseFactory.failure("The Contacts Can't be Empty");
-
-        for(String contact: request.getContacts())
-        {
-            if (contact == null || contact.isBlank()) {
-                return ResponseFactory.failure("Phone number is required");
-            }
-
-            if (contact.length() != 11) {
-                return ResponseFactory.failure("Phone number should be 11 numbers");
-            }
-
-            if (!contact.matches("\\d{11}")) {
-                return ResponseFactory.failure("Phone number must contain only numbers");
-            }
-        }
-        return userRepository.addContacts(request)
-                .map(count -> ResponseFactory.success(count, "The request sent successfully"))
-                .orElseGet(() -> ResponseFactory.failure("Something went wrong"));
-    }
 }
