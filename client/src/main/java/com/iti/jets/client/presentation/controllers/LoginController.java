@@ -143,7 +143,7 @@ public class LoginController {
                 AlertFactory.showSuccess("Welcome " + user.getUserName());
                 // Switching to chat room scene
                 try {
-                    ClientMain.showChat();
+//                    ClientMain.showChat();
                 } catch (Exception e) {
                     e.printStackTrace();
                     AlertFactory.showError("Error loading register page");

@@ -159,6 +159,8 @@ public class AddContactController {
                 }
             } catch (RemoteException e) {
                 throw new RuntimeException(e);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
             }
             if(isAllValid){
                 closeWindow();

@@ -230,6 +230,8 @@ public class RegisterController {
         } catch (RemoteException e) {
             System.out.println(e.getMessage());
             showError("Could not reach server");
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
     }
 
