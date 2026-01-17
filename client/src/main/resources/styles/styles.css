@@ -115,6 +115,16 @@
   -fx-border-color: #e5e7eb;
 }
 
+.text-field.success {
+  -fx-border-color: #69cf71;
+  -fx-border-width: 2;
+}
+
+.text-field.error {
+  -fx-border-color: #f1565b;
+  -fx-border-width: 2;
+}
+
 /* ===== BUTTONS ===== */
 .btn-primary {
   -fx-background-color: #0ea5a4;

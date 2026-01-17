@@ -13,7 +13,7 @@ public class ClientMain extends Application {
     @Override
     public void start(Stage stage) throws Exception {
         primaryStage = stage;
-        showLogin(); // default screen
+        showChat(); // default screen
     }
 
     public static void showLogin() throws Exception {

@@ -1,12 +1,18 @@
 package com.iti.jets.client.presentation.controllers;
 
+import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.client.util.AlertFactory;
+import com.iti.jets.client.util.UserSession;
+import com.iti.jets.common.model.dto.contacts.AddContactRequest;
+import com.iti.jets.common.model.dto.response.BaseResponse;
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 
+import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,24 +25,24 @@ import java.util.List;
  */
 public class AddContactController {
 
-    /** The first phone number text field already present in the FXML. */
+    /** The first phone number text field already present in the FXML.*/
     @FXML
     private TextField phoneNumberTextField;
 
-    /** AnchorPane that contains all dynamic phone number rows. */
+    /** AnchorPane that contains all dynamic phone number rows.*/
     @FXML
     private AnchorPane anchorPane;
 
-    /** Y-coordinate for the next phone number row. */
+    /** Y-coordinate for the next phone number row.*/
     private double nextY = 0;
 
-    /** Vertical spacing between phone number rows. */
+    /** Vertical spacing between phone number rows.*/
     private static final double ROW_SPACING = 50;
 
-    /** Regex pattern to validate phone numbers. */
+    /** Regex pattern to validate phone numbers.*/
     private static final String PHONE_REGEX = "\\+?[0-9]{10,15}";
 
-    /** List of all phone number text fields (including dynamically added ones). */
+    /** List of all phone number text fields (including dynamically added ones).*/
     private final List<TextField> phoneFields = new ArrayList<>();
 
     /**
@@ -102,24 +108,58 @@ public class AddContactController {
     @FXML
     private void handleAddContacts() {
         List<String> phoneNumbers = new ArrayList<>();
+        List<BaseResponse<Integer>> results = new ArrayList<>();
 
         for (TextField tf : phoneFields) {
             String phone = tf.getText().trim();
             if (!phone.isBlank()) {
                 if (validatePhone(phone)) {
                     phoneNumbers.add(phone);
+                    results.add(new BaseResponse<>(true, "Good Number", 5));
                 } else {
-                    AlertFactory.showError("Invalid phone number: " + phone);
-                    tf.requestFocus();
-                    return;
+                    results.add(new BaseResponse<>(false, "Bad Number", 0));
+//                    AlertFactory.showError("Invalid phone number: " + phone);
+//                    tf.requestFocus();
+//                    return;
                 }
             }
+        }
+        int index = 0;
+        for (BaseResponse<Integer> res : results) {
+            TextField field = phoneFields.get(index);
+
+            // Clear previous state
+            field.getStyleClass().removeAll("success", "error");
+            field.setTooltip(null);
+
+            if (res.isSuccess()) {
+                field.getStyleClass().add("success");
+            } else {
+                field.getStyleClass().add("error");
+
+                Tooltip tooltip = new Tooltip(res.getMessage());
+                tooltip.setWrapText(true);
+                tooltip.setMaxWidth(250);
+                field.setTooltip(tooltip);
+            }
+
+            index++;
         }
 
         if (!phoneNumbers.isEmpty()) {
             // TODO: send phoneNumbers to server
-            System.out.println("Phones: " + phoneNumbers);
-            closeWindow();
+//            try {
+//                BaseResponse<Integer> res = RmiManager.getInstance()
+//                        .getUserService()
+//                        .addContacts(new AddContactRequest(UserSession.getCurrentUser().getUserId(),phoneNumbers));
+//
+//                System.out.println(res);
+//
+//            } catch (RemoteException e) {
+//                throw new RuntimeException(e);
+//            }
+
+//            closeWindow();
         } else {
             AlertFactory.showError("Please enter at least one phone number.");
         }

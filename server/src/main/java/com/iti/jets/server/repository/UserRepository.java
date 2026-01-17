@@ -199,12 +199,13 @@ public class UserRepository {
 
         try (Connection con = DBConnection.getConnection();
              PreparedStatement stmt = con.prepareStatement(sql)) {
+            int paramIndex = 1;
+            stmt.setInt(paramIndex++, request.getOwnerId());
 
-            stmt.setInt(1, request.getOwnerId());
-
-            for (int i = 0; i < request.getContacts().size(); i++) {
-                stmt.setString(i + 2, request.getContacts().get(i));
+            for (String contact: request.getContacts()) {
+                stmt.setString(paramIndex++, contact);
             }
+            stmt.setInt(paramIndex, request.getOwnerId());
             int count = stmt.executeUpdate();
             return Optional.of(count);
 
