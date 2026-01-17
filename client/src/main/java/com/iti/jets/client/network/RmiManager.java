@@ -15,7 +15,6 @@ public class RmiManager {
     private boolean connected = false;
 
     private RmiManager() {
-        // Do NOT connect here
     }
 
     public static synchronized RmiManager getInstance() {
@@ -34,7 +33,6 @@ public class RmiManager {
         contactService = (IContactService) registry.lookup("ContactService");
         serverManager = (IServerManager) registry.lookup("ServerManager");
 
-        // Register this client for callbacks
         ClientCallback callback = new ClientCallback();
         serverManager.registerClient(callback);
 
