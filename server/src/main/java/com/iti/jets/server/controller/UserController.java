@@ -1,11 +1,10 @@
 package com.iti.jets.server.controller;
 
-import com.iti.jets.common.model.dto.contacts.AddContactsRequest;
+import com.iti.jets.common.dto.model.UserDto;
+import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
+import com.iti.jets.common.model.dto.request.user.UserRegistrationRequest;
 import com.iti.jets.common.model.dto.response.BaseResponse;
 import com.iti.jets.common.model.dto.response.ResponseFactory;
-import com.iti.jets.common.model.dto.request.user.UserRegistrationRequest;
-import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
-import com.iti.jets.common.model.entity.User;
 import com.iti.jets.common.rmi.IUserService;
 import com.iti.jets.server.service.UserService;
 
@@ -31,7 +30,7 @@ public class UserController extends UnicastRemoteObject implements IUserService 
     }
 
     @Override
-    public BaseResponse<User> login(UserLoginRequest request) {
+    public BaseResponse<UserDto> login(UserLoginRequest request) {
         try {
             return userService.login(request);
         }catch (Exception e){

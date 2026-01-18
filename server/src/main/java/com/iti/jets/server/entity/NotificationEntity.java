@@ -1,4 +1,4 @@
-package com.iti.jets.common.model.entity;
+package com.iti.jets.server.entity;
 
 import com.iti.jets.common.enums.NotificationType;
 
@@ -6,10 +6,10 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-public class Notification implements Serializable {
+public class NotificationEntity  {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
+    // @Serial
+    // private static final long serialVersionUID = 1L;
 
     private int notificationId;
     private int receiverId;
@@ -20,13 +20,13 @@ public class Notification implements Serializable {
     private boolean read;
     private LocalDateTime createdAt;
 
-    public Notification() {
+    public NotificationEntity() {
     }
 
-    public Notification(int notificationId, int receiverId,
-                        Integer senderId, NotificationType notificationType,
-                        String content, Integer messageId,
-                        boolean read, LocalDateTime createdAt) {
+    public NotificationEntity(int notificationId, int receiverId,
+                              Integer senderId, NotificationType notificationType,
+                              String content, Integer messageId,
+                              boolean read, LocalDateTime createdAt) {
         this.notificationId = notificationId;
         this.receiverId = receiverId;
         this.senderId = senderId;

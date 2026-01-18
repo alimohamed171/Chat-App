@@ -1,14 +1,15 @@
 package com.iti.jets.server.service;
 
+import com.iti.jets.common.dto.model.UserDto;
 import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
+import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
+import com.iti.jets.common.model.dto.request.user.UserRegistrationRequest;
 import com.iti.jets.common.model.dto.response.BaseResponse;
 import com.iti.jets.common.model.dto.response.ResponseFactory;
-import com.iti.jets.common.model.dto.request.user.UserRegistrationRequest;
-import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
-import com.iti.jets.common.model.entity.User;
-import com.iti.jets.common.model.mapper.UserMapper;
-import com.iti.jets.server.dao.UserRepository;
+import com.iti.jets.server.dao.user.IUserDAO;
+import com.iti.jets.server.entity.UserEntity;
+import com.iti.jets.server.mapper.UserMapper;
 import com.iti.jets.server.security.PasswordHasher;
 
 import java.io.File;
@@ -18,33 +19,39 @@ import java.io.InputStream;
 import java.time.LocalDate;
 import java.util.UUID;
 
-
 public class UserService {
 
-    private final UserRepository userRepository;
-    private final String uploadDir = "server/uploads/profile_pics";
+    private final IUserDAO userDAO;
+    private static final String UPLOAD_DIR = "server/uploads/profile_pics";
 
-
-    public UserService(UserRepository userRepository) {
-        this.userRepository = userRepository;
-        File dir = new File(uploadDir);
-        if (!dir.exists()) dir.mkdirs();
+    public UserService(IUserDAO userDAO) {
+        this.userDAO = userDAO;
+        File dir = new File(UPLOAD_DIR);
+        if (!dir.exists()) {
+            dir.mkdirs();
+        }
     }
 
-    public BaseResponse<User> login(UserLoginRequest request) {
+    public BaseResponse<UserDto> login(UserLoginRequest request) {
 
-        // Validate request
-        if (request == null || request.getPhoneNumber() == null || request.getPhoneNumber().isEmpty()) {
+        if (request == null ||
+                request.getPhoneNumber() == null ||
+                request.getPhoneNumber().isBlank()) {
             return ResponseFactory.failure("Phone number is required");
         }
 
-        if (request.getPasswordHash() == null || request.getPasswordHash().isEmpty()) {
+        if (request.getPasswordHash() == null ||
+                request.getPasswordHash().isBlank()) {
             return ResponseFactory.failure("Password is required");
         }
 
-        return userRepository.login(request)
-                .map(user -> ResponseFactory.success(user, "Login successful"))
-                .orElseGet(() -> ResponseFactory.failure("Invalid phone number or password"));
+        return userDAO.login(request)
+                .map(userEntity -> {
+                    UserDto dto = UserMapper.INSTANCE.toUserDTO(userEntity);
+                    return ResponseFactory.success(dto, "Login successful");
+                })
+                .orElseGet(() ->
+                        ResponseFactory.failure("Invalid phone number or password"));
     }
 
     public BaseResponse<Integer> registerUserLogic(UserRegistrationRequest request) {
@@ -53,17 +60,14 @@ public class UserService {
             return ResponseFactory.failure("Phone number is required");
         }
 
-        if (request.getPhoneNumber().length() != 11) {
-            return ResponseFactory.failure("Phone number should be 11 numbers");
-        }
-
         if (!request.getPhoneNumber().matches("\\d{11}")) {
-            return ResponseFactory.failure("Phone number must contain only numbers");
+            return ResponseFactory.failure("Phone number must be exactly 11 digits");
         }
 
-        if (userRepository.existsByPhoneNumber(request.getPhoneNumber())) {
+        if (userDAO.existsByPhoneNumber(request.getPhoneNumber())) {
             return ResponseFactory.failure("Phone number already exists");
         }
+
 
         if (request.getUserName() == null || request.getUserName().isBlank()) {
             return ResponseFactory.failure("User name is required");
@@ -73,9 +77,11 @@ public class UserService {
             return ResponseFactory.failure("User name too long");
         }
 
+
         if (request.getPasswordHash() == null || request.getPasswordHash().length() < 8) {
             return ResponseFactory.failure("Password too weak");
         }
+
 
         if (request.getEmail() == null || request.getEmail().isBlank()) {
             return ResponseFactory.failure("Email is required");
@@ -85,9 +91,10 @@ public class UserService {
             return ResponseFactory.failure("Invalid email format");
         }
 
-        if (userRepository.existsByEmail(request.getEmail())) {
+        if (userDAO.existsByEmail(request.getEmail())) {
             return ResponseFactory.failure("Email already exists");
         }
+
 
         if (request.getGender() == null) {
             return ResponseFactory.failure("Gender is required");
@@ -99,6 +106,7 @@ public class UserService {
             return ResponseFactory.failure("Invalid gender");
         }
 
+
         if (request.getCountry() == null) {
             return ResponseFactory.failure("Country is required");
         }
@@ -106,52 +114,56 @@ public class UserService {
         try {
             Countries.valueOf(request.getCountry());
         } catch (IllegalArgumentException e) {
-            return ResponseFactory.failure("Invalid Country");
+            return ResponseFactory.failure("Invalid country");
         }
+
 
         if (request.getDateOfBirth() == null) {
-            return ResponseFactory.failure("Birth Date is required");
+            return ResponseFactory.failure("Birth date is required");
         }
 
-        LocalDate today = LocalDate.now();
-        if (request.getDateOfBirth().isAfter(today.minusYears(3))) {
+        if (request.getDateOfBirth().isAfter(LocalDate.now().minusYears(3))) {
             return ResponseFactory.failure("Age must be greater than 3 years");
         }
+
 
         if (request.getBio() != null && request.getBio().length() > 200) {
             return ResponseFactory.failure("Bio too long");
         }
 
-        request.setPasswordHash(PasswordHasher.hash(request.getPasswordHash()));
-        User newUser = UserMapper.INSTANCE.toUser(request);
+
+        request.setPasswordHash(
+                PasswordHasher.hash(request.getPasswordHash())
+        );
+
+
+        UserEntity userEntity = UserMapper.INSTANCE.toUser(request);
 
         String picPath = uploadProfilePicture(request.getProfilePictureFile());
 
-        if (picPath != null && picPath.startsWith("Error:")) {
+        if (picPath != null && picPath.startsWith("Error")) {
             return ResponseFactory.failure(picPath);
         }
 
-        if (picPath != null) {
-            newUser.setProfilePicturePath(picPath);
-        }
+        userEntity.setProfilePicturePath(picPath);
 
-        User savedUser = userRepository.save(newUser);
+        UserEntity savedUser = userDAO.save(userEntity);
 
         if (savedUser == null) {
-            return ResponseFactory.failure("Database Error");
+            return ResponseFactory.failure("Database error");
         }
 
         return ResponseFactory.success(
                 savedUser.getUserId(),
-                "Success"
+                "Registration successful"
         );
     }
 
+
     private String uploadProfilePicture(File file) {
 
-        if (file == null) {
-            return null;
-        }
+        if (file == null) return null;
+
         if (!file.exists() || !file.isFile()) {
             return "Error: File not found";
         }
@@ -174,7 +186,7 @@ public class UserService {
 
         try {
             String newFileName = UUID.randomUUID() + "." + extension;
-            File destFile = new File(uploadDir, newFileName);
+            File destFile = new File(UPLOAD_DIR, newFileName);
 
             try (InputStream fileInputStream = new FileInputStream(file);
                  FileOutputStream fos = new FileOutputStream(destFile)) {
@@ -185,11 +197,10 @@ public class UserService {
                 }
             }
 
-            return uploadDir + "/" + newFileName;
+            return UPLOAD_DIR + "/" + newFileName;
         } catch (Exception e) {
             e.printStackTrace();
             return "Error: Upload failed";
         }
     }
-
 }

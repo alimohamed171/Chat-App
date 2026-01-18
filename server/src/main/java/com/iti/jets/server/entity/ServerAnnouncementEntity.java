@@ -1,13 +1,13 @@
-package com.iti.jets.common.model.entity;
+package com.iti.jets.server.entity;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-public class ServerAnnouncement implements Serializable {
+public class ServerAnnouncementEntity {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
+    // @Serial
+    // private static final long serialVersionUID = 1L;
 
     private int announcementId;
     private int adminId;
@@ -15,11 +15,12 @@ public class ServerAnnouncement implements Serializable {
     private String messageContent;
     private LocalDateTime createdAt;
 
-    public ServerAnnouncement() {}
+    public ServerAnnouncementEntity() {
+    }
 
-    public ServerAnnouncement(int announcementId, int adminId,
-                              String title, String messageContent,
-                              LocalDateTime createdAt) {
+    public ServerAnnouncementEntity(int announcementId, int adminId,
+                                    String title, String messageContent,
+                                    LocalDateTime createdAt) {
         this.announcementId = announcementId;
         this.adminId = adminId;
         this.title = title;

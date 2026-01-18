@@ -1,14 +1,11 @@
-package com.iti.jets.common.model.entity;
+package com.iti.jets.server.entity;
 
 import com.iti.jets.common.enums.InvitationStatus;
 
-import java.io.Serial;
-import java.io.Serializable;
+public class ContactEntity {
 
-public class Contact implements Serializable {
-
-    @Serial
-    private static final long serialVersionUID = 1L;
+//    @Serial
+//    private static final long serialVersionUID = 1L;
 
     private int ownerId;
     private int contactUserId;
@@ -16,12 +13,12 @@ public class Contact implements Serializable {
     private String category;
     private boolean blocked;
 
-    public Contact() {
+    public ContactEntity() {
     }
 
-    public Contact(int ownerId, int contactUserId,
-                   InvitationStatus invitationStatus,
-                   String category, boolean blocked) {
+    public ContactEntity(int ownerId, int contactUserId,
+                         InvitationStatus invitationStatus,
+                         String category, boolean blocked) {
         this.ownerId = ownerId;
         this.contactUserId = contactUserId;
         this.invitationStatus = invitationStatus;
