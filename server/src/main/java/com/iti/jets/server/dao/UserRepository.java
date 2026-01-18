@@ -1,4 +1,4 @@
-package com.iti.jets.server.repository;
+package com.iti.jets.server.dao;
 
 import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
 import com.iti.jets.common.model.entity.User;
