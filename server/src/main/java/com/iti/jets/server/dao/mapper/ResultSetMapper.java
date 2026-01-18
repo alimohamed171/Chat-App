@@ -1,14 +1,16 @@
-package com.iti.jets.server.mapper;
+package com.iti.jets.server.dao.mapper;
 
 import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.enums.UserStatus;
+import com.iti.jets.server.entity.MessageEntity;
 import com.iti.jets.server.entity.UserEntity;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-public class SqlMapper {
-    public static UserEntity mapToUser(ResultSet rs) throws SQLException {
+public class ResultSetMapper {
+
+    public static UserEntity toUserEntity(ResultSet rs) throws SQLException {
 
         UserEntity user = new UserEntity();
         user.setUserId(rs.getInt("user_id"));
@@ -25,5 +27,10 @@ public class SqlMapper {
         user.setChatbotEnabled(rs.getBoolean("is_chatbot_enabled"));
 
         return user;
+    }
+
+    public static MessageEntity toMessageEntity(ResultSet rs) throws SQLException {
+
+        return new MessageEntity();
     }
 }

@@ -1,17 +1,15 @@
 package com.iti.jets.server.dao.user;
 
-import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
 import com.iti.jets.server.config.DBConnection;
 import com.iti.jets.server.entity.UserEntity;
-import com.iti.jets.server.security.PasswordHasher;
-import com.iti.jets.server.mapper.SqlMapper;
+import com.iti.jets.server.dao.mapper.ResultSetMapper;
 
 import java.sql.*;
 import java.util.Optional;
 
 public class UserDAO implements IUserDAO{
 
-
+    @Override
     public UserEntity save(UserEntity user) {
         String sql = """
                 INSERT INTO users (
@@ -26,7 +24,6 @@ public class UserDAO implements IUserDAO{
             stmt.setString(2, user.getUserName());
             stmt.setString(3, user.getPasswordHash());
             stmt.setString(4, user.getEmail());
-
             stmt.setString(5, user.getGender() != null ? user.getGender().name() : null);
             stmt.setString(6, user.getCountry());
 
@@ -67,6 +64,7 @@ public class UserDAO implements IUserDAO{
         return null;
     }
 
+    @Override
     public boolean existsByEmail(String email) {
         String sql = "SELECT 1 FROM users WHERE email = ?";
         try (Connection conn = DBConnection.getConnection();
@@ -80,6 +78,7 @@ public class UserDAO implements IUserDAO{
         }
     }
 
+    @Override
     public boolean existsByPhoneNumber(String number) {
         String sql = "SELECT 1 FROM users WHERE phone_number = ?";
         try (Connection conn = DBConnection.getConnection();
@@ -93,61 +92,12 @@ public class UserDAO implements IUserDAO{
         }
     }
 
-    public Optional<UserEntity> login(UserLoginRequest request) {
+    @Override
+    public Optional<UserEntity> findById(int userId) {
 
-        // Validate request
-        if (request == null || request.getPhoneNumber() == null || request.getPasswordHash() == null) {
+        if (userId < 0) {
             return Optional.empty();
         }
-
-        String sql = """
-                SELECT
-                    user_id,
-                    phone_number,
-                    user_name,
-                    password_hash,
-                    email,
-                    gender,
-                    country,
-                    date_of_birth,
-                    bio,
-                    profile_picture,
-                    user_status,
-                    is_appear_offline,
-                    is_chatbot_enabled
-                FROM users
-                WHERE phone_number = ?
-            """;
-
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement stmt = con.prepareStatement(sql)) {
-
-            stmt.setString(1, request.getPhoneNumber());
-            ResultSet rs = stmt.executeQuery();
-
-            // User not found with this phone number
-            if (!rs.next()) {
-                return Optional.empty();
-            }
-
-            String storedHash = rs.getString("password_hash");
-
-            // Verify the provided password against the stored hash
-            if (!PasswordHasher.verify(request.getPasswordHash(), storedHash)) {
-                return Optional.empty();
-            }
-
-            // Password is correct, map and return user
-            UserEntity user = SqlMapper.mapToUser(rs);
-            return Optional.of(user);
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return Optional.empty();
-        }
-    }
-
-    public Optional<UserEntity> getUserById(int userId) {
 
         String sql = """
                     SELECT
@@ -174,7 +124,7 @@ public class UserDAO implements IUserDAO{
             ResultSet rs = stmt.executeQuery();
 
             if (rs.next()) {
-                return Optional.of(SqlMapper.mapToUser(rs));
+                return Optional.of(ResultSetMapper.toUserEntity(rs));
             }
 
             return Optional.empty();
@@ -182,6 +132,76 @@ public class UserDAO implements IUserDAO{
         } catch (SQLException e) {
             e.printStackTrace();
             return Optional.empty();
+        }
+    }
+
+    @Override
+    public Optional<UserEntity> findByPhoneNumber(String phoneNumber) {
+        if (phoneNumber == null || phoneNumber.trim().isEmpty()) {
+            return Optional.empty();
+        }
+
+        String sql = "SELECT * FROM users WHERE phone_number = ?";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement stmt = con.prepareStatement(sql)) {
+
+            stmt.setString(1, phoneNumber);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                return Optional.of(ResultSetMapper.toUserEntity(rs));
+            }
+
+            return Optional.empty();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return Optional.empty();
+        }
+    }
+
+    @Override
+    public boolean delete(int userId) {
+
+        if (userId < 0) {
+            return false;
+        }
+
+        String sql = "DELETE FROM users WHERE user_id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, userId);
+
+            int affectedRows = stmt.executeUpdate();
+            return affectedRows > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    @Override
+    public boolean updateUserStatus(int userId, String status) {
+        if (userId < 0 || status == null) {
+            return false;
+        }
+
+        String sql = "UPDATE users SET user_status = ? WHERE user_id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, status);
+            stmt.setInt(2, userId);
+
+            int affectedRows = stmt.executeUpdate();
+            return affectedRows > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
         }
     }
 }

@@ -1,22 +1,21 @@
-package com.iti.jets.server.service;
+package com.iti.jets.server.service.business;
 
 
-import com.iti.jets.common.model.dto.contacts.AddContact;
-import com.iti.jets.common.model.dto.contacts.AddContactsRequest;
-import com.iti.jets.common.model.dto.contacts.GetValidContactRequest;
 import com.iti.jets.common.model.dto.contacts.GetValidContactResponse;
 import com.iti.jets.common.model.dto.response.BaseResponse;
-import com.iti.jets.common.model.dto.response.ResponseFactory;
 import com.iti.jets.server.dao.ContactRepository;
+import com.iti.jets.server.service.AddContactsRequest;
+import com.iti.jets.server.service.GetValidContactRequest;
+import com.iti.jets.server.util.ResponseFactory;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class ContactService {
+public class ContactBusinessService {
 
     private final ContactRepository contactRepository;
-    public ContactService(ContactRepository contactRepository) {
+    public ContactBusinessService(ContactRepository contactRepository) {
         this.contactRepository = contactRepository;
 
     }

@@ -2,14 +2,9 @@ package com.iti.jets.server.entity;
 
 import com.iti.jets.common.enums.NotificationType;
 
-import java.io.Serial;
-import java.io.Serializable;
 import java.time.LocalDateTime;
 
 public class NotificationEntity  {
-
-    // @Serial
-    // private static final long serialVersionUID = 1L;
 
     private int notificationId;
     private int receiverId;

@@ -1,4 +1,6 @@
-package com.iti.jets.common.model.dto.response;
+package com.iti.jets.server.util;
+
+import com.iti.jets.common.dto.response.BaseResponse;
 
 public class ResponseFactory {
 
@@ -10,3 +12,4 @@ public class ResponseFactory {
         return new BaseResponse<>(false, message, null);
     }
 }
+

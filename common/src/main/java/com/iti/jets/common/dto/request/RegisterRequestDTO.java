@@ -1,4 +1,4 @@
-package com.iti.jets.common.model.dto.request.user;
+package com.iti.jets.common.dto.request;
 
 import com.iti.jets.common.enums.Gender;
 
@@ -7,13 +7,13 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDate;
 
-public class UserRegistrationRequest implements Serializable {
+public class RegisterRequestDTO implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-    //@Serial
-    //private static final long serialVersionUID = 1L;
     private String phoneNumber;
     private String userName;
-    private String passwordHash;
+    private String password;
     private String email;
     private Gender gender;
     private String country;
@@ -22,26 +22,22 @@ public class UserRegistrationRequest implements Serializable {
     private String profilePicturePath;
     private File profilePictureFile;
 
+    public RegisterRequestDTO() {}
 
-
-
-    public UserRegistrationRequest() {
-    }
-
-    public UserRegistrationRequest(String phoneNumber,
-                                   String userName,
-                                   String passwordHash,
-                                   String email,
-                                   Gender gender,
-                                   String country,
-                                   LocalDate dateOfBirth,
-                                   String bio,
-                                   String profilePicturePath,
-                                   File profilePictureFile) {
+    public RegisterRequestDTO(String phoneNumber,
+                              String userName,
+                              String password,
+                              String email,
+                              Gender gender,
+                              String country,
+                              LocalDate dateOfBirth,
+                              String bio,
+                              String profilePicturePath,
+                              File profilePictureFile) {
 
         this.phoneNumber = phoneNumber;
         this.userName = userName;
-        this.passwordHash = passwordHash;
+        this.password = password;
         this.email = email;
         this.gender = gender;
         this.country = country;
@@ -69,12 +65,12 @@ public class UserRegistrationRequest implements Serializable {
         this.userName = userName;
     }
 
-    public String getPasswordHash() {
-        return passwordHash;
+    public String getPassword() {
+        return password;
     }
 
-    public void setPasswordHash(String passwordHash) {
-        this.passwordHash = passwordHash;
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public String getEmail() {
@@ -108,9 +104,11 @@ public class UserRegistrationRequest implements Serializable {
     public void setDateOfBirth(LocalDate dateOfBirth) {
         this.dateOfBirth = dateOfBirth;
     }
+
     public String getBio() {
         return bio;
     }
+
     public void setBio(String bio) {
         this.bio = bio;
     }
@@ -118,13 +116,32 @@ public class UserRegistrationRequest implements Serializable {
     public String getProfilePicturePath() {
         return profilePicturePath;
     }
+
     public void setProfilePicture(String profilePicturePath) {
         this.profilePicturePath = profilePicturePath;
     }
+
     public File getProfilePictureFile() {
         return profilePictureFile;
     }
+
     public void setProfilePictureFile(File profilePictureFile) {
         this.profilePictureFile = profilePictureFile;
+    }
+
+    @Override
+    public String toString() {
+        return "RegisterRequestDTO{" +
+                "phoneNumber='" + phoneNumber + '\'' +
+                ", userName='" + userName + '\'' +
+                ", password='" + password + '\'' +
+                ", email='" + email + '\'' +
+                ", gender=" + gender +
+                ", country='" + country + '\'' +
+                ", dateOfBirth=" + dateOfBirth +
+                ", bio='" + bio + '\'' +
+                ", profilePicturePath='" + profilePicturePath + '\'' +
+                ", profilePictureFile=" + profilePictureFile +
+                '}';
     }
 }

@@ -1,16 +1,16 @@
-package com.iti.jets.server.service;
+package com.iti.jets.server.service.business;
 
-import com.iti.jets.common.dto.model.UserDto;
+import com.iti.jets.common.dto.model.UserDTO;
+import com.iti.jets.common.dto.request.LoginRequestDTO;
+import com.iti.jets.common.dto.request.RegisterRequestDTO;
+import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
-import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
-import com.iti.jets.common.model.dto.request.user.UserRegistrationRequest;
-import com.iti.jets.common.model.dto.response.BaseResponse;
-import com.iti.jets.common.model.dto.response.ResponseFactory;
 import com.iti.jets.server.dao.user.IUserDAO;
 import com.iti.jets.server.entity.UserEntity;
 import com.iti.jets.server.mapper.UserMapper;
-import com.iti.jets.server.security.PasswordHasher;
+import com.iti.jets.server.util.PasswordHasher;
+import com.iti.jets.server.util.ResponseFactory;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -19,12 +19,12 @@ import java.io.InputStream;
 import java.time.LocalDate;
 import java.util.UUID;
 
-public class UserService {
+public class UserBusinessService {
 
     private final IUserDAO userDAO;
     private static final String UPLOAD_DIR = "server/uploads/profile_pics";
 
-    public UserService(IUserDAO userDAO) {
+    public UserBusinessService(IUserDAO userDAO) {
         this.userDAO = userDAO;
         File dir = new File(UPLOAD_DIR);
         if (!dir.exists()) {
@@ -32,7 +32,7 @@ public class UserService {
         }
     }
 
-    public BaseResponse<UserDto> login(UserLoginRequest request) {
+    public BaseResponse<UserDTO> login(LoginRequestDTO request) {
 
         if (request == null ||
                 request.getPhoneNumber() == null ||
@@ -47,14 +47,14 @@ public class UserService {
 
         return userDAO.login(request)
                 .map(userEntity -> {
-                    UserDto dto = UserMapper.INSTANCE.toUserDTO(userEntity);
+                    UserDTO dto = UserMapper.INSTANCE.toUserDTO(userEntity);
                     return ResponseFactory.success(dto, "Login successful");
                 })
                 .orElseGet(() ->
                         ResponseFactory.failure("Invalid phone number or password"));
     }
 
-    public BaseResponse<Integer> registerUserLogic(UserRegistrationRequest request) {
+    public BaseResponse<UserDTO> registerUserLogic(RegisterRequestDTO request) {
 
         if (request.getPhoneNumber() == null || request.getPhoneNumber().isBlank()) {
             return ResponseFactory.failure("Phone number is required");
@@ -68,7 +68,6 @@ public class UserService {
             return ResponseFactory.failure("Phone number already exists");
         }
 
-
         if (request.getUserName() == null || request.getUserName().isBlank()) {
             return ResponseFactory.failure("User name is required");
         }
@@ -78,7 +77,7 @@ public class UserService {
         }
 
 
-        if (request.getPasswordHash() == null || request.getPasswordHash().length() < 8) {
+        if (request.getPassword() == null || request.getPassword().length() < 8) {
             return ResponseFactory.failure("Password too weak");
         }
 
@@ -132,8 +131,8 @@ public class UserService {
         }
 
 
-        request.setPasswordHash(
-                PasswordHasher.hash(request.getPasswordHash())
+        request.setPassword(
+                PasswordHasher.hash(request.getPassword())
         );
 
 
@@ -158,7 +157,6 @@ public class UserService {
                 "Registration successful"
         );
     }
-
 
     private String uploadProfilePicture(File file) {
 

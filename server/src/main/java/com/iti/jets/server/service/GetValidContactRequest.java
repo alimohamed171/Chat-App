@@ -1,11 +1,11 @@
-package com.iti.jets.common.model.dto.contacts;
+package com.iti.jets.server.service;
 
 public class GetValidContactRequest {
     int ownerId;
     String phoneNumber;
 
-    public GetValidContactRequest() {
-    }
+    public GetValidContactRequest() {}
+
     public GetValidContactRequest(int ownerId, String phoneNumber) {
         this.ownerId = ownerId;
         this.phoneNumber = phoneNumber;

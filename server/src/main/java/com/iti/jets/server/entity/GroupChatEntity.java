@@ -1,12 +1,6 @@
 package com.iti.jets.server.entity;
 
-import java.io.Serial;
-import java.io.Serializable;
-
 public class GroupChatEntity {
-
-    // @Serial
-    // private static final long serialVersionUID = 1L;
 
     private int groupId;
     private String groupName;

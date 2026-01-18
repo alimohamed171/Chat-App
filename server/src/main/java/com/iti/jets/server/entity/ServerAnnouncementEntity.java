@@ -1,13 +1,8 @@
 package com.iti.jets.server.entity;
 
-import java.io.Serial;
-import java.io.Serializable;
 import java.time.LocalDateTime;
 
 public class ServerAnnouncementEntity {
-
-    // @Serial
-    // private static final long serialVersionUID = 1L;
 
     private int announcementId;
     private int adminId;

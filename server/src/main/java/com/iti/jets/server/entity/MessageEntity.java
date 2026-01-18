@@ -2,14 +2,9 @@ package com.iti.jets.server.entity;
 
 import com.iti.jets.common.enums.MessageType;
 
-import java.io.Serial;
-import java.io.Serializable;
 import java.time.LocalDateTime;
 
 public class MessageEntity {
-
-    // @Serial
-    // private static final long serialVersionUID = 1L;
 
     private int messageId;
     private int chatId;

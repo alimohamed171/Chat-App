@@ -8,10 +8,6 @@ import java.time.LocalDate;
 
 public class UserEntity {
 
-    // @Serial
-    // private static final long serialVersionUID = 1L;
-
-    // ===== Fields =====
     private int userId;
     private String phoneNumber;
     private String userName;
@@ -25,8 +21,6 @@ public class UserEntity {
     private UserStatus userStatus = UserStatus.AVAILABLE;
     private boolean appearOffline = false;
     private boolean chatbotEnabled = false;
-
-    // ===== Constructors =====
 
     public UserEntity() {
         // No-args constructor for RMI/serialization
@@ -60,8 +54,6 @@ public class UserEntity {
         this.appearOffline = appearOffline;
         this.chatbotEnabled = chatbotEnabled;
     }
-
-    // ===== Getters & Setters =====
 
     public int getUserId() {
         return userId;

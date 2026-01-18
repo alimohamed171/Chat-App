@@ -4,9 +4,6 @@ import com.iti.jets.common.enums.InvitationStatus;
 
 public class ContactEntity {
 
-//    @Serial
-//    private static final long serialVersionUID = 1L;
-
     private int ownerId;
     private int contactUserId;
     private InvitationStatus invitationStatus;

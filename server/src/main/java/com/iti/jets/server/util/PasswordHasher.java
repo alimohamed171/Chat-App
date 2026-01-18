@@ -1,4 +1,4 @@
-package com.iti.jets.server.security;
+package com.iti.jets.server.util;
 
 import org.mindrot.jbcrypt.BCrypt;
 

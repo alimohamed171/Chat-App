@@ -1,4 +1,4 @@
-package com.iti.jets.common.model.dto.contacts;
+package com.iti.jets.server.service;
 
 import java.io.Serializable;
 import java.util.List;
@@ -6,6 +6,7 @@ import java.util.List;
 public class AddContactsRequest implements Serializable {
     int ownerId;
     List<String> contacts;
+
     public AddContactsRequest(){}
     public AddContactsRequest(int ownerId, List<String> contacts)
     {
