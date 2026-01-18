@@ -1,4 +1,4 @@
-package com.iti.jets.server.repository;
+package com.iti.jets.server.dao;
 
 import com.iti.jets.common.model.dto.contacts.AddContact;
 import com.iti.jets.common.model.dto.contacts.GetValidContactRequest;

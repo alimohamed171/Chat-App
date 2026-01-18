@@ -2,8 +2,8 @@ package com.iti.jets.server;
 
 import com.iti.jets.server.controller.ContactController;
 import com.iti.jets.server.controller.UserController;
-import com.iti.jets.server.repository.ContactRepository;
-import com.iti.jets.server.repository.UserRepository;
+import com.iti.jets.server.dao.ContactRepository;
+import com.iti.jets.server.dao.UserRepository;
 import com.iti.jets.server.service.ContactService;
 import com.iti.jets.server.service.UserService;
 

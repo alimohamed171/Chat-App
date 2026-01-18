@@ -1,10 +1,10 @@
 package com.iti.jets.common.enums;
 
 public enum Countries {
-    Egypt,
+    EGYPT,
     USA,
     UK,
-    Germany,
-    France,
-    Other
+    GERMANY,
+    FRANCE,
+    OTHER
 }

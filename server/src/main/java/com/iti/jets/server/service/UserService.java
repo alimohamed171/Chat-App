@@ -8,7 +8,7 @@ import com.iti.jets.common.model.dto.request.user.UserRegistrationRequest;
 import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
 import com.iti.jets.common.model.entity.User;
 import com.iti.jets.common.model.mapper.UserMapper;
-import com.iti.jets.server.repository.UserRepository;
+import com.iti.jets.server.dao.UserRepository;
 import com.iti.jets.server.security.PasswordHasher;
 
 import java.io.File;
