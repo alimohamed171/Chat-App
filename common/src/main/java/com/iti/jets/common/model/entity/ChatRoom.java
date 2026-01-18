@@ -1,22 +1,21 @@
-package com.iti.jets.server.entity;
+package com.iti.jets.common.model.entity;
 
 import com.iti.jets.common.enums.ChatType;
 
 import java.io.Serial;
 import java.io.Serializable;
 
-public class ChatRoomEntity {
+public class ChatRoom implements Serializable {
 
-    // @Serial
-    // private static final long serialVersionUID = 1L;
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     private int chatId;
     private ChatType chatType = ChatType.DIRECT;
 
-    public ChatRoomEntity() {
-    }
+    public ChatRoom() {}
 
-    public ChatRoomEntity(int chatId, ChatType chatType) {
+    public ChatRoom(int chatId, ChatType chatType) {
         this.chatId = chatId;
         this.chatType = chatType;
     }

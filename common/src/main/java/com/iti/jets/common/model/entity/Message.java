@@ -1,4 +1,4 @@
-package com.iti.jets.server.entity;
+package com.iti.jets.common.model.entity;
 
 import com.iti.jets.common.enums.MessageType;
 
@@ -6,10 +6,10 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-public class MessageEntity {
+public class Message implements Serializable {
 
-    // @Serial
-    // private static final long serialVersionUID = 1L;
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     private int messageId;
     private int chatId;
@@ -21,13 +21,12 @@ public class MessageEntity {
     private LocalDateTime sentAt;
     private String messageFormat;
 
-    public MessageEntity() {
-    }
+    public Message() {}
 
-    public MessageEntity(int messageId, int chatId, int senderId,
-                         MessageType messageType, String messageContent,
-                         String filePath, boolean seen,
-                         LocalDateTime sentAt, String messageFormat) {
+    public Message(int messageId, int chatId, int senderId,
+                   MessageType messageType, String messageContent,
+                   String filePath, boolean seen,
+                   LocalDateTime sentAt, String messageFormat) {
 
         this.messageId = messageId;
         this.chatId = chatId;
