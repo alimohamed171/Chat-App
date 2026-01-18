@@ -1,13 +1,13 @@
-package com.iti.jets.common.model.entity;
+package com.iti.jets.server.entity;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-public class UserSession implements Serializable {
+public class UserSessionEntity {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
+    // @Serial
+    // private static final long serialVersionUID = 1L;
 
     private int sessionId;
     private int userId;
@@ -16,13 +16,14 @@ public class UserSession implements Serializable {
     private LocalDateTime lastActivity;
     private boolean online;
 
-    public UserSession() {}
+    public UserSessionEntity() {
+    }
 
-    public UserSession(int sessionId, int userId,
-                       String macAddress,
-                       LocalDateTime loginTime,
-                       LocalDateTime lastActivity,
-                       boolean online) {
+    public UserSessionEntity(int sessionId, int userId,
+                             String macAddress,
+                             LocalDateTime loginTime,
+                             LocalDateTime lastActivity,
+                             boolean online) {
         this.sessionId = sessionId;
         this.userId = userId;
         this.macAddress = macAddress;

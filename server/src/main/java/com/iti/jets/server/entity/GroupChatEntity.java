@@ -1,12 +1,12 @@
-package com.iti.jets.common.model.entity;
+package com.iti.jets.server.entity;
 
 import java.io.Serial;
 import java.io.Serializable;
 
-public class GroupChat implements Serializable {
+public class GroupChatEntity {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
+    // @Serial
+    // private static final long serialVersionUID = 1L;
 
     private int groupId;
     private String groupName;
@@ -15,11 +15,12 @@ public class GroupChat implements Serializable {
     private int adminId;
     private int chatId;
 
-    public GroupChat() {}
+    public GroupChatEntity() {
+    }
 
-    public GroupChat(int groupId, String groupName,
-                     String groupPicture, String groupDescription,
-                     int adminId, int chatId) {
+    public GroupChatEntity(int groupId, String groupName,
+                           String groupPicture, String groupDescription,
+                           int adminId, int chatId) {
         this.groupId = groupId;
         this.groupName = groupName;
         this.groupPicture = groupPicture;
