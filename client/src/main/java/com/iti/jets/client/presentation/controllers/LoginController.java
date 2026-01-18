@@ -4,11 +4,14 @@ import com.iti.jets.client.ClientMain;
 import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.UserSession;
-import com.iti.jets.common.model.dto.response.BaseResponse;
+import com.iti.jets.common.dto.model.UserDto;
 import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
-import com.iti.jets.common.model.entity.User;
+import com.iti.jets.common.model.dto.response.BaseResponse;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputControl;
 
 import java.rmi.RemoteException;
 
@@ -109,7 +112,7 @@ public class LoginController {
             }
 
             // Send login request
-            BaseResponse<User> response = RmiManager.getInstance()
+            BaseResponse<UserDto> response = RmiManager.getInstance()
                     .getUserService()
                     .login(new UserLoginRequest(phone, password));
 
@@ -128,14 +131,14 @@ public class LoginController {
     /**
      * Handles the login response from server
      */
-    private void handleLoginResponse(BaseResponse<User> response) {
+    private void handleLoginResponse(BaseResponse<UserDto> response) {
         if (response == null) {
             AlertFactory.showError("Invalid server response");
             return;
         }
 
         if (response.isSuccess()) {
-            User user = response.getData();
+            UserDto user = response.getData();
             if (user != null) {
 
                 UserSession.setCurrentUser(user);

@@ -1,16 +1,18 @@
-package com.iti.jets.server.repository;
+package com.iti.jets.server.dao.user;
 
 import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
-import com.iti.jets.common.model.entity.User;
 import com.iti.jets.server.config.DBConnection;
+import com.iti.jets.server.entity.UserEntity;
 import com.iti.jets.server.security.PasswordHasher;
-import com.iti.jets.server.util.SqlMapper;
+import com.iti.jets.server.mapper.SqlMapper;
+
 import java.sql.*;
 import java.util.Optional;
 
-public class UserRepository {
+public class UserDAO implements IUserDAO{
 
-    public User save(User user) {
+
+    public UserEntity save(UserEntity user) {
         String sql = """
                 INSERT INTO users (
                 phone_number, user_name, password_hash, email, gender, country, date_of_birth, bio, profile_picture)
@@ -91,7 +93,7 @@ public class UserRepository {
         }
     }
 
-    public Optional<User> login(UserLoginRequest request) {
+    public Optional<UserEntity> login(UserLoginRequest request) {
 
         // Validate request
         if (request == null || request.getPhoneNumber() == null || request.getPasswordHash() == null) {
@@ -136,7 +138,7 @@ public class UserRepository {
             }
 
             // Password is correct, map and return user
-            User user = SqlMapper.mapToUser(rs);
+            UserEntity user = SqlMapper.mapToUser(rs);
             return Optional.of(user);
 
         } catch (SQLException e) {
@@ -145,7 +147,7 @@ public class UserRepository {
         }
     }
 
-    public Optional<User> getUserById(int userId) {
+    public Optional<UserEntity> getUserById(int userId) {
 
         String sql = """
                     SELECT

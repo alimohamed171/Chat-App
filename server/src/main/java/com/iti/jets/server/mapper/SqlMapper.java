@@ -1,16 +1,16 @@
-package com.iti.jets.server.util;
+package com.iti.jets.server.mapper;
 
 import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.enums.UserStatus;
-import com.iti.jets.common.model.entity.User;
+import com.iti.jets.server.entity.UserEntity;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class SqlMapper {
-    public static User mapToUser(ResultSet rs) throws SQLException {
+    public static UserEntity mapToUser(ResultSet rs) throws SQLException {
 
-        User user = new User();
+        UserEntity user = new UserEntity();
         user.setUserId(rs.getInt("user_id"));
         user.setPhoneNumber(rs.getString("phone_number"));
         user.setUserName(rs.getString("user_name"));

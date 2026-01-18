@@ -1,25 +1,25 @@
 package com.iti.jets.client.util;
 
-import com.iti.jets.common.model.entity.User;
+import com.iti.jets.common.dto.model.UserDto;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 
 public class UserSession {
 
-    private static final ObjectProperty<User> currentUser =
+    private static final ObjectProperty<UserDto> currentUser =
             new SimpleObjectProperty<>();
 
     private UserSession() {}
 
-    public static ObjectProperty<User> currentUserProperty() {
+    public static ObjectProperty<UserDto> currentUserProperty() {
         return currentUser;
     }
 
-    public static User getCurrentUser() {
+    public static UserDto getCurrentUser() {
         return currentUser.get();
     }
 
-    public static void setCurrentUser(User user) {
+    public static void setCurrentUser(UserDto user) {
         currentUser.set(user);
     }
 
