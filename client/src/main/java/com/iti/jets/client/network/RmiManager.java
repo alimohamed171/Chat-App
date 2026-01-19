@@ -33,5 +33,4 @@ public class RmiManager {
     public IContactService getContactService() {
         return contactService;
     }
-
 }

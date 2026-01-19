@@ -6,7 +6,7 @@
 
 <HBox xmlns="http://javafx.com/javafx/17"
       xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.iti.jets.client.presentation.controllers.LoginController"
+      fx:controller="com.iti.jets.client.controller.LoginController"
       styleClass="root"
       prefWidth="900"
       prefHeight="600">

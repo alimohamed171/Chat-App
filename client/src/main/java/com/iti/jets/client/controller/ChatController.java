@@ -1,14 +1,10 @@
-package com.iti.jets.client.presentation.controllers;
+package com.iti.jets.client.controller;
 
-import com.iti.jets.client.ClientMain;
 import com.iti.jets.client.util.PopupWindowFactory;
-import javafx.event.ActionEvent;
+import com.iti.jets.client.util.ViewManager;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.ScrollPane;
@@ -19,10 +15,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
 
-import java.io.IOException;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -225,7 +218,7 @@ public class ChatController {
     @FXML
     private void handleLogout() {
         try {
-            ClientMain.showLogin();
+            ViewManager.getInstance().showLogin();
         } catch (Exception e) {
             e.printStackTrace();
         }

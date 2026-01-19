@@ -5,9 +5,12 @@ import java.time.LocalDate;
 public class ValidationUtility {
 
     public static boolean isValidPhoneNumber(String phoneNumber) {
-        // Add regex for phone validation
-        return phoneNumber != null && phoneNumber.matches("\\d{11}") && phoneNumber.matches("^\\+?[1-9]\\d{1,14}$");
+        return phoneNumber != null
+                && phoneNumber.length() == 11
+                && phoneNumber.startsWith("01")
+                && phoneNumber.matches("\\d+"); // All digits
     }
+
 
     public static boolean isValidEmail(String email) {
         return email != null && email.matches("^[\\w.-]+@[\\w.-]+\\.\\w+$");
@@ -19,6 +22,6 @@ public class ValidationUtility {
     }
 
     public static boolean isValidDateOfBirth(LocalDate dob){
-        return dob.isAfter(LocalDate.now().minusYears(3));
+        return dob != null && dob.isBefore(LocalDate.now().minusYears(3));
     }
 }

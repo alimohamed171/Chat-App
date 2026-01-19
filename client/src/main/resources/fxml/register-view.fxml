@@ -15,7 +15,7 @@
 
 <?import javafx.scene.control.ScrollPane?>
 <HBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.iti.jets.client.presentation.controllers.RegisterController"
+      fx:controller="com.iti.jets.client.controller.RegisterController"
       styleClass="root" prefWidth="900" prefHeight="600">
 
     <!-- Left Side - Branding -->

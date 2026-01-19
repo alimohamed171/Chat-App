@@ -59,6 +59,10 @@ public class UserBusinessService {
 
         UserEntity userEntity = userOptional.get();
 
+        System.out.println(request.getPassword());
+        System.out.println(userEntity.getPasswordHash());
+        System.out.println(PasswordHasher.verify(request.getPassword(), userEntity.getPasswordHash()));
+
         if(!PasswordHasher.verify(request.getPassword(), userEntity.getPasswordHash())){
             return ResponseFactory.failure("Wrong Password");
         }

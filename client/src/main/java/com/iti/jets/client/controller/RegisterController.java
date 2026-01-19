@@ -1,11 +1,14 @@
-package com.iti.jets.client.presentation.controllers;
+package com.iti.jets.client.controller;
 
-import com.iti.jets.client.ClientMain;
 import com.iti.jets.client.network.RmiManager;
+import com.iti.jets.client.util.AlertFactory;
+import com.iti.jets.client.util.ViewManager;
+import com.iti.jets.common.dto.model.UserDTO;
+import com.iti.jets.common.dto.request.RegisterRequestDTO;
+import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
-import com.iti.jets.common.model.dto.response.BaseResponse;
-import com.iti.jets.common.model.dto.request.user.UserRegistrationRequest;
+import com.iti.jets.common.util.ValidationUtility;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -15,11 +18,11 @@ import javafx.stage.FileChooser;
 
 import java.io.File;
 import java.rmi.RemoteException;
-import java.time.LocalDate;
 
 public class RegisterController {
 
-    public Button nextButton;
+    @FXML
+    private Button nextButton;
     @FXML
     private VBox step1;
     @FXML
@@ -65,7 +68,6 @@ public class RegisterController {
     }
 
     private boolean validateStep1() {
-
         String phone = phoneField.getText().trim();
         String password = passwordField.getText();
         String confirm = confirmPasswordField.getText();
@@ -75,7 +77,7 @@ public class RegisterController {
             return false;
         }
 
-        if (!phone.matches("^01\\d{9}$")) {
+        if (!ValidationUtility.isValidPhoneNumber(phone)) {
             showError("Phone number must be 11 digits and start with 01");
             return false;
         }
@@ -85,10 +87,7 @@ public class RegisterController {
             return false;
         }
 
-        if (password.length() < 8 ||
-                !password.matches(".*[A-Za-z].*") ||
-                !password.matches(".*\\d.*")) {
-
+        if (!ValidationUtility.isStrongPassword(password)) {
             showError("Password must be at least 8 characters and contain letters and numbers");
             return false;
         }
@@ -100,6 +99,7 @@ public class RegisterController {
 
         return true;
     }
+
     private boolean validateStep2() {
 
         String username = usernameField.getText().trim();
@@ -115,10 +115,11 @@ public class RegisterController {
             return false;
         }
 
-        if (!email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+        if (!ValidationUtility.isValidEmail(email)) {
             showError("Please enter a valid email address");
             return false;
         }
+
         if(genderCombo.getValue() == null)
         {
             showError("Gender is required");
@@ -127,6 +128,7 @@ public class RegisterController {
 
         return true;
     }
+
     private boolean validateStep3()
     {
         if(countryCombo.getValue() == null)
@@ -139,9 +141,8 @@ public class RegisterController {
             showError("Birth Date is required");
             return false;
         }
-        LocalDate today = LocalDate.now();
-        if(birthDatePicker.getValue().isAfter(today.minusYears(3)))
-        {
+
+        if(!ValidationUtility.isValidDateOfBirth(birthDatePicker.getValue())) {
             showError("Age must be greater than 3 years");
             return false;
         }
@@ -193,7 +194,7 @@ public class RegisterController {
     @FXML
     private void handleLogin() {
         try {
-            ClientMain.showLogin();
+            ViewManager.getInstance().showLogin();
         } catch (Exception e) {
             errorLabel.setText("Error loading login page");
             errorLabel.setVisible(true);
@@ -201,13 +202,13 @@ public class RegisterController {
     }
 
     private void handleRegister() {
-        UserRegistrationRequest request = new UserRegistrationRequest(
+        RegisterRequestDTO request = new RegisterRequestDTO(
                 phoneField.getText(),
                 usernameField.getText(),
                 passwordField.getText(),
                 emailField.getText(),
                 genderCombo.getValue(),
-                countryCombo.getValue().toString(),
+                countryCombo.getValue(),
                 birthDatePicker.getValue(),
                 bioArea.getText(),
                 null,
@@ -215,13 +216,13 @@ public class RegisterController {
         );
 
         try {
-            BaseResponse<Integer> response =
+            BaseResponse<UserDTO> response =
                     RmiManager.getInstance()
                             .getUserService()
                             .registerUser(request);
 
             if (response.isSuccess()) {
-                showAlert(Alert.AlertType.INFORMATION, "Success", response.getMessage());
+                AlertFactory.showAlert(Alert.AlertType.INFORMATION, "Success", response.getMessage());
                 handleLogin();
             } else {
                 showError(response.getMessage());
@@ -233,18 +234,9 @@ public class RegisterController {
         }
     }
 
-
-
     private void showError(String msg) {
         errorLabel.setText(msg);
         errorLabel.setVisible(true);
-    }
-
-    private void showAlert(Alert.AlertType type, String title, String msg) {
-        Alert alert = new Alert(type);
-        alert.setTitle(title);
-        alert.setContentText(msg);
-        alert.showAndWait();
     }
 
     private boolean isValidImageFile(File file) {

@@ -1,23 +1,17 @@
-package com.iti.jets.client.presentation.controllers;
+package com.iti.jets.client.controller;
 
-import com.iti.jets.client.ClientMain;
-import com.iti.jets.client.network.RmiManager;
+import com.iti.jets.client.service.LoginService;
 import com.iti.jets.client.util.AlertFactory;
-import com.iti.jets.client.util.UserSession;
-import com.iti.jets.common.dto.model.UserDTO;
-import com.iti.jets.common.model.dto.request.user.UserLoginRequest;
-import com.iti.jets.common.model.dto.response.BaseResponse;
+import com.iti.jets.client.util.ViewManager;
+import com.iti.jets.common.util.ValidationUtility;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextInputControl;
 
-import java.rmi.RemoteException;
-
 public class LoginController {
 
-    private static final String PHONE_REGEX = "\\+?[0-9]{10,15}";
     private static final String INPUT_ERROR_CLASS = "input-error";
 
     @FXML
@@ -31,6 +25,8 @@ public class LoginController {
 
     @FXML
     private Button signInButton;
+
+    private final LoginService loginService = new LoginService();
 
     @FXML
     private void initialize() {
@@ -68,8 +64,12 @@ public class LoginController {
         if (!validateInputs(phone, password)) {
             return;
         }
+
+        /* TODO: Add the remember me check box
+        * */
+
         // Attempt login
-        performLogin(phone, password);
+        loginService.performLogin(phone, password, true);
     }
 
     /**
@@ -84,7 +84,7 @@ public class LoginController {
             return false;
         }
 
-        if (!phone.matches(PHONE_REGEX)) {
+        if (!ValidationUtility.isValidPhoneNumber(phone)) {
             markFieldAsError(phoneField);
             AlertFactory.showError("Invalid phone number format");
             return false;
@@ -100,69 +100,10 @@ public class LoginController {
         return true;
     }
 
-    /**
-     * Performs the login operation via RMI
-     */
-    private void performLogin(String phone, String password) {
-        try {
-            // Check RMI connection
-            if (RmiManager.getInstance().getUserService() == null) {
-                AlertFactory.showError("Connection Error: Failed to connect to server");
-                return;
-            }
-
-            // Send login request
-            BaseResponse<UserDTO> response = RmiManager.getInstance()
-                    .getUserService()
-                    .login(new UserLoginRequest(phone, password));
-
-            // Handle response
-            handleLoginResponse(response);
-
-        } catch (RemoteException e) {
-            e.printStackTrace();
-            AlertFactory.showError("Connection Error: Failed to connect to server");
-        } catch (Exception e) {
-            e.printStackTrace();
-            AlertFactory.showError("An unexpected error occurred. Please try again.");
-        }
-    }
-
-    /**
-     * Handles the login response from server
-     */
-    private void handleLoginResponse(BaseResponse<UserDTO> response) {
-        if (response == null) {
-            AlertFactory.showError("Invalid server response");
-            return;
-        }
-
-        if (response.isSuccess()) {
-            UserDTO user = response.getData();
-            if (user != null) {
-
-                UserSession.setCurrentUser(user);
-
-                AlertFactory.showSuccess("Welcome " + user.getUserName());
-                // Switching to chat room scene
-                try {
-                    ClientMain.showChat();
-                } catch (Exception e) {
-                    e.printStackTrace();
-                    AlertFactory.showError("Error loading register page");
-                }
-            } else {
-                AlertFactory.showError("User data not received from server");
-            }
-        } else {
-            AlertFactory.showError(response.getMessage());
-        }
-    }
-
     @FXML
     private void handleRegister() {
         try {
-            ClientMain.showRegister();
+            ViewManager.getInstance().showRegister();
         } catch (Exception e) {
             e.printStackTrace();
             AlertFactory.showError("Error loading register page");

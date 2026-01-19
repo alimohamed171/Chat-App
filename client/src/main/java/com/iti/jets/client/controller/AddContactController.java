@@ -1,10 +1,10 @@
-package com.iti.jets.client.presentation.controllers;
+package com.iti.jets.client.controller;
 
 import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.client.util.AlertFactory;
-import com.iti.jets.client.util.UserSession;
-import com.iti.jets.common.model.dto.contacts.AddContactsRequest;
-import com.iti.jets.common.model.dto.response.BaseResponse;
+import com.iti.jets.client.util.SessionManager;
+import com.iti.jets.common.dto.request.AddContactRequestDTO;
+import com.iti.jets.common.dto.response.BaseResponse;
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
@@ -128,7 +128,7 @@ public class AddContactController {
             try {
                 List<BaseResponse<String>> results = RmiManager.getInstance()
                         .getContactService()
-                        .addContacts(new AddContactsRequest(UserSession.getCurrentUser().getUserId(),phoneNumbers));
+                        .addContacts(new AddContactRequestDTO(SessionManager.getCurrentUser().getUserId(),phoneNumbers));
 
                 int index = 0;
                 for (BaseResponse<String> res : results) {

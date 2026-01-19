@@ -4,12 +4,12 @@ import com.iti.jets.common.dto.model.UserDTO;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 
-public class UserSession {
+public class SessionManager {
 
     private static final ObjectProperty<UserDTO> currentUser =
             new SimpleObjectProperty<>();
 
-    private UserSession() {}
+    private SessionManager() {}
 
     public static ObjectProperty<UserDTO> currentUserProperty() {
         return currentUser;
