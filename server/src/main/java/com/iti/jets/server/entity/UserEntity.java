@@ -1,6 +1,7 @@
 package com.iti.jets.server.entity;
 
 
+import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.enums.UserStatus;
 
@@ -14,7 +15,7 @@ public class UserEntity {
     private String passwordHash;
     private String email;
     private Gender gender;
-    private String country;
+    private Countries country;
     private LocalDate dateOfBirth;
     private String bio;
     private String profilePicturePath;  // updated from byte[] to String
@@ -22,9 +23,7 @@ public class UserEntity {
     private boolean appearOffline = false;
     private boolean chatbotEnabled = false;
 
-    public UserEntity() {
-        // No-args constructor for RMI/serialization
-    }
+    public UserEntity() {}
 
     public UserEntity(int userId,
                       String phoneNumber,
@@ -32,7 +31,7 @@ public class UserEntity {
                       String passwordHash,
                       String email,
                       Gender gender,
-                      String country,
+                      Countries country,
                       LocalDate dateOfBirth,
                       String bio,
                       String profilePicturePath,
@@ -104,11 +103,11 @@ public class UserEntity {
         this.gender = gender;
     }
 
-    public String getCountry() {
+    public Countries getCountry() {
         return country;
     }
 
-    public void setCountry(String country) {
+    public void setCountry(Countries country) {
         this.country = country;
     }
 

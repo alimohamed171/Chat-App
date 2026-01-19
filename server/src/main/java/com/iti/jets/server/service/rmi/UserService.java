@@ -6,6 +6,7 @@ import com.iti.jets.common.dto.request.RegisterRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.rmi.IUserService;
 import com.iti.jets.server.service.business.UserBusinessService;
+import com.iti.jets.server.util.ResponseFactory;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
@@ -25,17 +26,17 @@ public class UserService extends UnicastRemoteObject implements IUserService {
             return userBusinessService.registerUserLogic(request);
         } catch (Exception e) {
             e.printStackTrace();
-            return new BaseResponse<>(false, "Server Internal Error");
+            return ResponseFactory.failure("Server Internal Error");
         }
     }
 
     @Override
-    public BaseResponse<UserDTO> login(LoginRequestDTO request) {
+    public BaseResponse<UserDTO> login(LoginRequestDTO request) throws RemoteException {
         try {
-            return userBusinessService.login(request);
+            return userBusinessService.loginUserLogic(request);
         }catch (Exception e){
             e.printStackTrace();
-            return new BaseResponse<>(false, "Server Internal Error");
+            return ResponseFactory.failure("Server Internal Error");
         }
     }
 }

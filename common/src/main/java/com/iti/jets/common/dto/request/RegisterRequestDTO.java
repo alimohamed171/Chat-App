@@ -1,5 +1,6 @@
 package com.iti.jets.common.dto.request;
 
+import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
 
 import java.io.File;
@@ -16,7 +17,7 @@ public class RegisterRequestDTO implements Serializable {
     private String password;
     private String email;
     private Gender gender;
-    private String country;
+    private Countries country;
     private LocalDate dateOfBirth;
     private String bio;
     private String profilePicturePath;
@@ -29,7 +30,7 @@ public class RegisterRequestDTO implements Serializable {
                               String password,
                               String email,
                               Gender gender,
-                              String country,
+                              Countries country,
                               LocalDate dateOfBirth,
                               String bio,
                               String profilePicturePath,
@@ -89,11 +90,11 @@ public class RegisterRequestDTO implements Serializable {
         this.gender = gender;
     }
 
-    public String getCountry() {
+    public Countries getCountry() {
         return country;
     }
 
-    public void setCountry(String country) {
+    public void setCountry(Countries country) {
         this.country = country;
     }
 

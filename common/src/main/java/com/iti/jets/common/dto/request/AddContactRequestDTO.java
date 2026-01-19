@@ -1,5 +1,7 @@
 package com.iti.jets.common.dto.request;
 
+import com.iti.jets.common.dto.model.UserDTO;
+
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
@@ -8,23 +10,23 @@ public class AddContactRequestDTO implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private int ownerId;
+    private UserDTO ownerUser;
     private List<String> contacts;
     private String invitationMessage; // Optional
 
     public AddContactRequestDTO() {}
 
-    public AddContactRequestDTO(int ownerId, List<String> contacts) {
-        this.ownerId = ownerId;
+    public AddContactRequestDTO(UserDTO ownerUser, List<String> contacts) {
+        this.ownerUser = ownerUser;
         this.contacts = contacts;
     }
 
-    public int getOwnerId() {
-        return ownerId;
+    public UserDTO getOwnerUser() {
+        return ownerUser;
     }
 
-    public void setOwnerId(int ownerId) {
-        this.ownerId = ownerId;
+    public void setOwnerUser(UserDTO ownerUser) {
+        this.ownerUser = ownerUser;
     }
 
     public List<String> getContacts() {
@@ -46,7 +48,7 @@ public class AddContactRequestDTO implements Serializable {
     @Override
     public String toString() {
         return "AddContactRequestDTO{" +
-                "ownerId=" + ownerId +
+                "ownerUser=" + ownerUser +
                 ", contacts=" + contacts +
                 ", invitationMessage='" + invitationMessage + '\'' +
                 '}';

@@ -25,7 +25,7 @@ public class UserDAO implements IUserDAO{
             stmt.setString(3, user.getPasswordHash());
             stmt.setString(4, user.getEmail());
             stmt.setString(5, user.getGender() != null ? user.getGender().name() : null);
-            stmt.setString(6, user.getCountry());
+            stmt.setString(6, user.getCountry().toString().toUpperCase());
 
             if (user.getDateOfBirth() != null) {
                 stmt.setDate(7, java.sql.Date.valueOf(user.getDateOfBirth()));

@@ -2,7 +2,7 @@ package com.iti.jets.server;
 
 import com.iti.jets.server.service.rmi.ContactService;
 import com.iti.jets.server.service.rmi.UserService;
-import com.iti.jets.server.dao.ContactRepository;
+import com.iti.jets.server.dao.contact.ContactDAO;
 import com.iti.jets.server.dao.user.IUserDAO;
 import com.iti.jets.server.dao.user.UserDAO;
 import com.iti.jets.server.service.business.ContactBusinessService;
@@ -18,7 +18,7 @@ public class ServerMain {
             UserBusinessService userService = new UserBusinessService(userDao);
             UserService userController = new UserService(userService);
 
-            ContactRepository contactRepo = new ContactRepository();
+            ContactDAO contactRepo = new ContactDAO();
             ContactBusinessService contactService = new ContactBusinessService(contactRepo);
             ContactService contactController = new ContactService(contactService);
 
