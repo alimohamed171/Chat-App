@@ -1,4 +1,4 @@
-package com.iti.jets.server.service;
+package com.iti.jets.server.dao.contact;
 
 public class GetValidContactRequest {
     int ownerId;

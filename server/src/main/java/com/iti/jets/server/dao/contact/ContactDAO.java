@@ -1,7 +1,5 @@
-package com.iti.jets.server.dao;
+package com.iti.jets.server.dao.contact;
 
-import com.iti.jets.common.dto.request.AddContactRequestDTO;
-import com.iti.jets.server.service.GetValidContactRequest;
 import com.iti.jets.server.config.DBConnection;
 
 import java.sql.Connection;
@@ -10,7 +8,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;
 
-public class ContactRepository {
+public class ContactDAO {
 
     public Optional<GetValidContactResponse> getValidUserById(GetValidContactRequest request)
     {
@@ -57,7 +55,7 @@ public class ContactRepository {
         }
     }
 
-    public Optional<Integer> addContact(AddContactRequestDTO request) {
+    public Optional<Integer> addContact(AddContact request) {
 
         String sql = """
         INSERT INTO contacts (owner_id, contact_user_id)
