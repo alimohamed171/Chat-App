@@ -8,8 +8,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;
 
-public class ContactDAO {
+public class ContactDAO implements IContactDAO {
 
+    @Override
     public Optional<GetValidContactResponse> getValidUserById(GetValidContactRequest request)
     {
         String sql = """
@@ -55,6 +56,7 @@ public class ContactDAO {
         }
     }
 
+    @Override
     public Optional<Integer> addContact(AddContact request) {
 
         String sql = """
@@ -75,6 +77,8 @@ public class ContactDAO {
             return Optional.empty();
         }
     }
+
+    @Override
     public Optional<Integer> acceptContact(AddContact request) {
 
         String sql = """
