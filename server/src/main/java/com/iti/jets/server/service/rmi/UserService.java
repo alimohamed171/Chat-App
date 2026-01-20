@@ -26,7 +26,7 @@ public class UserService extends UnicastRemoteObject implements IUserService {
             return userBusinessService.registerUserLogic(request);
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseFactory.failure("Server Internal Error");
+            return ResponseFactory.failureResponse("Server Internal Error");
         }
     }
 
@@ -36,7 +36,7 @@ public class UserService extends UnicastRemoteObject implements IUserService {
             return userBusinessService.loginUserLogic(request);
         }catch (Exception e){
             e.printStackTrace();
-            return ResponseFactory.failure("Server Internal Error");
+            return ResponseFactory.failureResponse("Server Internal Error");
         }
     }
 }

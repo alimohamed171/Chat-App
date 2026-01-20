@@ -2,7 +2,7 @@ package com.iti.jets.server.dao.user;
 
 import com.iti.jets.server.config.DBConnection;
 import com.iti.jets.server.entity.UserEntity;
-import com.iti.jets.server.dao.mapper.ResultSetMapper;
+import com.iti.jets.server.mapper.ResultSetMapper;
 
 import java.sql.*;
 import java.util.Optional;

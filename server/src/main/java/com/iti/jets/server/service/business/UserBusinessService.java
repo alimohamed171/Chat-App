@@ -39,32 +39,28 @@ public class UserBusinessService {
         if (request == null ||
                 request.getPhoneNumber() == null ||
                 request.getPhoneNumber().isBlank()) {
-            return ResponseFactory.failure("Phone number is required");
+            return ResponseFactory.failureResponse("Phone number is required");
         }
 
         if(!ValidationUtility.isValidPhoneNumber(request.getPhoneNumber())){
-            return ResponseFactory.failure("Invalid Phone number formate");
+            return ResponseFactory.failureResponse("Invalid Phone number formate");
         }
 
         if (request.getPassword() == null ||
                 request.getPassword().isBlank()) {
-            return ResponseFactory.failure("Password is required");
+            return ResponseFactory.failureResponse("Password is required");
         }
 
         Optional<UserEntity> userOptional = userDAO.findByPhoneNumber(request.getPhoneNumber());
 
         if(userOptional.isEmpty()){
-            return ResponseFactory.failure("Phone number is not exists");
+            return ResponseFactory.failureResponse("Phone number is not exists");
         }
 
         UserEntity userEntity = userOptional.get();
 
-        System.out.println(request.getPassword());
-        System.out.println(userEntity.getPasswordHash());
-        System.out.println(PasswordHasher.verify(request.getPassword(), userEntity.getPasswordHash()));
-
         if(!PasswordHasher.verify(request.getPassword(), userEntity.getPasswordHash())){
-            return ResponseFactory.failure("Wrong Password");
+            return ResponseFactory.failureResponse("Wrong Password");
         }
 
         /* TODO: Create a session for this user
@@ -74,81 +70,83 @@ public class UserBusinessService {
         */
 
         // Update user status to ONLINE/AVAILABLE
-        userEntity.setUserStatus(UserStatus.AVAILABLE);
-        userDAO.updateUserStatus(userEntity.getUserId(), UserStatus.AVAILABLE.toString());
+        if(userEntity.getUserStatus() == UserStatus.OFFLINE){
+            userEntity.setUserStatus(UserStatus.AVAILABLE);
+            userDAO.updateUserStatus(userEntity.getUserId(), UserStatus.AVAILABLE.toString());
+        }
 
         UserDTO userDto = UserMapper.INSTANCE.toUserDTO(userEntity);
-        return ResponseFactory.success(userDto, "Login successful");
+        return ResponseFactory.successResponse(userDto, "Login successful");
     }
 
     public BaseResponse<UserDTO> registerUserLogic(RegisterRequestDTO request) {
 
         if (request.getPhoneNumber() == null || request.getPhoneNumber().isBlank()) {
-            return ResponseFactory.failure("Phone number is required");
+            return ResponseFactory.failureResponse("Phone number is required");
         }
 
         if (!ValidationUtility.isValidPhoneNumber(request.getPhoneNumber())) {
-            return ResponseFactory.failure("Invalid Phone number formate");
+            return ResponseFactory.failureResponse("Invalid Phone number formate");
         }
 
         if (userDAO.existsByPhoneNumber(request.getPhoneNumber())) {
-            return ResponseFactory.failure("Phone number already exists");
+            return ResponseFactory.failureResponse("Phone number already exists");
         }
 
         if (request.getUserName() == null || request.getUserName().isBlank()) {
-            return ResponseFactory.failure("User name is required");
+            return ResponseFactory.failureResponse("User name is required");
         }
 
         if (request.getUserName().length() > 100) {
-            return ResponseFactory.failure("User name too long");
+            return ResponseFactory.failureResponse("User name too long");
         }
 
         if (request.getPassword() == null || !ValidationUtility.isStrongPassword(request.getPassword())) {
-            return ResponseFactory.failure("Password too weak");
+            return ResponseFactory.failureResponse("Password too weak");
         }
 
         if (request.getEmail() == null || request.getEmail().isBlank()) {
-            return ResponseFactory.failure("Email is required");
+            return ResponseFactory.failureResponse("Email is required");
         }
 
         if (!ValidationUtility.isValidEmail(request.getEmail())) {
-            return ResponseFactory.failure("Invalid email format");
+            return ResponseFactory.failureResponse("Invalid email format");
         }
 
         if (userDAO.existsByEmail(request.getEmail())) {
-            return ResponseFactory.failure("Email already exists");
+            return ResponseFactory.failureResponse("Email already exists");
         }
 
         if (request.getGender() == null) {
-            return ResponseFactory.failure("Gender is required");
+            return ResponseFactory.failureResponse("Gender is required");
         }
 
         try {
             Gender.valueOf(request.getGender().toString().toUpperCase());
         } catch (IllegalArgumentException e) {
-            return ResponseFactory.failure("Invalid gender");
+            return ResponseFactory.failureResponse("Invalid gender");
         }
 
         if (request.getCountry() == null) {
-            return ResponseFactory.failure("Country is required");
+            return ResponseFactory.failureResponse("Country is required");
         }
 
         try {
             Countries.valueOf(request.getCountry().toString().toUpperCase());
         } catch (IllegalArgumentException e) {
-            return ResponseFactory.failure("Invalid country");
+            return ResponseFactory.failureResponse("Invalid country");
         }
 
         if (request.getDateOfBirth() == null) {
-            return ResponseFactory.failure("Birth date is required");
+            return ResponseFactory.failureResponse("Birth date is required");
         }
 
         if (!ValidationUtility.isValidDateOfBirth(request.getDateOfBirth())) {
-            return ResponseFactory.failure("Age must be greater than 3 years");
+            return ResponseFactory.failureResponse("Age must be greater than 3 years");
         }
 
         if (request.getBio() != null && request.getBio().length() > 200) {
-            return ResponseFactory.failure("Bio too long");
+            return ResponseFactory.failureResponse("Bio too long");
         }
 
         UserEntity userEntity = UserMapper.INSTANCE.registerRequestDtoToEntity(request);
@@ -158,7 +156,7 @@ public class UserBusinessService {
         String picPath = uploadProfilePicture(request.getProfilePictureFile());
 
         if (picPath != null && picPath.startsWith("Error")) {
-            return ResponseFactory.failure(picPath);
+            return ResponseFactory.failureResponse(picPath);
         }
 
         userEntity.setProfilePicturePath(picPath);
@@ -166,12 +164,12 @@ public class UserBusinessService {
         UserEntity savedUser = userDAO.save(userEntity);
 
         if (savedUser == null) {
-            return ResponseFactory.failure("Database error");
+            return ResponseFactory.failureResponse("Database error");
         }
 
         UserDTO userDto = UserMapper.INSTANCE.toUserDTO(userEntity);
 
-        return ResponseFactory.success(userDto,"Registration successful");
+        return ResponseFactory.successResponse(userDto,"Registration successful");
     }
 
     private String uploadProfilePicture(File file) {

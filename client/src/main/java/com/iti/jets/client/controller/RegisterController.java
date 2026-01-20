@@ -1,6 +1,8 @@
 package com.iti.jets.client.controller;
 
 import com.iti.jets.client.network.RmiManager;
+import com.iti.jets.client.service.LoginService;
+import com.iti.jets.client.service.RegisterService;
 import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.ViewManager;
 import com.iti.jets.common.dto.model.UserDTO;
@@ -56,6 +58,8 @@ public class RegisterController {
     @FXML
     private Label pictureNameLabel;
 
+    private final RegisterService registerService = new RegisterService();
+
     private File selectedProfilePicture;
 
     private int currentStep = 1;
@@ -101,7 +105,6 @@ public class RegisterController {
     }
 
     private boolean validateStep2() {
-
         String username = usernameField.getText().trim();
         String email = emailField.getText().trim();
 
@@ -120,8 +123,7 @@ public class RegisterController {
             return false;
         }
 
-        if(genderCombo.getValue() == null)
-        {
+        if(genderCombo.getValue() == null) {
             showError("Gender is required");
             return false;
         }
@@ -129,15 +131,13 @@ public class RegisterController {
         return true;
     }
 
-    private boolean validateStep3()
-    {
-        if(countryCombo.getValue() == null)
-        {
+    private boolean validateStep3() {
+        if(countryCombo.getValue() == null) {
             showError("Country is required");
             return false;
         }
-        if (birthDatePicker.getValue() == null)
-        {
+
+        if (birthDatePicker.getValue() == null) {
             showError("Birth Date is required");
             return false;
         }
@@ -163,8 +163,21 @@ public class RegisterController {
                 showStep(3);
             }
         } else {
-            if (validateStep3())
-                handleRegister();
+            if (validateStep3()) {
+                RegisterRequestDTO request = new RegisterRequestDTO(
+                        phoneField.getText(),
+                        usernameField.getText(),
+                        passwordField.getText(),
+                        emailField.getText(),
+                        genderCombo.getValue(),
+                        countryCombo.getValue(),
+                        birthDatePicker.getValue(),
+                        bioArea.getText(),
+                        null,
+                        selectedProfilePicture
+                );
+                registerService.performRegister(request);
+            }
         }
     }
 
@@ -198,39 +211,6 @@ public class RegisterController {
         } catch (Exception e) {
             errorLabel.setText("Error loading login page");
             errorLabel.setVisible(true);
-        }
-    }
-
-    private void handleRegister() {
-        RegisterRequestDTO request = new RegisterRequestDTO(
-                phoneField.getText(),
-                usernameField.getText(),
-                passwordField.getText(),
-                emailField.getText(),
-                genderCombo.getValue(),
-                countryCombo.getValue(),
-                birthDatePicker.getValue(),
-                bioArea.getText(),
-                null,
-                selectedProfilePicture
-        );
-
-        try {
-            BaseResponse<UserDTO> response =
-                    RmiManager.getInstance()
-                            .getUserService()
-                            .registerUser(request);
-
-            if (response.isSuccess()) {
-                AlertFactory.showAlert(Alert.AlertType.INFORMATION, "Success", response.getMessage());
-                handleLogin();
-            } else {
-                showError(response.getMessage());
-            }
-
-        } catch (RemoteException e) {
-            System.out.println(e.getMessage());
-            showError("Could not reach server");
         }
     }
 
