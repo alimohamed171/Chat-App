@@ -1,4 +1,4 @@
 package com.iti.jets.server.mapper;
 
-public class MessageMapper {
+public interface MessageMapper {
 }

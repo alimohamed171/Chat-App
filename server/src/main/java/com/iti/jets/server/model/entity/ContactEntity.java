@@ -1,4 +1,4 @@
-package com.iti.jets.server.entity;
+package com.iti.jets.server.model.entity;
 
 import com.iti.jets.common.enums.InvitationStatus;
 

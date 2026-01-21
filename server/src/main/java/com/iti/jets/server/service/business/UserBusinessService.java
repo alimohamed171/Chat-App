@@ -9,7 +9,7 @@ import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.util.ValidationUtility;
 import com.iti.jets.server.dao.user.IUserDAO;
-import com.iti.jets.server.entity.UserEntity;
+import com.iti.jets.server.model.entity.UserEntity;
 import com.iti.jets.server.mapper.UserMapper;
 import com.iti.jets.server.util.PasswordHasher;
 import com.iti.jets.server.util.ResponseFactory;

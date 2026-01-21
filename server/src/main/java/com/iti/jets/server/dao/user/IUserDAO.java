@@ -1,6 +1,6 @@
 package com.iti.jets.server.dao.user;
 
-import com.iti.jets.server.entity.UserEntity;
+import com.iti.jets.server.model.entity.UserEntity;
 
 import java.util.Optional;
 

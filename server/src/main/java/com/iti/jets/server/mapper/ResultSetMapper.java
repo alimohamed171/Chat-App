@@ -4,13 +4,12 @@ import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.enums.InvitationStatus;
 import com.iti.jets.common.enums.UserStatus;
-import com.iti.jets.server.entity.ContactEntity;
-import com.iti.jets.server.entity.MessageEntity;
-import com.iti.jets.server.entity.UserEntity;
+import com.iti.jets.server.model.entity.ContactEntity;
+import com.iti.jets.server.model.entity.MessageEntity;
+import com.iti.jets.server.model.entity.UserEntity;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Optional;
 
 public class ResultSetMapper {
 
