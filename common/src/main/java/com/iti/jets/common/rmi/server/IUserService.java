@@ -1,4 +1,4 @@
-package com.iti.jets.common.rmi;
+package com.iti.jets.common.rmi.server;
 
 import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.request.LoginRequestDTO;

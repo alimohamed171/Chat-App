@@ -4,7 +4,7 @@ import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.request.LoginRequestDTO;
 import com.iti.jets.common.dto.request.RegisterRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
-import com.iti.jets.common.rmi.IUserService;
+import com.iti.jets.common.rmi.server.IUserService;
 import com.iti.jets.server.service.business.UserBusinessService;
 import com.iti.jets.server.util.ResponseFactory;
 

@@ -2,7 +2,7 @@ package com.iti.jets.server.service.rmi;
 
 import com.iti.jets.common.dto.request.AddContactRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
-import com.iti.jets.common.rmi.IContactService;
+import com.iti.jets.common.rmi.server.IContactService;
 import com.iti.jets.server.service.business.ContactBusinessService;
 import com.iti.jets.server.util.ResponseFactory;
 
