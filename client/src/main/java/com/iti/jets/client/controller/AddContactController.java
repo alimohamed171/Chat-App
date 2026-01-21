@@ -4,7 +4,9 @@ import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.SessionManager;
 import com.iti.jets.common.dto.request.AddContactRequestDTO;
+import com.iti.jets.common.dto.response.AddContactResponseDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
+import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
@@ -14,7 +16,9 @@ import javafx.stage.Stage;
 
 import java.rmi.RemoteException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Controller class for the "Add Contact" screen.
@@ -108,13 +112,15 @@ public class AddContactController {
     @FXML
     private void handleAddContacts() {
         List<String> phoneNumbers = new ArrayList<>();
-        boolean isAllValid = true;
+        Map<String, TextField> phoneFieldMap = new HashMap<>();
 
+        // Collect phone numbers and map them to their TextField
         for (TextField tf : phoneFields) {
             String phone = tf.getText().trim();
             if (!phone.isBlank()) {
                 if (validatePhone(phone)) {
                     phoneNumbers.add(phone);
+                    phoneFieldMap.put(phone, tf);
                 } else {
                     AlertFactory.showError("Invalid phone number: " + phone);
                     tf.requestFocus();
@@ -123,50 +129,58 @@ public class AddContactController {
             }
         }
 
-        if (!phoneNumbers.isEmpty()) {
-            // Send phoneNumbers to server
-            try {
-                List<BaseResponse<String>> results = RmiManager.getInstance()
-                        .getContactService()
-                        .addContacts(new AddContactRequestDTO(SessionManager.getCurrentUser().getUserId(),phoneNumbers));
+        if (phoneNumbers.isEmpty()) {
+            AlertFactory.showError("Please enter at least one phone number.");
+            return;
+        }
 
-                int index = 0;
-                for (BaseResponse<String> res : results) {
-                    System.out.println(res);
-                    TextField field = phoneFields.get(index);
+        try {
+            AddContactRequestDTO request = new AddContactRequestDTO(
+                    SessionManager.getCurrentUser().getUserId(),
+                    phoneNumbers
+            );
 
-                    // Clear previous state
-                    field.getStyleClass().removeAll("success", "error");
-                    field.setTooltip(null);
+            BaseResponseWithListData<AddContactResponseDTO> response = RmiManager.getInstance()
+                    .getContactService()
+                    .addContacts(request);
 
-                    if (res.isSuccess()) {
-                        field.getStyleClass().add("success");
+            boolean isAllValid = true;
 
-                        Tooltip tooltip = new Tooltip(res.getMessage());
-                        tooltip.setWrapText(true);
-                        tooltip.setMaxWidth(250);
-                        field.setTooltip(tooltip);
-                    } else {
-                        isAllValid = false;
+            for (AddContactResponseDTO res : response.getData()) {
+                TextField field = phoneFieldMap.get(res.getPhoneNumber());
+
+                if (field == null) continue; // Just in case
+
+                // Clear previous state
+                field.getStyleClass().removeAll("success", "error");
+                field.setTooltip(null);
+
+                Tooltip tooltip = new Tooltip(res.getMessage());
+                tooltip.setWrapText(true);
+                tooltip.setMaxWidth(250);
+                field.setTooltip(tooltip);
+
+                switch (res.getStatus()) {
+                    case FAILED, USER_NOT_FOUND, INVALID_PHONE, SELF_ADD_NOT_ALLOWED -> {
                         field.getStyleClass().add("error");
-
-                        Tooltip tooltip = new Tooltip(res.getMessage());
-                        tooltip.setWrapText(true);
-                        tooltip.setMaxWidth(250);
-                        field.setTooltip(tooltip);
+                        isAllValid = false;
                     }
-                    index++;
+                    default -> {
+                        field.getStyleClass().add("success");
+                    }
                 }
-            } catch (RemoteException e) {
-                throw new RuntimeException(e);
             }
-            if(isAllValid){
+
+            if (isAllValid) {
                 closeWindow();
             }
-        } else {
-            AlertFactory.showError("Please enter at least one phone number.");
+
+        } catch (RemoteException e) {
+            e.printStackTrace();
+            AlertFactory.showError("Failed to connect to server: " + e.getMessage());
         }
     }
+
 
     /**
      * Handles the "Cancel" button click.

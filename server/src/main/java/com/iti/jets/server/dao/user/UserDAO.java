@@ -100,21 +100,7 @@ public class UserDAO implements IUserDAO{
         }
 
         String sql = """
-                    SELECT
-                        user_id,
-                        phone_number,
-                        user_name,
-                        email,
-                        gender,
-                        country,
-                        date_of_birth,
-                        bio,
-                        profile_picture,
-                        user_status,
-                        is_appear_offline,
-                        is_chatbot_enabled
-                    FROM users
-                    WHERE user_id = ?
+                SELECT * FROM users WHERE user_id = ?
                 """;
 
         try (Connection con = DBConnection.getConnection();

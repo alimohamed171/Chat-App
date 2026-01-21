@@ -57,7 +57,7 @@ public final class RmiConfig {
 
         // Business Services
         UserBusinessService userBusinessService = new UserBusinessService(userDAO);
-        ContactBusinessService contactBusinessService = new ContactBusinessService(contactDAO);
+        ContactBusinessService contactBusinessService = new ContactBusinessService(contactDAO, userDAO);
 
         // RMI Services
         UserService userService = new UserService(userBusinessService);

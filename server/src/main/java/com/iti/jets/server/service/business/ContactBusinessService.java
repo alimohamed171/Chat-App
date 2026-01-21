@@ -1,8 +1,16 @@
 package com.iti.jets.server.service.business;
 
 import com.iti.jets.common.dto.request.AddContactRequestDTO;
+import com.iti.jets.common.dto.response.AddContactResponseDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
+import com.iti.jets.common.dto.response.BaseResponseWithListData;
+import com.iti.jets.common.enums.AddContactStatus;
+import com.iti.jets.common.enums.InvitationStatus;
+import com.iti.jets.common.util.ValidationUtility;
 import com.iti.jets.server.dao.contact.*;
+import com.iti.jets.server.dao.user.IUserDAO;
+import com.iti.jets.server.model.entity.ContactEntity;
+import com.iti.jets.server.model.entity.UserEntity;
 import com.iti.jets.server.util.ResponseFactory;
 
 import java.util.ArrayList;
@@ -12,75 +20,156 @@ import java.util.Optional;
 public class ContactBusinessService {
 
     private final IContactDAO contactDao;
+    private final IUserDAO userDao;
 
-    public ContactBusinessService(IContactDAO contactDao) {
+    public ContactBusinessService(IContactDAO contactDao, IUserDAO userDao) {
         this.contactDao = contactDao;
+        this.userDao = userDao;
 
     }
 
-    public List<BaseResponse<String>> addContacts(AddContactRequestDTO request)
-    {
-        List<BaseResponse<String>> res = new ArrayList<>();
+    public BaseResponseWithListData<AddContactResponseDTO> addContacts(AddContactRequestDTO request) {
 
-        if(request.getContacts().isEmpty())
-        {
-            res.add(ResponseFactory.failureResponse("The Contacts Can't be Empty"));
-            return res;
+        List<AddContactResponseDTO> results = new ArrayList<>();
+
+        Optional<UserEntity> ownerOpt = userDao.findById(request.getOwnerId());
+        if (ownerOpt.isEmpty()) {
+            return ResponseFactory.failureResponseWithListData("Owner user not found");
         }
 
-        for(String contact: request.getContacts())
-        {
-            if (contact == null || contact.isBlank()) {
-                res.add(ResponseFactory.failureResponse("Phone number is required"));
+        UserEntity owner = ownerOpt.get();
+
+        if (request.getContacts() == null || request.getContacts().isEmpty()) {
+            return ResponseFactory.failureResponseWithListData("Contacts list cannot be empty");
+        }
+
+        for (String phone : request.getContacts()) {
+
+            // Validation
+            if (phone == null || phone.isBlank()) {
+                results.add(new AddContactResponseDTO(
+                        phone,
+                        AddContactStatus.INVALID_PHONE,
+                        "Phone number is required"
+                ));
                 continue;
             }
 
-            if (contact.length() != 11) {
-                res.add(ResponseFactory.failureResponse("Phone number should be 11 numbers"));
+            if (!ValidationUtility.isValidPhoneNumber(phone)) {
+                results.add(new AddContactResponseDTO(
+                        phone,
+                        AddContactStatus.INVALID_PHONE,
+                        "Invalid phone number format"
+                ));
                 continue;
             }
 
-            if (!contact.matches("\\d{11}")) {
-                res.add(ResponseFactory.failureResponse("Phone number must contain only numbers"));
+            Optional<UserEntity> userOpt = userDao.findByPhoneNumber(phone);
+            if (userOpt.isEmpty()) {
+                results.add(new AddContactResponseDTO(
+                        phone,
+                        AddContactStatus.USER_NOT_FOUND,
+                        "User does not exist"
+                ));
                 continue;
             }
-            Optional<GetValidContactResponse> user = contactDao.getValidUserById(new GetValidContactRequest(request.getOwnerId(), contact));
-            if (user.isPresent())
-            {
-                if(user.get().getContactUserId() == request.getOwnerId())
-                {
-                    if(user.get().getInvitationStatus().equals("PENDING"))
-                    {
-                        Optional<Integer> isAdded = contactDao.acceptContact(new AddContact(request.getOwnerId(), user.get().getUserId()));
-                        res.add(isAdded.map(integer -> ResponseFactory.successResponse(integer.toString(), "Friend Request Accepted Successfully")).orElseGet(() -> ResponseFactory.failureResponse("Something went wrong")));
-                        System.out.println("accepting the user : " + user);
+
+            UserEntity user = userOpt.get();
+
+            if (owner.getUserId() == user.getUserId()) {
+                results.add(new AddContactResponseDTO(
+                        phone,
+                        AddContactStatus.SELF_ADD_NOT_ALLOWED,
+                        "You cannot add yourself"
+                ));
+                continue;
+            }
+
+            // Existing relation
+            Optional<ContactEntity> relation =
+                    contactDao.findRelation(owner.getUserId(), user.getUserId());
+
+            if (relation.isPresent()) {
+
+                ContactEntity existing = relation.get();
+
+                switch (existing.getInvitationStatus()) {
+
+                    case ACCEPTED -> results.add(
+                            new AddContactResponseDTO(
+                                    phone,
+                                    AddContactStatus.ALREADY_EXISTS,
+                                    "User already in your contacts"
+                            )
+                    );
+
+                    case REJECTED -> results.add(
+                            new AddContactResponseDTO(
+                                    phone,
+                                    AddContactStatus.FAILED,
+                                    "Friend request was rejected before"
+                            )
+                    );
+
+                    case PENDING -> {
+                        if (existing.getOwnerId() == owner.getUserId()) {
+                            results.add(
+                                    new AddContactResponseDTO(
+                                            phone,
+                                            AddContactStatus.REQUEST_PENDING,
+                                            "Friend request already sent"
+                                    )
+                            );
+                        } else {
+                            existing.setInvitationStatus(InvitationStatus.ACCEPTED);
+                            boolean updated = contactDao.updateContact(existing);
+
+                            results.add(new AddContactResponseDTO(
+                                    phone,
+                                    updated
+                                            ? AddContactStatus.REQUEST_ACCEPTED
+                                            : AddContactStatus.FAILED,
+                                    updated
+                                            ? "Friend request accepted"
+                                            : "Failed to accept friend request"
+                            ));
+
+                            ContactEntity newContact = new ContactEntity();
+                            newContact.setOwnerId(user.getUserId());
+                            newContact.setContactUserId(owner.getUserId());
+                            newContact.setInvitationStatus(InvitationStatus.ACCEPTED);
+                            newContact.setBlocked(false);
+
+                            contactDao.addContact(newContact);
+                        }
                     }
-                    else{
-                        res.add(ResponseFactory.failureResponse(
-                                "This user is already in your contacts"
-                        ));
-                        System.out.println("this is already your friend: " + user);
-                    }
-
-                } else if (user.get().getOwnerId() == request.getOwnerId()) {
-                    res.add(ResponseFactory.failureResponse(
-                            "You have already sent a friend request to this user"
-                    ));
-                    System.out.println("you already sent a request: " + user);
-                } else if (user.get().getOwnerId() == 0 && user.get().getContactUserId() == 0) {
-                    Optional<Integer> isAdded = contactDao.addContact(new AddContact(request.getOwnerId(), user.get().getUserId()));
-                    res.add(isAdded.map(integer -> ResponseFactory.successResponse(integer.toString(), "Friend Request Sent Successfully")).orElseGet(() -> ResponseFactory.failureResponse("Something went wrong")));
-                    System.out.println("sending friend request: " + user);
-                }else {
-                    res.add(ResponseFactory.failureResponse(
-                            "Unable to process friend request due to invalid state"
-                    ));
                 }
-            }else {
-                res.add(ResponseFactory.failureResponse("This User does not exist"));
-                System.out.println("empty user is there");
+                continue;
             }
+
+            // New request
+            ContactEntity newContact = new ContactEntity();
+            newContact.setOwnerId(owner.getUserId());
+            newContact.setContactUserId(user.getUserId());
+            newContact.setInvitationStatus(InvitationStatus.PENDING);
+            newContact.setBlocked(false);
+
+            boolean added = contactDao.addContact(newContact);
+
+            results.add(new AddContactResponseDTO(
+                    phone,
+                    added
+                            ? AddContactStatus.REQUEST_SENT
+                            : AddContactStatus.FAILED,
+                    added
+                            ? "Friend request sent successfully"
+                            : "Failed to send friend request"
+            ));
         }
-        return res;
+
+        return ResponseFactory.successResponseWithListData(
+                results,
+                "Contacts processed successfully"
+        );
     }
 }

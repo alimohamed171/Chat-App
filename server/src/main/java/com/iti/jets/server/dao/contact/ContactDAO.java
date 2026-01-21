@@ -1,6 +1,8 @@
 package com.iti.jets.server.dao.contact;
 
+import com.iti.jets.common.enums.InvitationStatus;
 import com.iti.jets.server.config.DBConnection;
+import com.iti.jets.server.model.entity.ContactEntity;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -11,53 +13,7 @@ import java.util.Optional;
 public class ContactDAO implements IContactDAO {
 
     @Override
-    public Optional<GetValidContactResponse> getValidUserById(GetValidContactRequest request)
-    {
-        String sql = """
-                SELECT
-                    u.user_id,
-                    u.phone_number,
-                    c.owner_id,
-                    c.contact_user_id,
-                    c.invitation_status
-                FROM users u
-                LEFT JOIN contacts c
-                    ON (
-                        (c.owner_id = ? AND c.contact_user_id = u.user_id)
-                        OR
-                        (c.contact_user_id = ? AND c.owner_id = u.user_id)
-                    )
-                WHERE u.phone_number= ?""";
-
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement stmt = con.prepareStatement(sql)) {
-
-            int paramIndex = 1;
-            stmt.setInt(paramIndex++, request.getOwnerId());
-            stmt.setInt(paramIndex++, request.getOwnerId());
-            stmt.setString(paramIndex, request.getPhoneNumber());
-            ResultSet rs = stmt.executeQuery();
-            if(rs.next()) {
-                return Optional.of(new GetValidContactResponse(
-                        rs.getInt("user_id"),
-                        rs.getInt("owner_id"),
-                        rs.getInt("contact_user_id"),
-                        rs.getString("invitation_status"),
-                        rs.getString("phone_number")
-                ));
-            }
-            return Optional.empty();
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return Optional.empty();
-        } catch (RuntimeException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    @Override
-    public Optional<Integer> addContact(AddContact request) {
+    public boolean addContact(ContactEntity contact) {
 
         String sql = """
         INSERT INTO contacts (owner_id, contact_user_id)
@@ -67,40 +23,88 @@ public class ContactDAO implements IContactDAO {
         try (Connection con = DBConnection.getConnection();
              PreparedStatement stmt = con.prepareStatement(sql)) {
 
-            stmt.setInt(1, request.getOwnerId());
-            stmt.setInt(2, request.getContact());
+            stmt.setInt(1, contact.getOwnerId());
+            stmt.setInt(2, contact.getContactUserId());
 
-            int rows = stmt.executeUpdate();
-            return Optional.of(rows);
+            return stmt.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            return Optional.empty();
+            e.printStackTrace();
         }
+        return false;
     }
 
     @Override
-    public Optional<Integer> acceptContact(AddContact request) {
+    public boolean updateContact(ContactEntity contact) {
 
         String sql = """
         UPDATE contacts
-        SET invitation_status = 'ACCEPTED'
+        SET invitation_status = ?,
+            category = ?,
+            is_blocked = ?
         WHERE owner_id = ?
           AND contact_user_id = ?
-          AND invitation_status = 'PENDING'
         """;
 
         try (Connection con = DBConnection.getConnection();
              PreparedStatement stmt = con.prepareStatement(sql)) {
 
-            stmt.setInt(1, request.getContact());
-            stmt.setInt(2, request.getOwnerId());
+            stmt.setString(1, contact.getInvitationStatus().toString());
+            stmt.setString(2, contact.getCategory());
+            stmt.setBoolean(3, contact.isBlocked());
+            stmt.setInt(4, contact.getOwnerId());
+            stmt.setInt(5, contact.getContactUserId());
 
-            int rows = stmt.executeUpdate();
-            return Optional.of(rows);
+            return stmt.executeUpdate() > 0;
 
         } catch (SQLException e) {
             e.printStackTrace();
-            return Optional.empty();
         }
+        return false;
+    }
+
+    @Override
+    public Optional<ContactEntity> findRelation(int ownerId, int contactUserId) {
+
+        String sql = """
+            SELECT owner_id,
+                   contact_user_id,
+                   invitation_status,
+                   category,
+                   is_blocked
+            FROM contacts
+            WHERE (owner_id = ? AND contact_user_id = ?)
+               OR (owner_id = ? AND contact_user_id = ?)
+            LIMIT 1
+            """;
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement stmt = con.prepareStatement(sql)) {
+
+            stmt.setInt(1, ownerId);
+            stmt.setInt(2, contactUserId);
+            stmt.setInt(3, contactUserId);
+            stmt.setInt(4, ownerId);
+
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                ContactEntity contact = new ContactEntity();
+                contact.setOwnerId(rs.getInt("owner_id"));
+                contact.setContactUserId(rs.getInt("contact_user_id"));
+                contact.setInvitationStatus(
+                        InvitationStatus.valueOf(rs.getString("invitation_status"))
+                );
+                contact.setCategory(rs.getString("category"));
+                contact.setBlocked(rs.getBoolean("is_blocked"));
+
+                return Optional.of(contact);
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return Optional.empty();
     }
 }

@@ -1,11 +1,15 @@
 package com.iti.jets.server.dao.contact;
 
+import com.iti.jets.common.dto.request.AddContactRequestDTO;
+import com.iti.jets.server.model.entity.ContactEntity;
+
 import java.util.Optional;
 
 public interface IContactDAO {
-    Optional<GetValidContactResponse> getValidUserById(GetValidContactRequest request);
 
-    Optional<Integer> addContact(AddContact request);
+    boolean addContact(ContactEntity contact);
 
-    Optional<Integer> acceptContact(AddContact request);
+    boolean updateContact(ContactEntity contact);
+
+    Optional<ContactEntity> findRelation(int ownerId, int contactUserId);
 }

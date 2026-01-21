@@ -1,7 +1,9 @@
 package com.iti.jets.server.service.rmi;
 
 import com.iti.jets.common.dto.request.AddContactRequestDTO;
+import com.iti.jets.common.dto.response.AddContactResponseDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
+import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.common.rmi.server.IContactService;
 import com.iti.jets.server.service.business.ContactBusinessService;
 import com.iti.jets.server.util.ResponseFactory;
@@ -19,12 +21,12 @@ public class ContactService extends UnicastRemoteObject implements IContactServi
     }
 
     @Override
-    public List<BaseResponse<String>> addContacts(AddContactRequestDTO request) throws RemoteException {
+    public BaseResponseWithListData<AddContactResponseDTO> addContacts(AddContactRequestDTO request) throws RemoteException {
         try {
             return contactBusinessService.addContacts(request);
         }catch (Exception e){
             e.printStackTrace();
-            return List.of(ResponseFactory.failureResponse("Server Internal Error"));
+            return ResponseFactory.failureResponseWithListData("Server Internal Error");
         }
     }
 }
