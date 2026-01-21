@@ -6,16 +6,15 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-import javafx.stage.StageStyle;
 
 import java.io.IOException;
 import java.util.Objects;
 
 public class PopupWindowFactory {
 
-    public static void showPopUpWindow(String title, String fxmlName) {
+    public static void showPopUpWindow(String title, String fxmlPath) {
         try {
-            FXMLLoader loader = new FXMLLoader(ClientMain.class.getResource(fxmlName));
+            FXMLLoader loader = new FXMLLoader(ClientMain.class.getResource(fxmlPath));
             Parent root = loader.load();
             Scene scene = new Scene(root);
             scene.getStylesheets().add(Objects.requireNonNull(ClientMain.class

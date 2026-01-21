@@ -7,5 +7,5 @@ module com.iti.jets.client {
     requires java.desktop;
 
     opens com.iti.jets.client to javafx.fxml, javafx.graphics;
-    opens com.iti.jets.client.presentation.controllers to javafx.fxml;
+    opens com.iti.jets.client.controller to javafx.fxml;
 }

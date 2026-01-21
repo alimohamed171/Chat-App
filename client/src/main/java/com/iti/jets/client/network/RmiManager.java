@@ -1,7 +1,7 @@
 package com.iti.jets.client.network;
 
-import com.iti.jets.common.rmi.IContactService;
-import com.iti.jets.common.rmi.IUserService;
+import com.iti.jets.common.rmi.server.IContactService;
+import com.iti.jets.common.rmi.server.IUserService;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 
@@ -33,5 +33,4 @@ public class RmiManager {
     public IContactService getContactService() {
         return contactService;
     }
-
 }
