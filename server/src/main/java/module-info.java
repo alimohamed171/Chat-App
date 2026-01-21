@@ -3,5 +3,6 @@ module com.iti.jets.server {
     requires java.sql;
     requires com.iti.jets.common;
     requires com.zaxxer.hikari;
-    exports com.iti.jets.server.service;
+    requires jbcrypt;
+    requires org.mapstruct;
 }

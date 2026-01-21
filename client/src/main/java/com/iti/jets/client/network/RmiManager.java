@@ -1,17 +1,20 @@
 package com.iti.jets.client.network;
 
-import com.iti.jets.common.rmi.IUserService;
+import com.iti.jets.common.rmi.server.IContactService;
+import com.iti.jets.common.rmi.server.IUserService;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 
 public class RmiManager {
     private static final RmiManager instance = new RmiManager();
     private IUserService userService;
+    private IContactService contactService;
 
     private RmiManager() {
         try {
             Registry registry = LocateRegistry.getRegistry("localhost", 1099);
             userService = (IUserService) registry.lookup("UserService");
+            contactService = (IContactService) registry.lookup("ContactService");
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -25,5 +28,9 @@ public class RmiManager {
 
     public IUserService getUserService() {
         return userService;
+    }
+
+    public IContactService getContactService() {
+        return contactService;
     }
 }
