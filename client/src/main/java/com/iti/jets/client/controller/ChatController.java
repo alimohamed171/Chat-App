@@ -81,10 +81,10 @@ public class ChatController {
                 .findFirst()
                 .ifPresent(item -> item.setOnAction(e -> System.out.println("Signing out...")));
 
-//        loadContactsFromServer();
+        loadContactsFromServer();
 
-        loadMessages();
-        selectContact(contacts.get(0));
+//        loadMessages();
+//        selectContact(contacts.get(0));
     }
 
     private void configureStatusItem(String statusText, Color color) {
@@ -127,6 +127,7 @@ public class ChatController {
             e.printStackTrace();
         }
     }
+
     private void refreshContactListUI() {
         contactList.getChildren().clear();
 
@@ -179,7 +180,7 @@ public class ChatController {
 //        lastMessage.getStyleClass().add("contact-message");
 //        messageRow.getChildren().addAll(statusIndicator, lastMessage);
 
-//        info.getChildren().addAll(nameRow, messageRow);
+        info.getChildren().addAll(nameRow, messageRow);
         item.getChildren().addAll(avatarBox, info);
 
         item.setOnMouseClicked(e -> selectContact(contact));

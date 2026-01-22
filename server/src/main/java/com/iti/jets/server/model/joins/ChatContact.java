@@ -10,8 +10,7 @@ public class ChatContact {
     private String category;
     private String profilePicturePath;
 
-    public ChatContact() {
-    }
+    public ChatContact() {}
 
     public int getUserId() {
         return userId;

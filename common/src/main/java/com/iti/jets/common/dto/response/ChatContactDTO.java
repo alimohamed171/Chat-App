@@ -1,14 +1,19 @@
 package com.iti.jets.common.dto.response;
 
-public class ChatContactDTO {
+import java.io.Serial;
+import java.io.Serializable;
 
-        private int userId;
-        private String userName;
-        private String phoneNumber;
-        private String userStatus;
-        private boolean appearOffline;
-        private String category;
-        private String profilePicturePath;
+public class ChatContactDTO implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    private int userId;
+    private String userName;
+    private String phoneNumber;
+    private String userStatus;
+    private boolean appearOffline;
+    private String category;
+    private String profilePicturePath;
 
     public ChatContactDTO(int userId, String userName, String phoneNumber, String userStatus, boolean appearOffline, String category, String profilePicturePath) {
         this.userId = userId;
