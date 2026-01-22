@@ -1,10 +1,7 @@
 package com.iti.jets.server.service.business;
 
 import com.iti.jets.common.dto.request.AddContactRequestDTO;
-import com.iti.jets.common.dto.response.AddContactResponseDTO;
-import com.iti.jets.common.dto.response.BaseResponse;
-import com.iti.jets.common.dto.response.BaseResponseWithListData;
-import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
+import com.iti.jets.common.dto.response.*;
 import com.iti.jets.common.enums.AddContactStatus;
 import com.iti.jets.common.enums.InvitationStatus;
 import com.iti.jets.common.util.ValidationUtility;
@@ -12,6 +9,7 @@ import com.iti.jets.server.dao.contact.IContactDAO;
 import com.iti.jets.server.dao.user.IUserDAO;
 import com.iti.jets.server.model.entity.ContactEntity;
 import com.iti.jets.server.model.entity.UserEntity;
+import com.iti.jets.server.model.joins.ChatContact;
 import com.iti.jets.server.util.ResponseFactory;
 
 import java.util.ArrayList;
@@ -275,4 +273,31 @@ public class ContactBusinessService {
 
         return ResponseFactory.successResponseWithListData(dtos, "Incoming friend requests loaded");
     }
+
+    public BaseResponseWithListData<ChatContactDTO> getContactList(int ownerId) {
+
+        List<ChatContact> contacts = contactDao.findChatContacts(ownerId);
+        List<ChatContactDTO> dtos = new ArrayList<>();
+
+        for (ChatContact c : contacts) {
+
+            ChatContactDTO dto = new ChatContactDTO(
+                    c.getUserId(),
+                    c.getUserName(),
+                    c.getPhoneNumber(),
+                    c.getUserStatus(),
+                    c.isAppearOffline(),
+                    c.getCategory(),
+                    c.getProfilePicturePath()
+            );
+
+            dtos.add(dto);
+        }
+
+        return ResponseFactory.successResponseWithListData(
+                dtos,
+                "Contact list loaded successfully"
+        );
+    }
+
 }

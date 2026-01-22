@@ -1,10 +1,7 @@
 package com.iti.jets.common.rmi.server;
 
 import com.iti.jets.common.dto.request.AddContactRequestDTO;
-import com.iti.jets.common.dto.response.AddContactResponseDTO;
-import com.iti.jets.common.dto.response.BaseResponseWithListData;
-import com.iti.jets.common.dto.response.BaseResponse;
-import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
+import com.iti.jets.common.dto.response.*;
 
 
 import java.rmi.Remote;
@@ -18,5 +15,7 @@ public interface IContactService extends Remote {
     BaseResponse<Void> rejectFriendRequest(int senderId, int receiverId) throws RemoteException;
 
     BaseResponseWithListData<IncomingFriendRequestDTO> getIncomingFriendRequests(int userId) throws RemoteException;
+
+    BaseResponseWithListData<ChatContactDTO> getContactList(int ownerId) throws RemoteException;
 
 }

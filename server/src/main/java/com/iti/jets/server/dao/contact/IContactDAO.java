@@ -1,7 +1,7 @@
 package com.iti.jets.server.dao.contact;
 
-import com.iti.jets.common.dto.request.AddContactRequestDTO;
 import com.iti.jets.server.model.entity.ContactEntity;
+import com.iti.jets.server.model.joins.ChatContact;
 
 import java.util.List;
 import java.util.Optional;
@@ -16,5 +16,6 @@ public interface IContactDAO {
 
     List<ContactEntity> findIncomingFriendRequests(int userId);
 
+    List<ChatContact> findChatContacts(int ownerId);
 
 }

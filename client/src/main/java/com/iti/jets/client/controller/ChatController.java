@@ -1,7 +1,11 @@
 package com.iti.jets.client.controller;
 
+import com.iti.jets.client.service.ContactClientService;
 import com.iti.jets.client.util.PopupWindowFactory;
+import com.iti.jets.client.util.SessionManager;
 import com.iti.jets.client.util.ViewManager;
+import com.iti.jets.common.dto.response.BaseResponseWithListData;
+import com.iti.jets.common.dto.response.ChatContactDTO;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -16,36 +20,54 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 
+import java.rmi.RemoteException;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
+
+
 public class ChatController {
 
-    @FXML private MenuButton statusMenuButton;
-    @FXML private Circle statusCircle;
-    @FXML private VBox contactList;
-    @FXML private VBox messageList;
-    @FXML private ScrollPane messageScrollPane;
-    @FXML private TextArea messageInput;
-    @FXML private Label chatHeaderName;
-    @FXML private Label chatHeaderStatus;
-    @FXML private VBox profilePanel;
-    @FXML private Label profileName;
-    @FXML private Label profileStatus;
-    @FXML private Label profileEmail;
-    @FXML private Label profilePhone;
+    @FXML
+    private MenuButton statusMenuButton;
+    @FXML
+    private Circle statusCircle;
+    @FXML
+    private VBox contactList;
+    @FXML
+    private VBox messageList;
+    @FXML
+    private ScrollPane messageScrollPane;
+    @FXML
+    private TextArea messageInput;
+    @FXML
+    private Label chatHeaderName;
+    @FXML
+    private Label chatHeaderStatus;
+    @FXML
+    private VBox profilePanel;
+    @FXML
+    private Label profileName;
+    @FXML
+    private Label profileStatus;
+    @FXML
+    private Label profileEmail;
+    @FXML
+    private Label profilePhone;
 
     private String selectedContact = "Sarah Miller";
-    private List<Contact> contacts;
+    private final List<ChatContactDTO> contacts = new ArrayList<>();
+
+    private final ContactClientService clientService = new ContactClientService();
 
     @FXML
     private void initialize() {
         // Map each status to its color
         configureStatusItem("Available", Color.GREEN);
-        configureStatusItem("Busy",      Color.RED);
-        configureStatusItem("Away",      Color.ORANGE);
+        configureStatusItem("Busy", Color.RED);
+        configureStatusItem("Away", Color.ORANGE);
         configureStatusItem("Appear Offline", Color.GRAY);
 
         // Settings & Sign Out → no color change, just action
@@ -59,8 +81,8 @@ public class ChatController {
                 .findFirst()
                 .ifPresent(item -> item.setOnAction(e -> System.out.println("Signing out...")));
 
-        setupContacts();
-        loadContacts();
+//        loadContactsFromServer();
+
         loadMessages();
         selectContact(contacts.get(0));
     }
@@ -81,24 +103,40 @@ public class ChatController {
                 }));
     }
 
-    private void setupContacts() {
-        contacts = new ArrayList<>();
-        contacts.add(new Contact("Sarah Miller", "online", "Can you send over the new design...", "10:42 AM", "sarah@email.com", "+1 234 567 890"));
-        contacts.add(new Contact("David Okafor", "busy", "Let's sync up later this afternoon.", "Yesterday", "david@email.com", "+1 234 567 891"));
-        contacts.add(new Contact("Yuna Kim", "away", "Shared a file: project_specs.pdf", "Yesterday", "yuna@email.com", "+1 234 567 892"));
-        contacts.add(new Contact("Carlos Rodriguez", "offline", "Thanks for the help!", "Mon", "carlos@email.com", "+1 234 567 893"));
-        contacts.add(new Contact("Layla Hassan", "online", "Are we still on for lunch?", "Mon", "layla@email.com", "+1 234 567 894"));
-    }
+    private void loadContactsFromServer() {
 
-    private void loadContacts() {
+        contacts.clear();
+
+        try {
+            BaseResponseWithListData<ChatContactDTO> response =
+                    clientService.getContactList(SessionManager.getCurrentUser().getUserId());
+
+            if (!response.isSuccess())
+                return;
+
+            contacts.addAll(response.getData());
+
+
+            refreshContactListUI();
+
+//            if (!contacts.isEmpty()) {
+//                selectContact(contacts.get(0));
+//            }
+
+        } catch (RemoteException e) {
+            e.printStackTrace();
+        }
+    }
+    private void refreshContactListUI() {
         contactList.getChildren().clear();
-        for (Contact contact : contacts) {
-            HBox contactItem = createContactItem(contact);
-            contactList.getChildren().add(contactItem);
+
+        for (ChatContactDTO contact : contacts) {
+            contactList.getChildren().add(createContactItem(contact));
         }
     }
 
-    private HBox createContactItem(Contact contact) {
+
+    private HBox createContactItem(ChatContactDTO contact) {
         HBox item = new HBox(12);
         item.setAlignment(Pos.CENTER_LEFT);
         item.setPadding(new Insets(12));
@@ -108,14 +146,14 @@ public class ChatController {
         VBox avatarBox = new VBox();
         avatarBox.setAlignment(Pos.CENTER);
 
-        Label avatar = new Label(contact.name.substring(0, 1));
+        Label avatar = new Label(contact.getUserName().substring(0, 1));
         avatar.getStyleClass().add("avatar");
         avatar.setMinSize(40, 40);
         avatar.setMaxSize(40, 40);
         avatar.setAlignment(Pos.CENTER);
 
         Circle statusDot = new Circle(5);
-        statusDot.getStyleClass().add("status-" + contact.status);
+        statusDot.getStyleClass().add("status-" + contact.getUserStatus());
 
         avatarBox.getChildren().addAll(avatar);
 
@@ -125,23 +163,23 @@ public class ChatController {
 
         HBox nameRow = new HBox();
         nameRow.setAlignment(Pos.CENTER_LEFT);
-        Label name = new Label(contact.name);
+        Label name = new Label(contact.getUserName());
         name.getStyleClass().add("contact-name");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        Label time = new Label(contact.time);
-        time.getStyleClass().add("contact-time");
-        nameRow.getChildren().addAll(name, spacer, time);
+//        Label time = new Label(contact.time);
+//        time.getStyleClass().add("contact-time");
+//        nameRow.getChildren().addAll(name, spacer, time);
 
         HBox messageRow = new HBox(6);
         messageRow.setAlignment(Pos.CENTER_LEFT);
         Circle statusIndicator = new Circle(4);
-        statusIndicator.getStyleClass().add("status-" + contact.status);
-        Label lastMessage = new Label(contact.lastMessage);
-        lastMessage.getStyleClass().add("contact-message");
-        messageRow.getChildren().addAll(statusIndicator, lastMessage);
+        statusIndicator.getStyleClass().add("status-" + contact.getUserStatus());
+//        Label lastMessage = new Label(contact.lastMessage);
+//        lastMessage.getStyleClass().add("contact-message");
+//        messageRow.getChildren().addAll(statusIndicator, lastMessage);
 
-        info.getChildren().addAll(nameRow, messageRow);
+//        info.getChildren().addAll(nameRow, messageRow);
         item.getChildren().addAll(avatarBox, info);
 
         item.setOnMouseClicked(e -> selectContact(contact));
@@ -149,17 +187,19 @@ public class ChatController {
         return item;
     }
 
-    private void selectContact(Contact contact) {
-        selectedContact = contact.name;
-        chatHeaderName.setText(contact.name);
-        chatHeaderStatus.setText(contact.status.substring(0, 1).toUpperCase() + contact.status.substring(1));
+    private void selectContact(ChatContactDTO contact) {
 
-        profileName.setText(contact.name);
-        profileStatus.setText(contact.status.substring(0, 1).toUpperCase() + contact.status.substring(1));
-        profileEmail.setText(contact.email);
-        profilePhone.setText(contact.phone);
+        chatHeaderName.setText(contact.getUserName());
+        chatHeaderStatus.setText(capitalize(contact.getUserStatus()));
 
-        loadMessages();
+        profileName.setText(contact.getUserName());
+        profileStatus.setText(capitalize(contact.getUserStatus()));
+        profilePhone.setText(contact.getPhoneNumber());
+    }
+
+    private String capitalize(String s) {
+        if (s == null || s.isEmpty()) return "";
+        return s.substring(0, 1).toUpperCase() + s.substring(1);
     }
 
     private void loadMessages() {
@@ -226,9 +266,9 @@ public class ChatController {
 
     @FXML
     private void HandleAddContact() {
-        try{
+        try {
             PopupWindowFactory.showPopUpWindow("Add New Contacts", "/fxml/add-contact-view.fxml");
-        }catch(RuntimeException e){
+        } catch (RuntimeException e) {
             System.out.println("Failed to load the add contacts pop-up window: " + e.getMessage());
         }
     }

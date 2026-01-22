@@ -1,17 +1,13 @@
 package com.iti.jets.server.service.rmi;
 
 import com.iti.jets.common.dto.request.AddContactRequestDTO;
-import com.iti.jets.common.dto.response.AddContactResponseDTO;
-import com.iti.jets.common.dto.response.BaseResponse;
-import com.iti.jets.common.dto.response.BaseResponseWithListData;
-import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
+import com.iti.jets.common.dto.response.*;
 import com.iti.jets.common.rmi.server.IContactService;
 import com.iti.jets.server.service.business.ContactBusinessService;
 import com.iti.jets.server.util.ResponseFactory;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
-import java.util.List;
 
 public class ContactService extends UnicastRemoteObject implements IContactService {
 
@@ -55,6 +51,17 @@ public class ContactService extends UnicastRemoteObject implements IContactServi
         try{
             return contactBusinessService.getIncomingFriendRequests(userId);
         }catch (Exception e) {
+            e.printStackTrace();
+            return ResponseFactory.failureResponseWithListData("Server internal error");
+        }
+    }
+
+    @Override
+    public BaseResponseWithListData<ChatContactDTO> getContactList(int ownerId) throws RemoteException {
+
+        try {
+            return contactBusinessService.getContactList(ownerId);
+        }catch (Exception e){
             e.printStackTrace();
             return ResponseFactory.failureResponseWithListData("Server internal error");
         }

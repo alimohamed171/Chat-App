@@ -3,6 +3,7 @@ package com.iti.jets.client.service;
 import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
+import com.iti.jets.common.dto.response.ChatContactDTO;
 import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
 import com.iti.jets.common.rmi.server.IContactService;
 
@@ -26,5 +27,9 @@ public class ContactClientService {
 
     public BaseResponse<Void> rejectFriendRequest(int senderId, int receiverId) throws RemoteException {
         return contactService.rejectFriendRequest(senderId, receiverId);
+    }
+
+    public BaseResponseWithListData<ChatContactDTO> getContactList(int ownerId) throws RemoteException {
+        return contactService.getContactList(ownerId);
     }
 }
