@@ -4,6 +4,7 @@ import com.iti.jets.common.dto.request.AddContactRequestDTO;
 import com.iti.jets.common.dto.response.AddContactResponseDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
+import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
 import com.iti.jets.common.rmi.server.IContactService;
 import com.iti.jets.server.service.business.ContactBusinessService;
 import com.iti.jets.server.util.ResponseFactory;
@@ -27,6 +28,35 @@ public class ContactService extends UnicastRemoteObject implements IContactServi
         }catch (Exception e){
             e.printStackTrace();
             return ResponseFactory.failureResponseWithListData("Server Internal Error");
+        }
+    }
+
+    @Override
+    public BaseResponse<Void> acceptFriendRequest(int senderId, int receiverId) throws RemoteException {
+        try {
+            return contactBusinessService.acceptFriendRequest(senderId, receiverId);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseFactory.failureResponse("Server internal error");
+        }
+    }
+    @Override
+    public BaseResponse<Void> rejectFriendRequest(int senderId, int receiverId) throws RemoteException {
+        try {
+            return contactBusinessService.rejectRequest(senderId, receiverId);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseFactory.failureResponse("Server internal error");
+        }
+    }
+
+    @Override
+    public BaseResponseWithListData<IncomingFriendRequestDTO> getIncomingFriendRequests(int userId) throws RemoteException {
+        try{
+            return contactBusinessService.getIncomingFriendRequests(userId);
+        }catch (Exception e) {
+            e.printStackTrace();
+            return ResponseFactory.failureResponseWithListData("Server internal error");
         }
     }
 }
