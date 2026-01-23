@@ -10,7 +10,7 @@ public class MessageEntity {
     private int chatId;
     private int senderId;
     private MessageType messageType = MessageType.TEXT;
-    private String messageContent;
+    private String content;
     private String filePath;
     private boolean seen;
     private LocalDateTime sentAt;
@@ -28,7 +28,7 @@ public class MessageEntity {
         this.chatId = chatId;
         this.senderId = senderId;
         this.messageType = messageType;
-        this.messageContent = messageContent;
+        this.content = messageContent;
         this.filePath = filePath;
         this.seen = seen;
         this.sentAt = sentAt;
@@ -67,12 +67,12 @@ public class MessageEntity {
         this.messageType = messageType;
     }
 
-    public String getMessageContent() {
-        return messageContent;
+    public String getContent() {
+        return content;
     }
 
-    public void setMessageContent(String messageContent) {
-        this.messageContent = messageContent;
+    public void setContent(String content) {
+        this.content = content;
     }
 
     public String getFilePath() {
@@ -109,12 +109,12 @@ public class MessageEntity {
 
     @Override
     public String toString() {
-        return "Message{" +
+        return "MessageEntity{" +
                 "messageId=" + messageId +
                 ", chatId=" + chatId +
                 ", senderId=" + senderId +
                 ", messageType=" + messageType +
-                ", messageContent='" + messageContent + '\'' +
+                ", content='" + content + '\'' +
                 ", filePath='" + filePath + '\'' +
                 ", seen=" + seen +
                 ", sentAt=" + sentAt +

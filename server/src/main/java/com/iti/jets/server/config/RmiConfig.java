@@ -1,11 +1,15 @@
 package com.iti.jets.server.config;
 
+import com.iti.jets.server.dao.chat.ChatDAO;
+import com.iti.jets.server.dao.chat.IChatDAO;
 import com.iti.jets.server.dao.contact.ContactDAO;
 import com.iti.jets.server.dao.contact.IContactDAO;
 import com.iti.jets.server.dao.user.IUserDAO;
 import com.iti.jets.server.dao.user.UserDAO;
+import com.iti.jets.server.service.business.ChatBusinessService;
 import com.iti.jets.server.service.business.ContactBusinessService;
 import com.iti.jets.server.service.business.UserBusinessService;
+import com.iti.jets.server.service.rmi.ChatService;
 import com.iti.jets.server.service.rmi.ContactService;
 import com.iti.jets.server.service.rmi.UserService;
 
@@ -19,6 +23,7 @@ public final class RmiConfig {
 
     public static final String USER_SERVICE_NAME = "UserService";
     public static final String CONTACT_SERVICE_NAME = "ContactService";
+    public static final String CHAT_SERVICE_NAME = "ChatService";
 
     private Registry registry;
 
@@ -52,19 +57,23 @@ public final class RmiConfig {
      */
     private void bindServices() throws Exception {
         // DAOs
-        IUserDAO userDAO = new UserDAO();
-        IContactDAO contactDAO = new ContactDAO();
+        IUserDAO userDao = new UserDAO();
+        IContactDAO contactDao = new ContactDAO();
+        IChatDAO chatDao = new ChatDAO();
 
         // Business Services
-        UserBusinessService userBusinessService = new UserBusinessService(userDAO);
-        ContactBusinessService contactBusinessService = new ContactBusinessService(contactDAO, userDAO);
+        UserBusinessService userBusinessService = new UserBusinessService(userDao);
+        ContactBusinessService contactBusinessService = new ContactBusinessService(contactDao, userDao);
+        ChatBusinessService chatBusinessService = new ChatBusinessService(chatDao);
 
         // RMI Services
         UserService userService = new UserService(userBusinessService);
         ContactService contactService = new ContactService(contactBusinessService);
+        ChatService chatService = new ChatService(chatBusinessService);
 
         // Bind
         registry.rebind(USER_SERVICE_NAME, userService);
         registry.rebind(CONTACT_SERVICE_NAME, contactService);
+        registry.rebind(CHAT_SERVICE_NAME, chatService);
     }
 }
