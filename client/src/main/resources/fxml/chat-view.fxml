@@ -98,6 +98,19 @@
                </children>
             </HBox>
             </VBox>
+            <!-- Tabs: Contacts/Friend Requests -->
+            <HBox styleClass="tabs-container" alignment="CENTER">
+                <Button fx:id="contactsTabButton"
+                        text="Contacts"
+                        onAction="#showContacts"
+                        styleClass="tab-active"/>
+
+                <Button fx:id="requestsTabButton"
+                        text="Friend Requests"
+                        onAction="#showFriendRequests"
+                        styleClass="tab-inactive"/>
+            </HBox>
+
 
             <!-- Contact List -->
             <ScrollPane fitToWidth="true" styleClass="contact-scroll" VBox.vgrow="ALWAYS">
