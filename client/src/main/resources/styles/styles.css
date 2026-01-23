@@ -605,3 +605,32 @@
     -fx-text-fill: white;
     -fx-font-size: 14px;
 }
+.icon-accept {
+  -fx-background-color: #0ea5a4;
+  -fx-text-fill: white;
+  -fx-font-size: 14px;
+  -fx-background-radius: 50;
+  -fx-min-width: 32;
+  -fx-min-height: 32;
+  -fx-padding: 0;
+}
+
+.icon-reject {
+  -fx-background-color: transparent;
+  -fx-border-color: #ef4444;
+  -fx-text-fill: #ef4444;
+  -fx-font-size: 14px;
+  -fx-background-radius: 50;
+  -fx-border-radius: 50;
+  -fx-min-width: 32;
+  -fx-min-height: 32;
+  -fx-padding: 0;
+}
+
+.icon-accept:hover {
+  -fx-background-color: #0c8a89;
+}
+
+.icon-reject:hover {
+  -fx-background-color: #fee2e2;
+}

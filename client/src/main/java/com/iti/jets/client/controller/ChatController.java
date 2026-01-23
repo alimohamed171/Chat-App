@@ -1,14 +1,17 @@
 package com.iti.jets.client.controller;
 
+import com.iti.jets.client.service.ContactClientService;
 import com.iti.jets.client.util.PopupWindowFactory;
+import com.iti.jets.client.util.SessionManager;
 import com.iti.jets.client.util.ViewManager;
+import com.iti.jets.common.dto.response.BaseResponseWithListData;
+import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Label;
-import javafx.scene.control.MenuButton;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextArea;
+import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -16,6 +19,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 
+import java.io.File;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -36,9 +40,17 @@ public class ChatController {
     @FXML private Label profileStatus;
     @FXML private Label profileEmail;
     @FXML private Label profilePhone;
+    @FXML private Button contactsTabButton;
+    @FXML private Button requestsTabButton;
+    private boolean showingRequests = false;
+
+    private final ContactClientService contactClientService = new ContactClientService();
+    private List<IncomingFriendRequestDTO> incomingRequests;
 
     private String selectedContact = "Sarah Miller";
     private List<Contact> contacts;
+
+
 
     @FXML
     private void initialize() {
@@ -60,9 +72,29 @@ public class ChatController {
                 .ifPresent(item -> item.setOnAction(e -> System.out.println("Signing out...")));
 
         setupContacts();
-        loadContacts();
+        showContacts();
         loadMessages();
         selectContact(contacts.get(0));
+    }
+    // to switch between contacts and requests
+    @FXML
+    private void showContacts() {
+        showingRequests = false;
+
+        contactsTabButton.getStyleClass().setAll("tab-active");
+        requestsTabButton.getStyleClass().setAll("tab-inactive");
+
+        loadContacts();
+    }
+
+    @FXML
+    private void showFriendRequests() {
+        showingRequests = true;
+
+        contactsTabButton.getStyleClass().setAll("tab-inactive");
+        requestsTabButton.getStyleClass().setAll("tab-active");
+
+        loadFriendRequests();
     }
 
     private void configureStatusItem(String statusText, Color color) {
@@ -246,4 +278,90 @@ public class ChatController {
             this.phone = phone;
         }
     }
+    private void loadFriendRequests() {
+        contactList.getChildren().clear();
+
+        try {
+            BaseResponseWithListData<IncomingFriendRequestDTO> response =
+                    contactClientService.getIncomingFriendRequests(SessionManager.getCurrentUser().getUserId());
+
+            if (!response.isSuccess() || response.getData() == null) {
+                return;
+            }
+
+            for (IncomingFriendRequestDTO req : response.getData()) {
+                contactList.getChildren().add(createFriendRequestItem(req));
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    private HBox createFriendRequestItem(IncomingFriendRequestDTO req) {
+
+        String picPath = req.getProfileImageUrl();
+
+
+
+        HBox row = new HBox(12);
+        row.setPadding(new Insets(10));
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.getStyleClass().add("contact-item");
+
+        ImageView avatar = new ImageView();
+        avatar.setFitWidth(40);
+        avatar.setFitHeight(40);
+        avatar.setClip(new Circle(20, 20, 20));
+        if (picPath != null && !picPath.isBlank()) {
+            File file = new File(picPath);
+
+            if (file.exists()) {
+                avatar.setImage(new Image(file.toURI().toString(), true));
+            }
+        }
+
+        VBox info = new VBox(2);
+
+        Label name = new Label(req.getSenderName());
+        name.getStyleClass().add("contact-name");
+
+        Label phone = new Label(req.getSenderPhone());
+        phone.getStyleClass().add("contact-message");
+
+        info.getChildren().addAll(name, phone);
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        Button accept = new Button("✓");
+        accept.getStyleClass().add("icon-accept");
+
+        Button reject = new Button("✗");
+        reject.getStyleClass().add("icon-reject");
+
+        accept.setOnAction(e -> acceptRequest(req));
+        reject.setOnAction(e -> rejectRequest(req));
+
+        row.getChildren().addAll(avatar, info, spacer, accept, reject);
+        return row;
+    }
+    private void acceptRequest(IncomingFriendRequestDTO req) {
+        try {
+            contactClientService.acceptFriendRequest(req.getSenderId(), SessionManager.getCurrentUser().getUserId());
+            loadFriendRequests();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void rejectRequest(IncomingFriendRequestDTO req) {
+        try {
+            contactClientService.rejectFriendRequest(req.getSenderId(), SessionManager.getCurrentUser().getUserId());
+            loadFriendRequests();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+
 }
