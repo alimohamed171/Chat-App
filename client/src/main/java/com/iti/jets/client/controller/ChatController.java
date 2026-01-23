@@ -114,6 +114,7 @@ public class ChatController {
 
         contactsTabButton.getStyleClass().setAll("tab-active");
         requestsTabButton.getStyleClass().setAll("tab-inactive");
+        loadContactsFromServer();
 
     }
 
