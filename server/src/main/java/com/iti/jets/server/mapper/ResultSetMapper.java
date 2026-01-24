@@ -8,6 +8,7 @@ import com.iti.jets.server.model.joins.ChatContact;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 
 public class ResultSetMapper {
 
@@ -53,7 +54,12 @@ public class ResultSetMapper {
 
         // Set last message data (may be null)
         contact.setLastMessageContent(rs.getString("last_message_content"));
-        contact.setLastMessageTime(rs.getTimestamp("last_message_time").toLocalDateTime());
+        Timestamp lastMessageTimestamp = rs.getTimestamp("last_message_time");
+        if (lastMessageTimestamp != null) {
+            contact.setLastMessageTime(lastMessageTimestamp.toLocalDateTime());
+        } else {
+            contact.setLastMessageTime(null); // or a default value
+        }
         contact.setLastMessageType(rs.getString("last_message_type"));
         contact.setLastMessageSeen(rs.getBoolean("last_message_seen"));
 
