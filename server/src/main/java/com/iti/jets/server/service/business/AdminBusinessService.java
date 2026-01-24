@@ -1,4 +1,11 @@
 package com.iti.jets.server.service.business;
 
-public class AdminBussinessService {
+import com.iti.jets.server.dao.admin.IAdminDAO;
+
+public class AdminBusinessService {
+    private final IAdminDAO adminDao;
+    AdminBusinessService(IAdminDAO adminDao)
+    {
+        this.adminDao = adminDao;
+    }
 }

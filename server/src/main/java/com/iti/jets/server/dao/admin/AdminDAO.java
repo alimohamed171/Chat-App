@@ -1,4 +1,5 @@
 package com.iti.jets.server.dao.admin;
 
-public class AdminDAO {
+public class AdminDAO implements IAdminDAO{
+
 }
