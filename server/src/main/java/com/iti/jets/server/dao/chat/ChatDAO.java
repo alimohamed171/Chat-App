@@ -121,6 +121,43 @@ public class ChatDAO implements IChatDAO {
             e.printStackTrace();
         }
 
+        MessageEntity mess = new MessageEntity();
+        mess.setChatId(chatId);
+        messages.add(mess);
         return messages;
+    }
+
+    @Override
+    public boolean sendMessage(MessageEntity message) {
+
+        String sql = """
+                INSERT INTO messages
+                (chat_id, 
+                 sender_id,
+                 message_type,
+                 message_content,
+                 file_path,
+                 is_seen,
+                 message_format)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """;
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, message.getChatId());
+            ps.setInt(2, message.getSenderId());
+            ps.setString(3, message.getMessageType().toString().toUpperCase());
+            ps.setString(4, message.getContent());
+            ps.setString(5, message.getFilePath());
+            ps.setBoolean(6, message.isSeen());
+            ps.setString(7, message.getMessageFormat());
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+        }
+        return false;
     }
 }

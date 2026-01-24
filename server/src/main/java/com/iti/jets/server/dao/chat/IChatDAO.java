@@ -11,4 +11,6 @@ public interface IChatDAO {
     int createDirectChat(int userA, int userB);
 
     List<MessageEntity> getMessages(int chatId);
+
+    boolean sendMessage(MessageEntity message);
 }

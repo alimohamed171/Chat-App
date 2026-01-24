@@ -6,4 +6,5 @@ import java.io.Serializable;
 public class SendMessageRequestDTO implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
+
 }

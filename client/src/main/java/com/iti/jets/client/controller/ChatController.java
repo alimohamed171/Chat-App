@@ -1,6 +1,7 @@
 package com.iti.jets.client.controller;
 
 import com.iti.jets.client.network.RmiManager;
+import com.iti.jets.client.service.ChatService;
 import com.iti.jets.client.service.ContactClientService;
 import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.PopupWindowFactory;
@@ -8,9 +9,11 @@ import com.iti.jets.client.util.SessionManager;
 import com.iti.jets.client.util.ViewManager;
 import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.dto.model.MessageFormatDTO;
+import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.common.dto.response.ChatContactDTO;
 import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
+import com.iti.jets.common.enums.MessageType;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -67,6 +70,8 @@ public class ChatController {
     private boolean showingRequests = false;
 
     private final ContactClientService contactClientService = new ContactClientService();
+    private final ChatService chatService = new ChatService();
+
     private List<IncomingFriendRequestDTO> incomingRequests;
 
     private final List<ChatContactDTO> contacts = new ArrayList<>();
@@ -82,31 +87,6 @@ public class ChatController {
         showContacts();
     }
 
-//    @FXML
-//    private void initialize() {
-//        // Map each status to its color
-//        configureStatusItem("Available", Color.GREEN);
-//        configureStatusItem("Busy", Color.RED);
-//        configureStatusItem("Away", Color.ORANGE);
-//        configureStatusItem("Appear Offline", Color.GRAY);
-//
-//        // Settings & Sign Out → no color change, just action
-//        statusMenuButton.getItems().stream()
-//                .filter(item -> "Settings".equals(item.getText()))
-//                .findFirst()
-//                .ifPresent(item -> item.setOnAction(e -> System.out.println("Open Settings")));
-//
-//        statusMenuButton.getItems().stream()
-//                .filter(item -> "Sign Out".equals(item.getText()))
-//                .findFirst()
-//                .ifPresent(item -> item.setOnAction(e -> System.out.println("Signing out...")));
-//
-//        setupContacts();
-//
-//        loadMessages();
-//        selectContact(contacts.get(0));
-//    }
-
     // to switch between contacts and requests
     @FXML
     private void showContacts() {
@@ -115,7 +95,6 @@ public class ChatController {
         contactsTabButton.getStyleClass().setAll("tab-active");
         requestsTabButton.getStyleClass().setAll("tab-inactive");
         loadContactsFromServer();
-
     }
 
     @FXML
@@ -172,7 +151,7 @@ public class ChatController {
             refreshContactListUI();
 
             if (!contacts.isEmpty()) {
-                selectContact(contacts.get(0));
+//                selectContact(contacts.getFirst());
             }
 
         } catch (RemoteException e) {
@@ -191,7 +170,7 @@ public class ChatController {
         root.setPadding(new Insets(12));
         root.getStyleClass().add("contact-item");
 
-        Label avatar = createAvatar(contact.getUserName());
+        Label avatar = createAvatar(contact.getUser().getUserName());
         VBox info = createContactInfo(contact);
 
         root.getChildren().addAll(avatar, info);
@@ -212,7 +191,7 @@ public class ChatController {
         VBox box = new VBox(2);
         HBox.setHgrow(box, Priority.ALWAYS);
 
-        Label name = new Label(contact.getUserName());
+        Label name = new Label(contact.getUser().getUserName());
         name.getStyleClass().add("contact-name");
 
         box.getChildren().add(name);
@@ -222,12 +201,8 @@ public class ChatController {
     private void selectContact(ChatContactDTO contact) {
         this.selectedContact = contact;
 
-        chatHeaderName.setText(contact.getUserName());
-        chatHeaderStatus.setText(capitalize(contact.getUserStatus()));
-
-//        profileName.setText(contact.getUserName());
-//        profileStatus.setText(capitalize(contact.getUserStatus()));
-//        profilePhone.setText(contact.getPhoneNumber());
+        chatHeaderName.setText(contact.getUser().getUserName());
+        chatHeaderStatus.setText(contact.getUser().getUserStatus().toString());
 
         loadMessagesForContact(contact);
     }
@@ -243,7 +218,7 @@ public class ChatController {
                             .getChatService()
                             .openDirectChat(
                                     SessionManager.getCurrentUser().getUserId(),
-                                    contact.getUserId()
+                                    contact.getUser().getUserId()
                             );
 
             if (!response.isSuccess() || response.getData() == null) {
@@ -252,7 +227,10 @@ public class ChatController {
 
             int currentUserId = SessionManager.getCurrentUser().getUserId();
 
+            selectedChatId = response.getData().getFirst().getChatId();
+
             for (MessageDTO message : response.getData()) {
+                if(message.getContent() == null) continue;
                 boolean sentByMe = message.getSenderId() == currentUserId;
                 addMessage(message, sentByMe);
             }
@@ -329,10 +307,6 @@ public class ChatController {
         wrapper.setPadding(new Insets(4, 16, 4, 16));
 
         messageList.getChildren().add(wrapper);
-
-        System.out.println(content);
-        System.out.println(messageLabel);
-
     }
 
 
@@ -344,58 +318,43 @@ public class ChatController {
 
     /* ===================== ACTIONS ===================== */
 
-//    @FXML
-//    private void handleSendMessage() {
-//        String text = messageInput.getText().trim();
-//        if (text.isEmpty() || selectedContact == null) return;
-//
-//        addMessage(text, true);
-//        messageInput.clear();
-//
-//        // 🔜 send to server
-//    }
-
     @FXML
     private void handleSendMessage() {
-//        String text = messageInput.getText().trim();
-//        if (text.isEmpty() || selectedContact == null) return;
-//
-//        // 1. Build MessageDTO
-//        MessageDTO message = new MessageDTO();
-//        message.setChatId(selectedChatId); // the chat_id for this conversation
-//        message.setSenderId(SessionManager.getCurrentUser().getUserId());
-//        message.setContent(text);
-//        message.setMessageType(MessageType.TEXT);
-//
-//        // Optional: add formatting
+        String text = messageInput.getText().trim();
+        if (text.isEmpty() || selectedContact == null) return;
+
+        // 1. Build MessageDTO
+        MessageDTO message = new MessageDTO();
+        message.setChatId(selectedChatId); // the chat_id for this conversation
+        message.setSenderId(SessionManager.getCurrentUser().getUserId());
+        message.setContent(text);
+        message.setMessageType(MessageType.TEXT);
+        message.setSentAt(LocalDateTime.now());
+
+        // Optional: add formatting
 //        MessageFormatDTO format = new MessageFormatDTO();
 //        format.setBold(boldToggle.isSelected());
 //        format.setItalic(italicToggle.isSelected());
 //        format.setFontColor(fontColorPicker.getValue().toString());
 //        message.setMessageFormat(format);
-//
-//        // 2. Optimistically add to UI
-//        addMessage(message, true);
-//        messageInput.clear();
-//
-//        // 3. Send to server via RMI
-//        new Thread(() -> {
-//            try {
-//                BaseResponse<MessageDTO> response = RmiManager.getInstance()
-//                        .getChatService()
-//                        .sendMessage(message);
-//
-//                if (!response.isSuccess()) {
-//                    Platform.runLater(() ->
-//                            AlertFactory.showError("Failed to send message: " + response.getMessage())
-//                    );
-//                }
-//            } catch (RemoteException e) {
-//                Platform.runLater(() ->
-//                        AlertFactory.showError("Connection error: Cannot reach server")
-//                );
-//            }
-//        }).start();
+
+        // 2. Optimistically add to UI
+        addMessage(message, true);
+        messageInput.clear();
+
+        // 3. Send to server via RMI
+        try {
+            System.out.println(message);
+            BaseResponse<Void> response = RmiManager.getInstance()
+                    .getChatService()
+                    .sendMessage(message);
+
+            if (!response.isSuccess()) {
+                AlertFactory.showError("Failed to send message: " + response.getMessage());
+            }
+        } catch (RemoteException e) {
+            AlertFactory.showError("Connection error: Cannot reach server");
+        }
     }
 
 
@@ -416,12 +375,6 @@ public class ChatController {
             System.out.println("Failed to load the add contacts pop-up window: " + e.getMessage());
         }
     }
-
-    private String capitalize(String s) {
-        if (s == null || s.isBlank()) return "";
-        return s.substring(0, 1).toUpperCase() + s.substring(1);
-    }
-
 
     private void loadFriendRequests() {
         contactList.getChildren().clear();
@@ -508,6 +461,4 @@ public class ChatController {
             e.printStackTrace();
         }
     }
-
-
 }

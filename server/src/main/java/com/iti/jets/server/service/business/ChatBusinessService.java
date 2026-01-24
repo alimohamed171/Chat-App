@@ -1,6 +1,7 @@
 package com.iti.jets.server.service.business;
 
 import com.iti.jets.common.dto.model.MessageDTO;
+import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.server.dao.chat.IChatDAO;
 import com.iti.jets.server.mapper.MessageMapper;
@@ -30,4 +31,21 @@ public class ChatBusinessService {
                 "Messages loaded successfully");
     }
 
+    public BaseResponse<Void> handleSendDirectMessage(MessageDTO message) {
+        if(message == null){
+            return ResponseFactory.failureResponse("Empty message");
+        }
+
+        if(message.getContent() == null){
+            return ResponseFactory.failureResponse("Empty message content");
+        }
+
+        boolean isSaved = chatDao.sendMessage(MessageMapper.INSTANCE.toMessageEntity(message));
+
+        if(isSaved){
+            return ResponseFactory.successResponse(null,"Message sent successfully");
+        }else{
+            return ResponseFactory.failureResponse("Can't sent message");
+        }
+    }
 }

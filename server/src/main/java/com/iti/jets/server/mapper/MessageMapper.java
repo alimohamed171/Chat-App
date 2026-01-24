@@ -22,6 +22,9 @@ public interface MessageMapper {
 
     List<MessageDTO> toDtoList(List<MessageEntity> entities);
 
+    // DTO → Entity
+    @Mapping(source = "messageFormat", target = "messageFormat", qualifiedByName = "formatToString")
+    MessageEntity toMessageEntity(MessageDTO entity);
 
     // Custom Mapping
     @Named("stringToFormat")
@@ -34,6 +37,18 @@ public interface MessageMapper {
             return mapper.readValue(json, MessageFormatDTO.class);
         } catch (Exception e) {
             throw new RuntimeException("Failed to parse messageFormat JSON", e);
+        }
+    }
+
+    @Named("formatToString")
+    static String formatToString(MessageFormatDTO format) {
+        if (format == null) {
+            return null;
+        }
+        try {
+            return new ObjectMapper().writeValueAsString(format);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to serialize messageFormat to JSON", e);
         }
     }
 }

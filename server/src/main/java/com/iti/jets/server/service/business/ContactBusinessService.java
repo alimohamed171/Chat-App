@@ -1,9 +1,11 @@
 package com.iti.jets.server.service.business;
 
+import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.request.AddContactRequestDTO;
 import com.iti.jets.common.dto.response.*;
 import com.iti.jets.common.enums.AddContactStatus;
 import com.iti.jets.common.enums.InvitationStatus;
+import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.util.ValidationUtility;
 import com.iti.jets.server.dao.contact.IContactDAO;
 import com.iti.jets.server.dao.user.IUserDAO;
@@ -281,15 +283,15 @@ public class ContactBusinessService {
 
         for (ChatContact c : contacts) {
 
-            ChatContactDTO dto = new ChatContactDTO(
-                    c.getUserId(),
-                    c.getUserName(),
-                    c.getPhoneNumber(),
-                    c.getUserStatus(),
-                    c.isAppearOffline(),
-                    c.getCategory(),
-                    c.getProfilePicturePath()
-            );
+            UserDTO user = new UserDTO();
+            user.setUserId(c.getUserId());
+            user.setUserName(c.getUserName());
+            user.setPhoneNumber(c.getPhoneNumber());
+            user.setUserStatus(UserStatus.valueOf(c.getUserStatus().toUpperCase()));
+            user.setAppearOffline(c.isAppearOffline());
+            user.setProfilePicturePath(c.getProfilePicturePath());
+
+            ChatContactDTO dto = new ChatContactDTO(user, c.getCategory());
 
             dtos.add(dto);
         }
