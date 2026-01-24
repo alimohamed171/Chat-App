@@ -15,6 +15,7 @@ import com.iti.jets.common.dto.response.ChatContactDTO;
 import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
 import com.iti.jets.common.enums.MessageType;
 import com.iti.jets.common.enums.UserStatus;
+import javafx.animation.TranslateTransition;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -27,6 +28,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.util.Duration;
 
 import java.io.File;
 import java.rmi.RemoteException;
@@ -47,6 +49,8 @@ public class ChatController {
     @FXML
     private VBox messageList;
     @FXML
+    private VBox profilePanel;
+    @FXML
     private HBox chatHeader;
     @FXML
     private HBox chatBottom;
@@ -55,14 +59,27 @@ public class ChatController {
     private ScrollPane messageScrollPane;
     @FXML
     private TextArea messageInput;
+
     @FXML
     private Label chatHeaderName;
     @FXML
     private Label chatHeaderStatus;
     @FXML
+    private Label profileAvatar;
+    @FXML
+    private Label profileName;
+    @FXML
+    private Label profileStatus;
+    @FXML
+    private Label profilePhone;
+    @FXML
+    private Label profileAbout;
+
+    @FXML
     private Button contactsTabButton;
     @FXML
     private Button requestsTabButton;
+
     private boolean showingRequests = false;
 
     private final ContactClientService contactClientService = new ContactClientService();
@@ -793,5 +810,66 @@ public class ChatController {
     private void handleFormatOptions() {
         // TODO: Implement format/emoji picker
         System.out.println("Format options clicked");
+    }
+    /* ===================== PROFILE VIEW ===================== */
+
+    @FXML
+    private void handleSelectedProfileInfo() {
+        if (selectedContact == null) return;
+
+        if (!profilePanel.isVisible()) {
+            populateProfileInfo();
+            showProfilePanel();
+        } else {
+            hideProfilePanel();
+        }
+    }
+
+    @FXML
+    private void handleCloseProfile() {
+        hideProfilePanel();
+    }
+
+    private void populateProfileInfo() {
+        var user = selectedContact.getUser();
+
+        profileAvatar.setText(
+                user.getUserName().substring(0, 1).toUpperCase()
+        );
+
+        profileName.setText(user.getUserName());
+        profileStatus.setText(user.getUserStatus().toString());
+        profilePhone.setText(user.getPhoneNumber());
+
+        profileAbout.setText(
+                user.getBio() != null && !user.getBio().isBlank()
+                        ? user.getBio()
+                        : "No bio available"
+        );
+    }
+
+    private void showProfilePanel() {
+        profilePanel.setManaged(true);
+        profilePanel.setVisible(true);
+
+        profilePanel.setTranslateX(280);
+
+        TranslateTransition tt = new TranslateTransition(Duration.millis(250), profilePanel);
+        tt.setToX(0);
+        tt.play();
+    }
+
+    private void hideProfilePanel() {
+        if (!profilePanel.isVisible()) return;
+
+        TranslateTransition tt = new TranslateTransition(Duration.millis(250), profilePanel);
+        tt.setToX(280);
+
+        tt.setOnFinished(e -> {
+            profilePanel.setVisible(false);
+            profilePanel.setManaged(false);
+        });
+
+        tt.play();
     }
 }
