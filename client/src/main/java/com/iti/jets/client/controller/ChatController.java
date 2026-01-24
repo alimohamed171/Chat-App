@@ -50,6 +50,8 @@ public class ChatController {
     private VBox messageList;
     @FXML
     private VBox profilePanel;
+    private VBox emptyConversationState;
+
     @FXML
     private HBox chatHeader;
     @FXML
@@ -397,7 +399,11 @@ public class ChatController {
             boolean hasMessages = false;
             for (MessageDTO message : response.getData()) {
                 if (message.getContent() == null) continue;
-                hasMessages = true;
+
+                if (!hasMessages) {
+                    hideEmptyConversationState();
+                    hasMessages = true;
+                }
                 boolean sentByMe = message.getSenderId() == currentUserId;
                 addMessage(message, sentByMe);
             }
@@ -570,9 +576,11 @@ public class ChatController {
 
 
     private void showEmptyConversationState(ChatContactDTO contact) {
-        VBox emptyState = new VBox(16);
-        emptyState.setAlignment(Pos.CENTER);
-        emptyState.setPadding(new Insets(80, 40, 80, 40));
+        hideEmptyConversationState();
+
+        emptyConversationState = new VBox(16);
+        emptyConversationState.setAlignment(Pos.CENTER);
+        emptyConversationState.setPadding(new Insets(80, 40, 80, 40));
 
         // Avatar
         Label avatar = new Label(contact.getUser().getUserName().substring(0, 1).toUpperCase());
@@ -612,8 +620,17 @@ public class ChatController {
         message.setWrapText(true);
         message.setMaxWidth(250);
 
-        emptyState.getChildren().addAll(avatar, name, status, message);
-        messageList.getChildren().add(emptyState);
+        emptyConversationState.getChildren()
+                .addAll(avatar, name, status, message);
+
+        messageList.getChildren().add(emptyConversationState);
+    }
+
+    private void hideEmptyConversationState() {
+        if (emptyConversationState != null) {
+            messageList.getChildren().remove(emptyConversationState);
+            emptyConversationState = null;
+        }
     }
 
     private void showEmptyFriendRequestsState() {
@@ -675,6 +692,7 @@ public class ChatController {
         message.setSentAt(LocalDateTime.now());
 
         // 2. Optimistically add to UI
+        hideEmptyConversationState();
         addMessage(message, true);
         messageInput.clear();
 
