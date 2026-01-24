@@ -4,6 +4,7 @@ import com.iti.jets.common.enums.*;
 import com.iti.jets.server.model.entity.ContactEntity;
 import com.iti.jets.server.model.entity.MessageEntity;
 import com.iti.jets.server.model.entity.UserEntity;
+import com.iti.jets.server.model.joins.ChatContact;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -28,6 +29,36 @@ public class ResultSetMapper {
         user.setChatbotEnabled(rs.getBoolean("is_chatbot_enabled"));
 
         return user;
+    }
+    public static ChatContact toChatContact(ResultSet rs) throws SQLException {
+
+        ChatContact contact = new ChatContact();
+
+        UserEntity user = new UserEntity();
+        user.setUserId(rs.getInt("user_id"));
+        user.setPhoneNumber(rs.getString("phone_number"));
+        user.setUserName(rs.getString("user_name"));
+        user.setEmail(rs.getString("email"));
+        user.setGender(Gender.valueOf(rs.getString("gender").toUpperCase()));
+        user.setCountry(Countries.valueOf(rs.getString("country").toUpperCase()));
+        user.setDateOfBirth(rs.getDate("date_of_birth").toLocalDate());
+        user.setBio(rs.getString("bio"));
+        user.setProfilePicturePath(rs.getString("profile_picture"));
+        user.setUserStatus(UserStatus.valueOf(rs.getString("user_status").toUpperCase()));
+        user.setAppearOffline(rs.getBoolean("is_appear_offline"));
+
+        contact.setUser(user);
+
+        contact.setCategory(rs.getString("category"));
+
+        // Set last message data (may be null)
+        contact.setLastMessageContent(rs.getString("last_message_content"));
+        contact.setLastMessageTime(rs.getTimestamp("last_message_time").toLocalDateTime());
+        contact.setLastMessageType(rs.getString("last_message_type"));
+        contact.setLastMessageSeen(rs.getBoolean("last_message_seen"));
+
+
+        return contact;
     }
 
     public static ContactEntity toContactEntity(ResultSet rs) throws SQLException {

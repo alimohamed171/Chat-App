@@ -9,6 +9,7 @@ import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.util.ValidationUtility;
 import com.iti.jets.server.dao.contact.IContactDAO;
 import com.iti.jets.server.dao.user.IUserDAO;
+import com.iti.jets.server.mapper.UserMapper;
 import com.iti.jets.server.model.entity.ContactEntity;
 import com.iti.jets.server.model.entity.UserEntity;
 import com.iti.jets.server.model.joins.ChatContact;
@@ -283,15 +284,15 @@ public class ContactBusinessService {
 
         for (ChatContact c : contacts) {
 
-            UserDTO user = new UserDTO();
-            user.setUserId(c.getUserId());
-            user.setUserName(c.getUserName());
-            user.setPhoneNumber(c.getPhoneNumber());
-            user.setUserStatus(UserStatus.valueOf(c.getUserStatus().toUpperCase()));
-            user.setAppearOffline(c.isAppearOffline());
-            user.setProfilePicturePath(c.getProfilePicturePath());
 
-            ChatContactDTO dto = new ChatContactDTO(user, c.getCategory());
+            ChatContactDTO dto = new ChatContactDTO(
+                    UserMapper.INSTANCE.toUserDTO(c.getUser()),
+                    c.getCategory(),
+                    c.getLastMessageContent(),
+                    c.getLastMessageTime(),
+                    c.getLastMessageType(),
+                    c.isLastMessageSeen()
+            );
 
             dtos.add(dto);
         }
@@ -301,5 +302,4 @@ public class ContactBusinessService {
                 "Contact list loaded successfully"
         );
     }
-
 }

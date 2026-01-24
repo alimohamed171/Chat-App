@@ -1,8 +1,13 @@
 package com.iti.jets.server.dao.contact;
 
+import com.iti.jets.common.enums.Countries;
+import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.enums.InvitationStatus;
+import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.server.config.DBConnection;
+import com.iti.jets.server.mapper.ResultSetMapper;
 import com.iti.jets.server.model.entity.ContactEntity;
+import com.iti.jets.server.model.entity.UserEntity;
 import com.iti.jets.server.model.joins.ChatContact;
 
 import java.sql.Connection;
@@ -157,38 +162,61 @@ public class ContactDAO implements IContactDAO {
     @Override
     public List<ChatContact> findChatContacts(int ownerId) {
         List<ChatContact> contacts = new ArrayList<>();
-
         String sql = """
-                SELECT
-                    u.user_id,
-                    u.user_name,
-                    u.phone_number,
-                    u.user_status,
-                    u.is_appear_offline,
-                    c.category,
-                    profile_picture
-                FROM contacts c
-                JOIN users u
-                    ON u.user_id = c.contact_user_id
-                WHERE c.owner_id = ?
-                  AND c.invitation_status = 'accepted'
-                  AND c.is_blocked = FALSE    
-                """;
+            SELECT
+                u.user_id,
+                u.user_name,
+                u.phone_number,
+                u.user_status,
+                u.is_appear_offline,
+                u.bio,
+                u.country,
+                u.date_of_birth,
+                u.gender,
+                u.email,
+                u.profile_picture,
+                c.category,
+                lm.message_content AS last_message_content,
+                lm.sent_at AS last_message_time,
+                lm.message_type AS last_message_type,
+                lm.is_seen AS last_message_seen
+            FROM contacts c
+            JOIN users u
+                ON u.user_id = c.contact_user_id
+            LEFT JOIN (
+                SELECT 
+                    m.chat_id,
+                    m.message_content,
+                    m.sent_at,
+                    m.message_type,
+                    m.is_seen,
+                    ROW_NUMBER() OVER (PARTITION BY m.chat_id ORDER BY m.sent_at DESC) as rn
+                FROM messages m
+            ) lm ON lm.chat_id IN (
+                SELECT cu1.chat_id
+                FROM chat_users cu1
+                JOIN chat_users cu2 ON cu1.chat_id = cu2.chat_id
+                JOIN chat_rooms cr ON cr.chat_id = cu1.chat_id
+                WHERE cr.chat_type = 'DIRECT'
+                  AND cu1.user_id = ?
+                  AND cu2.user_id = u.user_id
+            ) AND lm.rn = 1
+            WHERE c.owner_id = ?
+              AND c.invitation_status = 'ACCEPTED'
+              AND c.is_blocked = FALSE
+            ORDER BY lm.sent_at 
+            """;
+
+
         try (Connection con = DBConnection.getConnection();
              PreparedStatement stmt = con.prepareStatement(sql)) {
 
             stmt.setInt(1, ownerId);
+            stmt.setInt(2, ownerId);
 
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
-                    ChatContact contact = new ChatContact();
-                    contact.setUserId(rs.getInt("user_id"));
-                    contact.setUserName(rs.getString("user_name"));
-                    contact.setPhoneNumber(rs.getString("phone_number"));
-                    contact.setUserStatus(rs.getString("user_status"));
-                    contact.setAppearOffline(rs.getBoolean("is_appear_offline"));
-                    contact.setCategory(rs.getString("category"));
-                    contact.setProfilePicturePath(rs.getString("profile_picture"));
+                    ChatContact contact = ResultSetMapper.toChatContact(rs);
 
                     contacts.add(contact);
                 }
