@@ -160,11 +160,11 @@ public class ChatController {
     private void refreshContactListUI() {
         contactList.getChildren().clear();
         contacts.forEach(c -> contactList.getChildren().add(createContactItem(c)));
-        chatHeader.setVisible(false);
-        chatHeader.setManaged(false);
+        chatHeader.setVisible(true);
+        chatHeader.setManaged(true);
 
-        chatBottom.setVisible(false);
-        chatBottom.setManaged(false);
+        chatBottom.setVisible(true);
+        chatBottom.setManaged(true);
     }
 
     private HBox createContactItem(ChatContactDTO contact) {
