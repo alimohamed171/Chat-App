@@ -452,4 +452,15 @@ public class ChatController {
             e.printStackTrace();
         }
     }
+    @FXML
+    private void handleAttachFile() {
+        // TODO: Implement file picker and upload logic
+        System.out.println("Attach file clicked");
+    }
+
+    @FXML
+    private void handleFormatOptions() {
+        // TODO: Implement format/emoji picker
+        System.out.println("Format options clicked");
+    }
 }
