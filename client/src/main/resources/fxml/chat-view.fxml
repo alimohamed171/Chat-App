@@ -14,6 +14,8 @@
 <?import javafx.scene.shape.Circle?>
 <?import javafx.scene.text.Font?>
 
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.control.Separator?>
 <BorderPane prefHeight="700" prefWidth="1200" styleClass="root" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.ChatController">
 
     <!-- Left Sidebar -->
@@ -129,9 +131,18 @@
                     <Label fx:id="chatHeaderName" styleClass="chat-header-name" text="Sarah Miller" />
                     <Label fx:id="chatHeaderStatus" styleClass="chat-header-status" text="Online" />
                 </VBox>
-                <Button styleClass="icon-btn" text="📞" />
-                <Button styleClass="icon-btn" text="📷" />
-                <Button fx:id="selectedProfileInfo" styleClass="icon-btn" text="🔎" />
+                <Button styleClass="icon-btn" text="📞">
+               <font>
+                  <Font name="System Bold" size="14.0" />
+               </font></Button>
+                <Button styleClass="icon-btn" text="📷">
+               <font>
+                  <Font name="System Bold" size="14.0" />
+               </font></Button>
+                <Button fx:id="selectedProfileInfo" onAction="#handleSelectedProfileInfo" prefHeight="30.0" prefWidth="29.0" styleClass="icon-btn" text="i">
+               <font>
+                  <Font name="System Bold" size="14.0" />
+               </font></Button>
             </HBox>
 
             <!-- Messages -->
@@ -156,4 +167,42 @@
             </VBox>
         </VBox>
     </center>
+    <right>
+        <VBox fx:id="profilePanel"
+              prefWidth="280"
+              visible="false"
+              managed="false"
+              spacing="12"
+              styleClass="profile-panel">
+
+            <padding>
+                <Insets top="20" left="20" right="20" bottom="20"/>
+            </padding>
+
+            <Label fx:id="profileAvatar"
+                   text="A"
+                   styleClass="avatar-large"/>
+
+            <Label fx:id="profileName"
+                   styleClass="profile-name"/>
+
+            <Label fx:id="profileStatus"
+                   styleClass="profile-status"/>
+
+            <Separator/>
+
+            <Label text="Phone" styleClass="profile-label"/>
+            <Label fx:id="profilePhone" styleClass="profile-value"/>
+
+            <Label text="About" styleClass="profile-label"/>
+            <Label fx:id="profileAbout" styleClass="profile-value"/>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <Button text="Close"
+                    onAction="#handleCloseProfile"
+                    styleClass="btn-secondary"/>
+        </VBox>
+    </right>
+
 </BorderPane>
