@@ -54,16 +54,6 @@ public class ChatController {
     @FXML
     private Label chatHeaderStatus;
     @FXML
-    private VBox profilePanel;
-    @FXML
-    private Label profileName;
-    @FXML
-    private Label profileStatus;
-    @FXML
-    private Label profileEmail;
-    @FXML
-    private Label profilePhone;
-    @FXML
     private Button contactsTabButton;
     @FXML
     private Button requestsTabButton;
@@ -81,7 +71,6 @@ public class ChatController {
 
     @FXML
     private void initialize() {
-        profilePanel.setVisible(false);
         configureStatusMenu();
         loadContactsFromServer();
         showContacts();
@@ -151,7 +140,9 @@ public class ChatController {
             refreshContactListUI();
 
             if (!contacts.isEmpty()) {
-//                selectContact(contacts.getFirst());
+                selectContact(contacts.getFirst());
+            }else{
+                // TODO: Empty state
             }
 
         } catch (RemoteException e) {

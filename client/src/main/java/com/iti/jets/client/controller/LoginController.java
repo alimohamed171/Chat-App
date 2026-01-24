@@ -2,6 +2,7 @@ package com.iti.jets.client.controller;
 
 import com.iti.jets.client.service.LoginService;
 import com.iti.jets.client.util.AlertFactory;
+import com.iti.jets.client.util.SessionManager;
 import com.iti.jets.client.util.ViewManager;
 import com.iti.jets.common.util.ValidationUtility;
 import javafx.fxml.FXML;
@@ -30,6 +31,9 @@ public class LoginController {
 
     @FXML
     private void initialize() {
+        if(SessionManager.getCurrentUser() != null){
+            phoneField.setText(SessionManager.getCurrentUser().getPhoneNumber());
+        }
         setupPasswordVisibilityBinding();
         setupSignInButtonBinding();
     }

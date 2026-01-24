@@ -265,6 +265,14 @@
   -fx-background-radius: 50;
   -fx-cursor: hand;
 }
+.formate-btn,
+.attach-btn {
+  -fx-background-color: transparent;
+}
+
+.formate-btn:hover,
+.attach-btn:hover {
+  -fx-background-color: #d1f0f0;}
 
 .send-btn:hover {
   -fx-background-color: #0c8a89;
@@ -485,23 +493,35 @@
 }
 
 /* ===== INPUT AREA ===== */
-.input-container {
+/*.message-input {*/
+/*  -fx-background-color: transparent;*/
+/*  -fx-border-color: #e5e7eb;*/
+/*  -fx-border-radius: 10;*/
+/*  -fx-background-radius: 0;*/
+/*  -fx-padding: 0 0;*/
+/*  -fx-font-size: 14px;*/
+/*}*/
+
+/* ===== MESSAGE INPUT ===== */
+.message-input {
   -fx-background-color: #ffffff;
   -fx-border-color: #e5e7eb;
-  -fx-border-width: 1 0 0 0;
-}
-
-.message-input {
-  -fx-background-color: #f3f4f6;
-  -fx-border-color: transparent;
+  -fx-border-width: 2;
+  -fx-border-radius: 12;
   -fx-background-radius: 12;
-  -fx-padding: 12;
+  -fx-padding: 5 5;
   -fx-font-size: 14px;
+  -fx-text-fill: #1a1a1a;
+  -fx-control-inner-background: #ffffff;
+  -fx-focus-color: transparent;
+  -fx-faint-focus-color: transparent;
 }
 
 .message-input:focused {
   -fx-border-color: #0ea5a4;
-  -fx-border-radius: 12;
+  -fx-border-width: 2;
+  -fx-background-color: #ffffff;
+  -fx-focus-color: transparent;
 }
 
 /* ===== PROFILE PANEL ===== */
@@ -572,6 +592,7 @@
   -fx-shape: "";
   -fx-padding: 0;
 }
+
 /* ===== EYE BUTTON ===== */
 .eye-button {
     -fx-background-color: transparent;
