@@ -17,13 +17,11 @@ import com.iti.jets.common.enums.UserStatus;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 
@@ -80,6 +78,9 @@ public class ChatController {
     @FXML
     private Label userNameLabel;
 
+    @FXML
+    private StackPane userAvatarContainer;
+
     private boolean showingRequests = false;
 
     private final ContactClientService contactClientService = new ContactClientService();
@@ -89,8 +90,8 @@ public class ChatController {
     private final List<ChatContactDTO> contacts = new ArrayList<>();
 
     private ChatContactDTO selectedContact;
-
     private int selectedChatId;
+    private VBox emptyConversationState;
 
     @FXML
     private void initialize() {
