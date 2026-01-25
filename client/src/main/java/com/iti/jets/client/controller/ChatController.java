@@ -2,15 +2,18 @@ package com.iti.jets.client.controller;
 
 import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.client.service.ContactClientService;
+import com.iti.jets.client.service.UpdateStatusService;
 import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.PopupWindowFactory;
 import com.iti.jets.client.util.SessionManager;
 import com.iti.jets.client.util.ViewManager;
 import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.dto.model.MessageFormatDTO;
+import com.iti.jets.common.dto.request.UpdateStatusRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.common.dto.response.ChatContactDTO;
 import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
+import com.iti.jets.common.enums.UserStatus;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -64,11 +67,17 @@ public class ChatController {
     private Button contactsTabButton;
     @FXML
     private Button requestsTabButton;
+    @FXML
+    private ImageView userAvatarImage;
+    @FXML
+    private Label userNameLabel;
+
     private boolean showingRequests = false;
 
     private final ContactClientService contactClientService = new ContactClientService();
     private List<IncomingFriendRequestDTO> incomingRequests;
 
+    private UpdateStatusService updateStatusService = new UpdateStatusService();
     private final List<ChatContactDTO> contacts = new ArrayList<>();
 
     private ChatContactDTO selectedContact;
@@ -78,6 +87,7 @@ public class ChatController {
     private void initialize() {
         profilePanel.setVisible(false);
         configureStatusMenu();
+        loadCurrentUserData();
         loadContactsFromServer();
         showContacts();
     }
@@ -106,6 +116,37 @@ public class ChatController {
 //        loadMessages();
 //        selectContact(contacts.get(0));
 //    }
+    private void loadCurrentUserData() {
+        var user = SessionManager.getCurrentUser();
+        if (user == null) return;
+
+
+        userNameLabel.setText(user.getUserName());
+
+        String picPath = user.getProfilePicturePath();
+        if (picPath != null && !picPath.isBlank()) {
+            File file = new File(picPath);
+
+            if (file.exists()) {
+                userAvatarImage.setImage(new Image(file.toURI().toString(), true));
+            }
+        }
+
+        UserStatus status = user.getUserStatus();
+        statusMenuButton.setText(capitalize(status.name().toLowerCase()));
+        statusCircle.setFill(mapStatusToColor(status));
+    }
+
+    private Color mapStatusToColor(UserStatus status) {
+        return switch (status) {
+            case AVAILABLE -> Color.GREEN;
+            case BUSY -> Color.RED;
+            case AWAY -> Color.ORANGE;
+            case OFFLINE -> Color.GRAY;
+        };
+    }
+
+
 
     // to switch between contacts and requests
     @FXML
@@ -145,8 +186,19 @@ public class ChatController {
                 .ifPresent(item -> item.setOnAction(e -> {
                     statusMenuButton.setText(text);
                     statusCircle.setFill(color);
+                    updateStatusService.updateStatus(mapStatus(text));
                 }));
     }
+    private UserStatus mapStatus(String text) {
+        return switch (text) {
+            case "Available" -> UserStatus.AVAILABLE;
+            case "Busy" -> UserStatus.BUSY;
+            case "Away" -> UserStatus.AWAY;
+            case "Appear Offline" -> UserStatus.OFFLINE;
+            default -> UserStatus.AVAILABLE;
+        };
+    }
+
 
     private void bindMenuAction(String text, Runnable action) {
         statusMenuButton.getItems().stream()
@@ -443,6 +495,7 @@ public class ChatController {
         }
     }
 
+
     private HBox createFriendRequestItem(IncomingFriendRequestDTO req) {
 
         String picPath = req.getProfileImageUrl();
@@ -508,6 +561,7 @@ public class ChatController {
             e.printStackTrace();
         }
     }
+
 
 
 }
