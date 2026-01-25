@@ -4,10 +4,9 @@ import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.server.config.DBConnection;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import com.iti.jets.server.model.entity.UserEntity;
+
+import java.sql.*;
 import java.util.Arrays;
 import java.util.HashMap;
 
@@ -77,5 +76,60 @@ public class AdminDAO implements IAdminDAO {
             e.printStackTrace();
             return new HashMap<>();
         }
+    }
+    @Override
+    public UserEntity saveWithoutPassword(UserEntity user) {
+        String sql = """
+                INSERT INTO users (
+                phone_number, user_name, password_hash, email, gender, country, date_of_birth, bio, profile_picture, first_time)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                """;
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            stmt.setString(1, user.getPhoneNumber());
+            stmt.setString(2, user.getUserName());
+            stmt.setString(3, user.getPasswordHash());
+            stmt.setString(4, user.getEmail());
+            stmt.setString(5, user.getGender() != null ? user.getGender().name() : null);
+            stmt.setString(6, user.getCountry().toString().toUpperCase());
+
+            if (user.getDateOfBirth() != null) {
+                stmt.setDate(7, java.sql.Date.valueOf(user.getDateOfBirth()));
+            } else {
+                stmt.setNull(7, java.sql.Types.DATE);
+            }
+
+            stmt.setString(8, user.getBio());
+            stmt.setString(9, user.getProfilePicturePath());
+            stmt.setBoolean(10,true);
+
+            int affectedRows = stmt.executeUpdate();
+
+            if (affectedRows > 0) {
+                try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
+                    if (generatedKeys.next()) {
+                        user.setUserId(generatedKeys.getInt(1));
+                    }
+                }
+                return user;
+            }
+
+        } catch (SQLIntegrityConstraintViolationException e) {
+            String msg = e.getMessage().toLowerCase();
+            if (msg.contains("phone")) {
+                throw new RuntimeException("Phone number already exists");
+            }
+            if (msg.contains("email")) {
+                throw new RuntimeException("Email already exists");
+            }
+            throw new RuntimeException("Duplicate value", e);
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return null;
     }
 }
