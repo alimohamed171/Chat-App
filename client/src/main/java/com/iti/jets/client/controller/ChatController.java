@@ -4,18 +4,11 @@ import com.iti.jets.client.service.ContactClientService;
 import com.iti.jets.client.service.MessageService;
 import com.iti.jets.client.service.ProfilePanelService;
 import com.iti.jets.client.service.UpdateStatusService;
-import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.PopupWindowFactory;
 import com.iti.jets.client.util.SessionManager;
 import com.iti.jets.client.util.ViewManager;
-import com.iti.jets.client.util.ui.ContactItemUtil;
-import com.iti.jets.client.util.ui.EmptyStates;
-import com.iti.jets.client.util.ui.ChatStatusUtil;
-import com.iti.jets.client.util.ui.TimeUtil;
+import com.iti.jets.client.util.ui.*;
 import com.iti.jets.common.dto.model.MessageDTO;
-import com.iti.jets.common.dto.model.MessageFormatDTO;
-import com.iti.jets.common.dto.request.UpdateStatusRequestDTO;
-import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.common.dto.response.ChatContactDTO;
 import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
@@ -37,8 +30,6 @@ import javafx.scene.shape.Circle;
 import java.io.File;
 import java.rmi.RemoteException;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -90,7 +81,6 @@ public class ChatController {
     private Label userNameLabel;
 
 
-
     private boolean showingRequests = false;
 
     private final ContactClientService contactClientService = new ContactClientService();
@@ -110,6 +100,28 @@ public class ChatController {
         loadCurrentUserData();
         showContacts();
     }
+
+    private void loadCurrentUserData() {
+        var user = SessionManager.getCurrentUser();
+        if (user == null) return;
+
+
+        userNameLabel.setText(user.getUserName());
+
+        String picPath = user.getProfilePicturePath();
+        if (picPath != null && !picPath.isBlank()) {
+            File file = new File(picPath);
+
+            if (file.exists()) {
+                userAvatarImage.setImage(new Image(file.toURI().toString(), true));
+            }
+        }
+
+        UserStatus status = user.getUserStatus();
+        statusMenuButton.setText(Helper.capitalize(status.name().toLowerCase()));
+        statusCircle.setFill(ChatStatusUtil.mapStatusToColor(status));
+    }
+
 
     // to switch between contacts and requests
     @FXML
@@ -151,6 +163,7 @@ public class ChatController {
                     updateStatusService.updateStatus(mapStatus(text));
                 }));
     }
+
     private UserStatus mapStatus(String text) {
         return switch (text) {
             case "Available" -> UserStatus.AVAILABLE;

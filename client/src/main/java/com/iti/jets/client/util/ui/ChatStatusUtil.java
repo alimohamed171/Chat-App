@@ -1,6 +1,7 @@
 package com.iti.jets.client.util.ui;
 
 import com.iti.jets.common.dto.model.UserDTO;
+import com.iti.jets.common.enums.UserStatus;
 import javafx.scene.control.Label;
 import javafx.scene.paint.Color;
 
@@ -11,48 +12,18 @@ public final class ChatStatusUtil {
     public static Color getStatusColor(UserDTO user) {
         // If user appears offline, always show gray
         if (user.isAppearOffline()) {
-            return Color.web("#9ca3af");
+            return Color.GRAY;
         }
-
-        // Otherwise, show actual status
-        return switch (user.getUserStatus()) {
-            case AVAILABLE -> Color.web("#22c55e"); // Green
-            case BUSY -> Color.web("#ef4444");      // Red
-            case AWAY -> Color.web("#f59e0b");      // Orange
-            case OFFLINE -> Color.web("#9ca3af");   // Gray
-        };
+        return mapStatusToColor(user.getUserStatus());
     }
 
     public static void updateChatHeaderStatus(Label chatHeaderStatus, UserDTO user) {
-        String statusText;
-        String statusColor;
+        String text = getStatusText(user);
+        Color color = getStatusColor(user);
 
-        if (user.isAppearOffline()) {
-            statusText = "Offline";
-            statusColor = "#9ca3af";
-        } else {
-            switch (user.getUserStatus()) {
-                case AVAILABLE:
-                    statusText = "Online";
-                    statusColor = "#22c55e";
-                    break;
-                case BUSY:
-                    statusText = "Busy";
-                    statusColor = "#ef4444";
-                    break;
-                case AWAY:
-                    statusText = "Away";
-                    statusColor = "#f59e0b";
-                    break;
-                case OFFLINE:
-                default:
-                    statusText = "Offline";
-                    statusColor = "#9ca3af";
-            }
-        }
+        chatHeaderStatus.setText(text);
+        chatHeaderStatus.setTextFill(color);
 
-        chatHeaderStatus.setText(statusText);
-        chatHeaderStatus.setStyle("-fx-text-fill: " + statusColor + ";");
     }
 
     public static String getStatusText(UserDTO user) {
@@ -64,6 +35,14 @@ public final class ChatStatusUtil {
             case BUSY -> "Busy";
             case AWAY -> "Away";
             case OFFLINE -> "Offline";
+        };
+    }
+    public static Color mapStatusToColor(UserStatus status) {
+        return switch (status) {
+            case AVAILABLE -> Color.GREEN;
+            case BUSY -> Color.RED;
+            case AWAY -> Color.ORANGE;
+            case OFFLINE -> Color.GRAY;
         };
     }
 }
