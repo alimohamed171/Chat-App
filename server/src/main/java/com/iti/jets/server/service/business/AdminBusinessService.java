@@ -1,6 +1,7 @@
 package com.iti.jets.server.service.business;
 
 import com.iti.jets.common.dto.model.UserDTO;
+import com.iti.jets.common.dto.request.LoginRequestDTO;
 import com.iti.jets.common.dto.request.RegisterRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.enums.Countries;
@@ -9,13 +10,18 @@ import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.util.ValidationUtility;
 import com.iti.jets.server.dao.admin.IAdminDAO;
 import com.iti.jets.server.dao.user.IUserDAO;
+import com.iti.jets.server.mapper.AdminMapper;
 import com.iti.jets.server.mapper.UserMapper;
+import com.iti.jets.server.model.entity.AdminEntity;
 import com.iti.jets.server.model.entity.UserEntity;
+import com.iti.jets.server.model.dtos.AdminDTO;
+import com.iti.jets.server.model.dtos.AdminRegisterRequestDTO;
 import com.iti.jets.server.util.PasswordHasher;
 import com.iti.jets.server.util.PictureHelper;
 import com.iti.jets.server.util.ResponseFactory;
 
 import java.util.HashMap;
+import java.util.Optional;
 
 public class AdminBusinessService {
     private final IAdminDAO adminDao;
@@ -118,7 +124,7 @@ public class AdminBusinessService {
 
         userEntity.setProfilePicturePath(picPath);
 
-        UserEntity savedUser = adminDao.saveWithoutPassword(userEntity);
+        UserEntity savedUser = adminDao.saveUserWithoutPassword(userEntity);
 
         if (savedUser == null) {
             return ResponseFactory.failureResponse("Database error");
@@ -127,5 +133,86 @@ public class AdminBusinessService {
         UserDTO userDto = UserMapper.INSTANCE.toUserDTO(userEntity);
 
         return ResponseFactory.successResponse(userDto,"Registration successful");
+    }
+
+    public BaseResponse<AdminDTO> registerAdminLogic(AdminRegisterRequestDTO request) {
+
+        if (request.getPhoneNumber() == null || request.getPhoneNumber().isBlank()) {
+            return ResponseFactory.failureResponse("Phone number is required");
+        }
+
+        if (!ValidationUtility.isValidPhoneNumber(request.getPhoneNumber())) {
+            return ResponseFactory.failureResponse("Invalid Phone number formate");
+        }
+
+        if (adminDao.existsByPhoneNumber(request.getPhoneNumber())) {
+            return ResponseFactory.failureResponse("Phone number already exists");
+        }
+
+        if (request.getUserName() == null || request.getUserName().isBlank()) {
+            return ResponseFactory.failureResponse("User name is required");
+        }
+
+        if (request.getUserName().length() > 100) {
+            return ResponseFactory.failureResponse("User name too long");
+        }
+
+        if (request.getEmail() == null || request.getEmail().isBlank()) {
+            return ResponseFactory.failureResponse("Email is required");
+        }
+
+        if (!ValidationUtility.isValidEmail(request.getEmail())) {
+            return ResponseFactory.failureResponse("Invalid email format");
+        }
+
+        if (adminDao.existsByEmail(request.getEmail())) {
+            return ResponseFactory.failureResponse("Email already exists");
+        }
+
+        AdminEntity adminEntity = AdminMapper.INSTANCE.registerRequestDtoToEntity(request);
+
+        adminEntity.setPasswordHash(PasswordHasher.hash(request.getPassword()));
+
+        AdminEntity savedUser = adminDao.saveAdmin(adminEntity);
+
+        if (savedUser == null) {
+            return ResponseFactory.failureResponse("Database error");
+        }
+
+        AdminDTO adminDto = AdminMapper.INSTANCE.toAdminDTO(adminEntity);
+
+        return ResponseFactory.successResponse(adminDto,"Registration successful");
+    }
+    public BaseResponse<AdminDTO> loginAdminLogic(LoginRequestDTO request) {
+
+        if (request == null ||
+                request.getPhoneNumber() == null ||
+                request.getPhoneNumber().isBlank()) {
+            return ResponseFactory.failureResponse("Phone number is required");
+        }
+
+        if(!ValidationUtility.isValidPhoneNumber(request.getPhoneNumber())){
+            return ResponseFactory.failureResponse("Invalid Phone number formate");
+        }
+
+        if (request.getPassword() == null ||
+                request.getPassword().isBlank()) {
+            return ResponseFactory.failureResponse("Password is required");
+        }
+
+        Optional<AdminEntity> adminOptional = adminDao.findByPhoneNumber(request.getPhoneNumber());
+
+        if(adminOptional.isEmpty()){
+            return ResponseFactory.failureResponse("Phone number is not exists");
+        }
+
+        AdminEntity adminEntity = adminOptional.get();
+
+        if(!PasswordHasher.verify(request.getPassword(), adminEntity.getPasswordHash())){
+            return ResponseFactory.failureResponse("Wrong Password");
+        }
+
+        AdminDTO adminDto = AdminMapper.INSTANCE.toAdminDTO(adminEntity);
+        return ResponseFactory.successResponse(adminDto, "Login successful");
     }
 }

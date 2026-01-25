@@ -4,11 +4,14 @@ import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.server.config.DBConnection;
+import com.iti.jets.server.mapper.ResultSetMapper;
+import com.iti.jets.server.model.entity.AdminEntity;
 import com.iti.jets.server.model.entity.UserEntity;
 
 import java.sql.*;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Optional;
 
 public class AdminDAO implements IAdminDAO {
     @Override
@@ -78,7 +81,7 @@ public class AdminDAO implements IAdminDAO {
         }
     }
     @Override
-    public UserEntity saveWithoutPassword(UserEntity user) {
+    public UserEntity saveUserWithoutPassword(UserEntity user) {
         String sql = """
                 INSERT INTO users (
                 phone_number, user_name, password_hash, email, gender, country, date_of_birth, bio, profile_picture, first_time)
@@ -131,5 +134,100 @@ public class AdminDAO implements IAdminDAO {
         }
 
         return null;
+    }
+
+    @Override
+    public AdminEntity saveAdmin(AdminEntity admin) {
+        String sql = """
+                INSERT INTO admins (
+                phone_number, user_name, password_hash, email)
+                VALUES (?, ?, ?, ?);
+                """;
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            stmt.setString(1, admin.getPhoneNumber());
+            stmt.setString(2, admin.getUserName());
+            stmt.setString(3, admin.getPasswordHash());
+            stmt.setString(4, admin.getEmail());
+
+            int affectedRows = stmt.executeUpdate();
+
+            if (affectedRows > 0) {
+                try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
+                    if (generatedKeys.next()) {
+                        admin.setUserId(generatedKeys.getInt(1));
+                    }
+                }
+                return admin;
+            }
+
+        } catch (SQLIntegrityConstraintViolationException e) {
+            String msg = e.getMessage().toLowerCase();
+            if (msg.contains("phone")) {
+                throw new RuntimeException("Phone number already exists");
+            }
+            if (msg.contains("email")) {
+                throw new RuntimeException("Email already exists");
+            }
+            throw new RuntimeException("Duplicate value", e);
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+    @Override
+    public boolean existsByPhoneNumber(String number) {
+        String sql = "SELECT 1 FROM admins WHERE phone_number = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, number);
+            ResultSet rs = stmt.executeQuery();
+            return rs.next();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    @Override
+    public boolean existsByEmail(String email) {
+        String sql = "SELECT 1 FROM admins WHERE email = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, email);
+            ResultSet rs = stmt.executeQuery();
+            return rs.next();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    @Override
+    public Optional<AdminEntity> findByPhoneNumber(String phoneNumber) {
+        if (phoneNumber == null || phoneNumber.trim().isEmpty()) {
+            return Optional.empty();
+        }
+
+        String sql = "SELECT * FROM admins WHERE phone_number = ?";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement stmt = con.prepareStatement(sql)) {
+
+            stmt.setString(1, phoneNumber);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                return Optional.of(ResultSetMapper.toAdminEntity(rs));
+            }
+
+            return Optional.empty();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return Optional.empty();
+        }
     }
 }

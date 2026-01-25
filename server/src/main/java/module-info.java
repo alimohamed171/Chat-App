@@ -5,4 +5,5 @@ module com.iti.jets.server {
     requires com.zaxxer.hikari;
     requires jbcrypt;
     requires org.mapstruct;
+    requires com.iti.jets.server;
 }

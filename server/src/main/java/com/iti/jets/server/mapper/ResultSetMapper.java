@@ -4,6 +4,7 @@ import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.enums.InvitationStatus;
 import com.iti.jets.common.enums.UserStatus;
+import com.iti.jets.server.model.entity.AdminEntity;
 import com.iti.jets.server.model.entity.ContactEntity;
 import com.iti.jets.server.model.entity.MessageEntity;
 import com.iti.jets.server.model.entity.UserEntity;
@@ -50,5 +51,16 @@ public class ResultSetMapper {
     public static MessageEntity toMessageEntity(ResultSet rs) throws SQLException {
 
         return new MessageEntity();
+    }
+    public static AdminEntity toAdminEntity(ResultSet rs) throws SQLException {
+
+        AdminEntity admin = new AdminEntity();
+        admin.setUserId(rs.getInt("user_id"));
+        admin.setPhoneNumber(rs.getString("phone_number"));
+        admin.setPasswordHash(rs.getString("password_hash"));
+        admin.setUserName(rs.getString("user_name"));
+        admin.setEmail(rs.getString("email"));
+
+        return admin;
     }
 }
