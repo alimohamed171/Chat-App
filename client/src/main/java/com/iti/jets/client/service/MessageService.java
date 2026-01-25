@@ -1,10 +1,12 @@
 package com.iti.jets.client.service;
 
+import com.iti.jets.client.controller.ChatController;
 import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.SessionManager;
 import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.dto.model.MessageFormatDTO;
+import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.common.dto.response.ChatContactDTO;
 import javafx.geometry.Insets;
@@ -19,8 +21,20 @@ import java.rmi.RemoteException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-public class ChatService {
-    public void loadMessagesForContact(ChatContactDTO contact, VBox messageList, ScrollPane messageScrollPane) {
+public class MessageService {
+
+    ChatController chatController = new ChatController();
+
+
+    private final ScrollPane messageScrollPane;
+    private final VBox messageList;
+
+    public MessageService(VBox messageList, ScrollPane messageScrollPane) {
+        this.messageList = messageList;
+        this.messageScrollPane = messageScrollPane;
+    }
+
+    public int loadMessagesForContact(ChatContactDTO contact) {
         messageList.getChildren().clear();
 
         try {
@@ -33,25 +47,40 @@ public class ChatService {
                             );
 
             if (!response.isSuccess() || response.getData() == null) {
-                return;
+                chatController.showEmptyConversationState(contact);
+                return -1;
             }
 
             int currentUserId = SessionManager.getCurrentUser().getUserId();
+            int selectedChatId = response.getData().getFirst().getChatId();
 
+            boolean hasMessages = false;
             for (MessageDTO message : response.getData()) {
+                if (message.getContent() == null) continue;
+
+                if (!hasMessages) {
+                    chatController.hideEmptyConversationState();
+                    hasMessages = true;
+                }
                 boolean sentByMe = message.getSenderId() == currentUserId;
-                addMessage(message, sentByMe, messageList);
+                addMessage(message, sentByMe);
+            }
+
+            if (!hasMessages) {
+                chatController.showEmptyConversationState(contact);
             }
 
             // scroll to bottom after loading all messages
             messageScrollPane.setVvalue(1.0);
 
+            return selectedChatId;
         } catch (RemoteException e) {
             AlertFactory.showError("Connection Error: Failed to connect to server");
         }
+        return -1;
     }
 
-    public void addMessage(MessageDTO message, boolean sentByMe, VBox messageList) {
+    public void addMessage(MessageDTO message, boolean sentByMe) {
         VBox bubble = new VBox(4);
         bubble.setMaxWidth(500);
         bubble.setAlignment(sentByMe ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
@@ -115,15 +144,24 @@ public class ChatService {
         wrapper.setPadding(new Insets(4, 16, 4, 16));
 
         messageList.getChildren().add(wrapper);
-
-        System.out.println(content);
-        System.out.println(messageLabel);
-
     }
-
 
     private String formatTime(LocalDateTime time) {
         if (time == null) return "";
         return time.format(DateTimeFormatter.ofPattern("h:mm a"));
+    }
+
+    public void performSendingMessage(MessageDTO message){
+        try {
+            BaseResponse<Void> response = RmiManager.getInstance()
+                    .getChatService()
+                    .sendMessage(message);
+
+            if (!response.isSuccess()) {
+                AlertFactory.showError("Failed to send message: " + response.getMessage());
+            }
+        } catch (RemoteException e) {
+            AlertFactory.showError("Connection error: Cannot reach server");
+        }
     }
 }

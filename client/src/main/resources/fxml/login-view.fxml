@@ -1,123 +1,92 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
-<HBox xmlns="http://javafx.com/javafx/17"
-      xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.iti.jets.client.controller.LoginController"
-      styleClass="root"
-      prefWidth="900"
-      prefHeight="600">
+<HBox prefHeight="600" prefWidth="900" styleClass="root" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.LoginController">
 
     <!-- ================= LEFT BRAND PANEL ================= -->
-    <VBox styleClass="login-brand-panel"
-          alignment="CENTER"
-          spacing="24"
-          prefWidth="400">
+    <VBox alignment="CENTER" prefWidth="400" spacing="24" styleClass="login-brand-panel">
         <padding>
-            <Insets top="40" right="40" bottom="40" left="40"/>
+            <Insets bottom="40" left="40" right="40" top="40" />
         </padding>
 
-        <Label text="ChatApp" styleClass="brand-title"/>
-        <Label text="Connect with friends and colleagues"
-               styleClass="brand-subtitle"
-               wrapText="true"
-               maxWidth="280"/>
+        <Label styleClass="brand-title" text="ChatApp" />
+        <Label maxWidth="280" styleClass="brand-subtitle" text="Connect with friends and colleagues" wrapText="true" />
 
-        <Region prefHeight="24"/>
+        <Region prefHeight="24" />
 
-        <VBox spacing="18" alignment="CENTER_LEFT" maxWidth="280" styleClass="features-list">
+        <VBox alignment="CENTER_LEFT" maxWidth="280" spacing="18" styleClass="features-list">
 
-            <HBox spacing="12" alignment="CENTER_LEFT" styleClass="feature-item">
-                <Region styleClass="feature-dot"/>
-                <Label text="Real-time messaging" styleClass="feature-text"/>
+            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="feature-item">
+                <Region styleClass="feature-dot" />
+                <Label styleClass="feature-text" text="Real-time messaging" />
             </HBox>
 
-            <HBox spacing="12" alignment="CENTER_LEFT" styleClass="feature-item">
-                <Region styleClass="feature-dot"/>
-                <Label text="Group chats and channels" styleClass="feature-text"/>
+            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="feature-item">
+                <Region styleClass="feature-dot" />
+                <Label styleClass="feature-text" text="Group chats and channels" />
             </HBox>
 
-            <HBox spacing="12" alignment="CENTER_LEFT" styleClass="feature-item">
-                <Region styleClass="feature-dot"/>
-                <Label text="File sharing made easy" styleClass="feature-text"/>
+            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="feature-item">
+                <Region styleClass="feature-dot" />
+                <Label styleClass="feature-text" text="File sharing made easy" />
             </HBox>
 
         </VBox>
     </VBox>
 
     <!-- ================= RIGHT LOGIN FORM ================= -->
-    <VBox styleClass="login-form-panel"
-          alignment="CENTER"
-          spacing="28"
-          HBox.hgrow="ALWAYS">
+    <VBox alignment="CENTER" spacing="28" styleClass="login-form-panel" HBox.hgrow="ALWAYS">
         <padding>
-            <Insets top="40" right="40" bottom="40" left="40"/>
+            <Insets bottom="40" left="40" right="40" top="40" />
         </padding>
 
         <!-- Title -->
-        <VBox spacing="6" alignment="CENTER">
-            <Label text="Welcome Back" styleClass="form-title"/>
-            <Label text="Sign in to continue to ChatApp"
-                   styleClass="form-subtitle"/>
+        <VBox alignment="CENTER" spacing="6">
+            <Label styleClass="form-title" text="Welcome Back" />
+            <Label styleClass="form-subtitle" text="Sign in to continue to ChatApp" />
         </VBox>
 
         <!-- Form -->
-        <VBox spacing="18"
-              maxWidth="320"
-              fillWidth="true">
+        <VBox fillWidth="true" maxWidth="320" spacing="18">
 
-            <Label fx:id="errorLabel"
-                   styleClass="error-label"
-                   visible="false"
-                   managed="false"/>
+            <Label fx:id="errorLabel" managed="false" styleClass="error-label" visible="false" />
 
             <!-- Phone -->
             <VBox spacing="6">
-                <Label text="Phone Number" styleClass="input-label"/>
-                <TextField fx:id="phoneField"
-                           promptText="+20 000-0000-000 "
-                           styleClass="text-input"/>
+                <Label styleClass="input-label" text="Phone Number" />
+                <TextField fx:id="phoneField" promptText="+20 000-0000-000 " styleClass="text-input" />
             </VBox>
 
             <!-- Password -->
             <VBox spacing="6">
-                <Label text="Password" styleClass="input-label"/>
+                <Label styleClass="input-label" text="Password" />
 
                 <StackPane>
-                    <PasswordField fx:id="passwordField"
-                                   promptText="Enter your password"
-                                   styleClass="text-input"/>
+                    <PasswordField fx:id="passwordField" promptText="Enter your password" styleClass="text-input" />
 
-                    <TextField fx:id="passwordVisibleField"
-                               promptText="Enter your password"
-                               styleClass="text-input"
-                               visible="false"/>
+                    <TextField fx:id="passwordVisibleField" promptText="Enter your password" styleClass="text-input" visible="false" />
 
-                    <Button text="👁"
-                            onAction="#togglePasswordVisibility"
-                            styleClass="eye-button"
-                            StackPane.alignment="CENTER_RIGHT"/>
+                    <Button onAction="#togglePasswordVisibility" styleClass="eye-button" text="👁" StackPane.alignment="CENTER_RIGHT" />
                 </StackPane>
             </VBox>
 
             <!-- Login Button -->
-            <Button fx:id="signInButton"
-                    text="Sign In"
-                    styleClass="btn-primary"
-                    onAction="#handleLogin"
-                    maxWidth="Infinity"/>
+            <Button fx:id="signInButton" maxWidth="Infinity" onAction="#handleLogin" styleClass="btn-primary" text="Sign In" />
 
             <!-- Register -->
             <HBox alignment="CENTER" spacing="4">
-                <Label text="Don't have an account?"
-                       styleClass="form-subtitle"/>
+                <Label styleClass="form-subtitle" text="Don't have an account?" />
 
-                <Button text="Sign Up"
-                        styleClass="btn-link"
-                        onAction="#handleRegister"/>
+                <Button onAction="#handleRegister" styleClass="btn-link" text="Sign Up" />
 
             </HBox>
         </VBox>
