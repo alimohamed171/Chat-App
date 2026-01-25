@@ -191,14 +191,16 @@ public class ChatController {
                     contactClientService.getContactList(SessionManager.getCurrentUser().getUserId());
 
             if (!response.isSuccess() || response.getData() == null) {
-                showEmptyState();
+                EmptyStates.showEmptyState(contactList, messageList, chatHeader, chatBottom, chatHeaderName,
+                        chatHeaderStatus, e -> HandleAddContact());
                 return;
             }
 
             contacts.addAll(response.getData());
 
             if (contacts.isEmpty()) {
-                showEmptyState();
+                EmptyStates.showEmptyState(contactList, messageList, chatHeader, chatBottom, chatHeaderName,
+                        chatHeaderStatus, e -> HandleAddContact());
             } else {
                 refreshContactListUI();
                 selectContact(contacts.getFirst());
@@ -440,27 +442,6 @@ public class ChatController {
     }
 
     /* ===================== EMPTY STATES ===================== */
-    private void showEmptyState() {
-        contactList.getChildren().clear();
-        messageList.getChildren().clear();
-
-        // Empty state for contact list
-        VBox emptyContactState = EmptyStates.createEmptyContactState(e -> HandleAddContact());
-        contactList.getChildren().add(emptyContactState);
-
-        // Empty state for chat area
-        VBox emptyChatState = EmptyStates.createEmptyChatState();
-        messageList.getChildren().add(emptyChatState);
-
-        // Clear chat header
-        chatHeaderName.setText("No Contact Selected");
-        chatHeaderStatus.setText("");
-        chatHeader.setVisible(false);
-        chatHeader.setManaged(false);
-
-        chatBottom.setVisible(false);
-        chatBottom.setManaged(false);
-    }
 
     public void showEmptyConversationState(ChatContactDTO contact) {
         hideEmptyConversationState();

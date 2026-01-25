@@ -2,10 +2,12 @@ package com.iti.jets.client.util.ui;
 
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
+import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 public final class EmptyStates {
@@ -81,6 +83,28 @@ public final class EmptyStates {
         contactList.getChildren().add(emptyState);
     }
 
+    public static void showEmptyState(VBox contactList, VBox messageList, HBox chatHeader, HBox chatBottom, Label chatHeaderName,
+                                      Label chatHeaderStatus, EventHandler<ActionEvent> onAddContact) {
+        contactList.getChildren().clear();
+        messageList.getChildren().clear();
+
+        // Empty state for contact list
+        VBox emptyContactState = EmptyStates.createEmptyContactState(onAddContact);
+        contactList.getChildren().add(emptyContactState);
+
+        // Empty state for chat area
+        VBox emptyChatState = EmptyStates.createEmptyChatState();
+        messageList.getChildren().add(emptyChatState);
+
+        // Clear chat header
+        chatHeaderName.setText("No Contact Selected");
+        chatHeaderStatus.setText("");
+        chatHeader.setVisible(false);
+        chatHeader.setManaged(false);
+
+        chatBottom.setVisible(false);
+        chatBottom.setManaged(false);
+    }
 
 
 }
