@@ -6,6 +6,10 @@ import com.iti.jets.client.service.ProfilePanelService;
 import com.iti.jets.client.util.PopupWindowFactory;
 import com.iti.jets.client.util.SessionManager;
 import com.iti.jets.client.util.ViewManager;
+import com.iti.jets.client.util.ui.ContactItemUtil;
+import com.iti.jets.client.util.ui.EmptyStates;
+import com.iti.jets.client.util.ui.ChatStatusUtil;
+import com.iti.jets.client.util.ui.TimeUtil;
 import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
@@ -187,13 +191,13 @@ public class ChatController {
         root.getStyleClass().add("contact-item");
 
         // Avatar with status indicator
-        VBox avatarContainer = createAvatarWithStatus(contact);
+        VBox avatarContainer = ContactItemUtil.createAvatarWithStatus(contact);
 
         // Contact info with last message
-        VBox info = createContactInfoWithMessage(contact);
+        VBox info = ContactItemUtil.createContactInfoWithMessage(contact);
 
         // Time of last message
-        Label timeLabel = createTimeLabel(contact.getLastMessageTime());
+        Label timeLabel = TimeUtil.createTimeLabel(contact.getLastMessageTime());
 
         root.getChildren().addAll(avatarContainer, info, timeLabel);
         root.setOnMouseClicked(e -> selectContact(contact));
@@ -201,123 +205,6 @@ public class ChatController {
         return root;
     }
 
-    private VBox createAvatarWithStatus(ChatContactDTO contact) {
-        VBox container = new VBox();
-        container.setAlignment(Pos.CENTER);
-        container.setSpacing(0);
-
-        // Avatar
-        Label avatar = new Label(contact.getUser().getUserName().substring(0, 1).toUpperCase());
-        avatar.getStyleClass().add("avatar");
-        avatar.setMinSize(40, 40);
-        avatar.setMaxSize(40, 40);
-        avatar.setAlignment(Pos.CENTER);
-
-        // Status indicator circle
-        Circle statusIndicator = new Circle(6);
-        statusIndicator.setStroke(Color.WHITE);
-        statusIndicator.setStrokeWidth(2);
-        statusIndicator.setFill(getStatusColor(contact.getUser()));
-        statusIndicator.setTranslateX(14);
-        statusIndicator.setTranslateY(-8);
-
-        container.getChildren().addAll(avatar, statusIndicator);
-        return container;
-    }
-
-    private Color getStatusColor(com.iti.jets.common.dto.model.UserDTO user) {
-        // If user appears offline, always show gray
-        if (user.isAppearOffline()) {
-            return Color.web("#9ca3af");
-        }
-
-        // Otherwise, show actual status
-        return switch (user.getUserStatus()) {
-            case AVAILABLE -> Color.web("#22c55e"); // Green
-            case BUSY -> Color.web("#ef4444");      // Red
-            case AWAY -> Color.web("#f59e0b");      // Orange
-            case OFFLINE -> Color.web("#9ca3af");   // Gray
-        };
-    }
-
-    private VBox createContactInfoWithMessage(ChatContactDTO contact) {
-        VBox box = new VBox(2);
-        HBox.setHgrow(box, Priority.ALWAYS);
-
-        // Contact name
-        Label name = new Label(contact.getUser().getUserName());
-        name.getStyleClass().add("contact-name");
-
-        // Last message preview
-        Label message = createLastMessageLabel(contact);
-
-        box.getChildren().addAll(name, message);
-        return box;
-    }
-
-    private Label createLastMessageLabel(ChatContactDTO contact) {
-        Label messageLabel = new Label();
-        messageLabel.getStyleClass().add("contact-message");
-        messageLabel.setMaxWidth(200);
-
-        String lastMessage = contact.getLastMessageContent();
-
-        if (lastMessage == null || lastMessage.isEmpty()) {
-            messageLabel.setText("No messages yet");
-            messageLabel.getStyleClass().add("empty-last-message");
-        } else {
-
-            // Truncate long messages
-            String displayText = lastMessage.length() > 30
-                    ? lastMessage.substring(0, 30) + "..."
-                    : lastMessage;
-
-            messageLabel.setText(displayText);
-
-            // Style unseen messages differently
-            if (!contact.isLastMessageSeen()) {
-                messageLabel.getStyleClass().add("last-message");
-            }
-        }
-
-        return messageLabel;
-    }
-
-    private Label createTimeLabel(LocalDateTime lastMessageTime) {
-        Label timeLabel = new Label();
-        timeLabel.getStyleClass().add("contact-time");
-        timeLabel.setMinWidth(50);
-        timeLabel.setAlignment(Pos.CENTER_RIGHT);
-
-        if (lastMessageTime != null) {
-            timeLabel.setText(formatMessageTime(lastMessageTime));
-        } else {
-            timeLabel.setText("");
-        }
-
-        return timeLabel;
-    }
-
-    private String formatMessageTime(LocalDateTime time) {
-        if (time == null) return "";
-
-        LocalDateTime now = LocalDateTime.now();
-        long daysBetween = ChronoUnit.DAYS.between(time.toLocalDate(), now.toLocalDate());
-
-        if (daysBetween == 0) {
-            // Today - show time
-            return time.format(DateTimeFormatter.ofPattern("h:mm a"));
-        } else if (daysBetween == 1) {
-            // Yesterday
-            return "Yesterday";
-        } else if (daysBetween < 7) {
-            // This week - show day name
-            return time.format(DateTimeFormatter.ofPattern("EEE"));
-        } else {
-            // Older - show date
-            return time.format(DateTimeFormatter.ofPattern("MM/dd"));
-        }
-    }
 
     private void selectContact(ChatContactDTO contact) {
         if (contact == null) {
@@ -329,43 +216,10 @@ public class ChatController {
         chatHeaderName.setText(contact.getUser().getUserName());
 
         // Update chat header status with color and text
-        updateChatHeaderStatus(contact.getUser());
+        ChatStatusUtil.updateChatHeaderStatus(chatHeaderStatus, contact.getUser());
 
         MessageService messageService = new MessageService(messageList, messageScrollPane);
         selectedChatId = messageService.loadMessagesForContact(contact);
-    }
-
-    private void updateChatHeaderStatus(UserDTO user) {
-        String statusText;
-        String statusColor;
-
-        if (user.isAppearOffline()) {
-            statusText = "Offline";
-            statusColor = "#9ca3af";
-        } else {
-            switch (user.getUserStatus()) {
-                case AVAILABLE:
-                    statusText = "Online";
-                    statusColor = "#22c55e";
-                    break;
-                case BUSY:
-                    statusText = "Busy";
-                    statusColor = "#ef4444";
-                    break;
-                case AWAY:
-                    statusText = "Away";
-                    statusColor = "#f59e0b";
-                    break;
-                case OFFLINE:
-                default:
-                    statusText = "Offline";
-                    statusColor = "#9ca3af";
-                    break;
-            }
-        }
-
-        chatHeaderStatus.setText(statusText);
-        chatHeaderStatus.setStyle("-fx-text-fill: " + statusColor + ";");
     }
 
     /* ===================== ACTIONS ===================== */
@@ -418,12 +272,12 @@ public class ChatController {
                     contactClientService.getIncomingFriendRequests(SessionManager.getCurrentUser().getUserId());
 
             if (!response.isSuccess() || response.getData() == null) {
-                showEmptyFriendRequestsState();
+                EmptyStates.showEmptyFriendRequestsState(contactList);
                 return;
             }
 
             if (response.getData().isEmpty()) {
-                showEmptyFriendRequestsState();
+                EmptyStates.showEmptyFriendRequestsState(contactList);
             } else {
                 for (IncomingFriendRequestDTO req : response.getData()) {
                     contactList.getChildren().add(createFriendRequestItem(req));
@@ -555,11 +409,11 @@ public class ChatController {
         messageList.getChildren().clear();
 
         // Empty state for contact list
-        VBox emptyContactState = createEmptyContactState();
+        VBox emptyContactState = EmptyStates.createEmptyContactState(e -> HandleAddContact());
         contactList.getChildren().add(emptyContactState);
 
         // Empty state for chat area
-        VBox emptyChatState = createEmptyChatState();
+        VBox emptyChatState = EmptyStates.createEmptyChatState();
         messageList.getChildren().add(emptyChatState);
 
         // Clear chat header
@@ -571,54 +425,6 @@ public class ChatController {
         chatBottom.setVisible(false);
         chatBottom.setManaged(false);
     }
-
-    private VBox createEmptyContactState() {
-        VBox emptyState = new VBox(16);
-        emptyState.setAlignment(Pos.CENTER);
-        emptyState.setPadding(new Insets(40, 20, 40, 20));
-        emptyState.getStyleClass().add("empty-state");
-
-        // Icon
-        Label icon = new Label("👥");
-        icon.getStyleClass().add("friend-icon");
-
-        // Title
-        Label title = new Label("No Contacts Yet");
-        title.getStyleClass().add("title");
-
-        // Subtitle
-        Label subtitle = new Label("Start connecting with friends");
-        subtitle.getStyleClass().add("sub-title");
-        subtitle.setWrapText(true);
-        subtitle.setMaxWidth(200);
-
-        // Add Contact Button
-        Button addContactBtn = new Button("Add Your First Contact");
-        addContactBtn.getStyleClass().add("btn-primary");
-        addContactBtn.setOnAction(e -> HandleAddContact());
-
-        emptyState.getChildren().addAll(icon, title, subtitle, addContactBtn);
-
-        return emptyState;
-    }
-
-    private VBox createEmptyChatState() {
-        VBox emptyState = new VBox(20);
-        emptyState.setAlignment(Pos.CENTER);
-        emptyState.setPadding(new Insets(100, 40, 100, 40));
-
-        // Icon
-        Label icon = new Label("💬");
-        icon.getStyleClass().add("chat-icon");
-
-        // Title
-        Label title = new Label("Welcome to ChatApp");
-        title.getStyleClass().add("empty-chat-title");
-        emptyState.getChildren().addAll(icon, title);
-
-        return emptyState;
-    }
-
 
     public void showEmptyConversationState(ChatContactDTO contact) {
         hideEmptyConversationState();
@@ -639,7 +445,7 @@ public class ChatController {
         name.getStyleClass().add("empty-chat-title");
 
         // Status
-        Label status = new Label(getStatusText(contact.getUser()));
+        Label status = new Label(ChatStatusUtil.getStatusText(contact.getUser()));
         status.getStyleClass().add("empty-status");
 
         // Message
@@ -661,38 +467,5 @@ public class ChatController {
         }
     }
 
-    private void showEmptyFriendRequestsState() {
-        contactList.getChildren().clear();
 
-        VBox emptyState = new VBox(16);
-        emptyState.setAlignment(Pos.CENTER);
-        emptyState.setPadding(new Insets(60, 20, 60, 20));
-
-        // Icon
-        Label icon = new Label("✉");
-        icon.getStyleClass().add("chat-icon");
-
-        // Title
-        Label title = new Label("No Friend Requests");
-        title.getStyleClass().add("title");
-
-        // Subtitle
-        Label subtitle = new Label("You're all caught up!");
-        subtitle.getStyleClass().add("sub-title");
-
-        emptyState.getChildren().addAll(icon, title, subtitle);
-        contactList.getChildren().add(emptyState);
-    }
-
-    private String getStatusText(com.iti.jets.common.dto.model.UserDTO user) {
-        if (user.isAppearOffline()) {
-            return "Offline";
-        }
-        return switch (user.getUserStatus()) {
-            case AVAILABLE -> "Online";
-            case BUSY -> "Busy";
-            case AWAY -> "Away";
-            case OFFLINE -> "Offline";
-        };
-    }
 }
