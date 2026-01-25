@@ -255,7 +255,7 @@ public class ChatController {
         // Update chat header status with color and text
         ChatStatusUtil.updateChatHeaderStatus(chatHeaderStatus, contact.getUser());
 
-        MessageService messageService = new MessageService(messageList, messageScrollPane);
+        MessageService messageService = new MessageService(messageList, messageScrollPane, this);
         selectedChatId = messageService.loadMessagesForContact(contact);
     }
 
