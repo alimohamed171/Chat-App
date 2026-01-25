@@ -2,6 +2,7 @@ package com.iti.jets.client.util.ui;
 
 import com.iti.jets.common.dto.response.ChatContactDTO;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -59,11 +60,7 @@ public class ContactItemUtil {
         container.setSpacing(0);
 
         // Avatar
-        Label avatar = new Label(contact.getUser().getUserName().substring(0, 1).toUpperCase());
-        avatar.getStyleClass().add("avatar");
-        avatar.setMinSize(40, 40);
-        avatar.setMaxSize(40, 40);
-        avatar.setAlignment(Pos.CENTER);
+        Node avatarNode = ProfilePicUtil.createAvatar(contact.getUser().getUserName(), contact.getUser().getProfilePicturePath());
 
         // Status indicator circle
         Circle statusIndicator = new Circle(6);
@@ -73,7 +70,7 @@ public class ContactItemUtil {
         statusIndicator.setTranslateX(14);
         statusIndicator.setTranslateY(-8);
 
-        container.getChildren().addAll(avatar, statusIndicator);
+        container.getChildren().addAll(avatarNode, statusIndicator);
         return container;
     }
 

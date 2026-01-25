@@ -10,18 +10,19 @@ import javafx.scene.shape.Circle;
 import java.io.File;
 
 public class ProfilePicUtil {
-    //try to get the pic and if it doesn't exist ro fail to load for any reason we put the First letter
-    public static Node createAvatar(String name, String picPath, double size) {
-        double radius = size / 2;
+    private static final double SIZE = 40;
 
+    //try to get the pic and if it doesn't exist ro fail to load for any reason we put the First letter
+    public static Node createAvatar(String name, String picPath) {
+        double radius = SIZE / 2;
         if (picPath != null && !picPath.isBlank()) {
             File file = new File(picPath);
             if (file.exists()) {
                 try {
-                    Image img = new Image(file.toURI().toString(), size, size, false, true);
+                    Image img = new Image(file.toURI().toString(), SIZE, SIZE, false, true);
                     ImageView imageView = new ImageView(img);
-                    imageView.setFitWidth(size);
-                    imageView.setFitHeight(size);
+                    imageView.setFitWidth(SIZE);
+                    imageView.setFitHeight(SIZE);
                     Circle clip = new Circle(radius, radius, radius);
                     imageView.setClip(clip);
 
@@ -32,8 +33,8 @@ public class ProfilePicUtil {
             }
         }
         Label label = new Label(name.substring(0, 1).toUpperCase());
-        label.setMinSize(size, size);
-        label.setMaxSize(size, size);
+        label.setMinSize(SIZE, SIZE);
+        label.setMaxSize(SIZE, SIZE);
         label.setAlignment(Pos.CENTER);
         label.getStyleClass().add("avatar");
 

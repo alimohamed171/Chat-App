@@ -18,7 +18,7 @@
 <?import javafx.scene.shape.Circle?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane prefHeight="700" prefWidth="1200" styleClass="root" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.ChatController">
+<BorderPane prefHeight="700" prefWidth="1200" styleClass="root" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.ChatController">
 
     <!-- Left Sidebar -->
     <left>
@@ -90,9 +90,9 @@
             </VBox>
             <!-- Tabs: Contacts/Friend Requests -->
             <HBox alignment="CENTER" styleClass="tabs-container">
-                <Button fx:id="contactsTabButton" onAction="#showContacts" prefHeight="26.0" prefWidth="150.0" styleClass="tab-active" text="Contacts" />
+                <Button fx:id="contactsTabButton" onAction="#showContacts" prefHeight="26.0" prefWidth="150.0" styleClass="tab-active" text="Contacts" textAlignment="CENTER" />
 
-                <Button fx:id="requestsTabButton" onAction="#showFriendRequests" prefHeight="26.0" prefWidth="182.0" styleClass="tab-inactive" text="Friend Requests" />
+                <Button fx:id="requestsTabButton" onAction="#showFriendRequests" prefHeight="26.0" prefWidth="182.0" styleClass="tab-inactive" text="Friend Requests" textAlignment="CENTER" />
             </HBox>
 
 
@@ -115,7 +115,7 @@
                 <padding>
                     <Insets topRightBottomLeft="16" />
                 </padding>
-                <Label styleClass="avatar-chat" text="S" />
+                <Label fx:id="chatHeaderAvatar" styleClass="avatar-chat" />
                 <VBox spacing="2" HBox.hgrow="ALWAYS">
                     <Label fx:id="chatHeaderName" styleClass="chat-header-name" />
                     <Label fx:id="chatHeaderStatus" styleClass="chat-header-status" />

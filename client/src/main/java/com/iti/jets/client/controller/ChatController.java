@@ -19,13 +19,11 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 
-import java.io.File;
 import java.rmi.RemoteException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -54,6 +52,8 @@ public class ChatController {
     @FXML
     private TextArea messageInput;
 
+    @FXML
+    private Label chatHeaderAvatar;
     @FXML
     private Label chatHeaderName;
     @FXML
@@ -104,23 +104,18 @@ public class ChatController {
         var user = SessionManager.getCurrentUser();
         if (user == null) return;
 
-
         userNameLabel.setText(user.getUserName());
 
-        String picPath = user.getProfilePicturePath();
-        if (picPath != null && !picPath.isBlank()) {
-            File file = new File(picPath);
+        Node avatar = ProfilePicUtil.createAvatar(user.getUserName(), user.getProfilePicturePath());
 
-            if (file.exists()) {
-                userAvatarImage.setImage(new Image(file.toURI().toString(), true));
-            }
-        }
+        userAvatarContainer.getChildren().clear();
+        userAvatarContainer.getChildren().add(avatar);
+        StackPane.setAlignment(avatar, Pos.CENTER);
 
         UserStatus status = user.getUserStatus();
         statusMenuButton.setText(Helper.capitalize(status.name().toLowerCase()));
         statusCircle.setFill(ChatStatusUtil.mapStatusToColor(status));
     }
-
 
     // to switch between contacts and requests
     @FXML
@@ -249,6 +244,7 @@ public class ChatController {
 
         this.selectedContact = contact;
 
+        chatHeaderAvatar.setGraphic(ProfilePicUtil.createAvatar(contact.getUser().getUserName(), contact.getUser().getProfilePicturePath()));
         chatHeaderName.setText(contact.getUser().getUserName());
 
         // Update chat header status with color and text
@@ -326,33 +322,18 @@ public class ChatController {
 
 
     private HBox createFriendRequestItem(IncomingFriendRequestDTO req) {
-        String picPath = req.getProfileImageUrl();
-
         HBox row = new HBox(12);
         row.setPadding(new Insets(10));
         row.setAlignment(Pos.CENTER_LEFT);
         row.getStyleClass().add("contact-item");
 
-        ImageView avatar = new ImageView();
-        avatar.setFitWidth(40);
-        avatar.setFitHeight(40);
-        avatar.setClip(new Circle(20, 20, 20));
-        if (picPath != null && !picPath.isBlank()) {
-            File file = new File(picPath);
-
-            if (file.exists()) {
-                avatar.setImage(new Image(file.toURI().toString(), true));
-            }
-        }
+        Node avatarNode = ProfilePicUtil.createAvatar(req.getSenderName(), req.getProfileImageUrl());
 
         VBox info = new VBox(2);
-
         Label name = new Label(req.getSenderName());
         name.getStyleClass().add("contact-name");
-
         Label phone = new Label(req.getSenderPhone());
         phone.getStyleClass().add("contact-message");
-
         info.getChildren().addAll(name, phone);
 
         Region spacer = new Region();
@@ -360,17 +341,15 @@ public class ChatController {
 
         Button accept = new Button("✓");
         accept.getStyleClass().add("icon-accept");
-
         Button reject = new Button("✗");
         reject.getStyleClass().add("icon-reject");
 
         accept.setOnAction(e -> acceptRequest(req));
         reject.setOnAction(e -> rejectRequest(req));
 
-        row.getChildren().addAll(avatar, info, spacer, accept, reject);
+        row.getChildren().addAll(avatarNode, info, spacer, accept, reject);
         return row;
     }
-
     private void acceptRequest(IncomingFriendRequestDTO req) {
         try {
             contactClientService.acceptFriendRequest(req.getSenderId(), SessionManager.getCurrentUser().getUserId());
@@ -388,6 +367,7 @@ public class ChatController {
             e.printStackTrace();
         }
     }
+
 
     @FXML
     private void handleAttachFile() {

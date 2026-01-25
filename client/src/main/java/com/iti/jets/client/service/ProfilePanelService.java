@@ -1,5 +1,6 @@
 package com.iti.jets.client.service;
 
+import com.iti.jets.client.util.ui.ChatStatusUtil;
 import com.iti.jets.common.dto.response.ChatContactDTO;
 import javafx.animation.TranslateTransition;
 import javafx.scene.control.Label;
@@ -40,7 +41,7 @@ public class ProfilePanelService {
         );
 
         profileName.setText(user.getUserName());
-        profileStatus.setText(user.getUserStatus().toString());
+        ChatStatusUtil.updateChatHeaderStatus(profileStatus, user);
         profilePhone.setText(user.getPhoneNumber());
 
         profileAbout.setText(

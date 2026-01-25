@@ -296,8 +296,8 @@
 }
 
 .avatar-header {
-  -fx-background-color: rgba(255, 255, 255, 0.2);
-  -fx-text-fill: white;
+  -fx-background-color: #BDE7E7;
+  -fx-text-fill: #0ea5a4;
   -fx-font-size: 18px;
   -fx-font-weight: bold;
   -fx-min-width: 44;
@@ -373,8 +373,8 @@
 }
 
 .avatar {
-  -fx-background-color: #0ea5a4;
-  -fx-text-fill: white;
+  -fx-background-color: #BDE7E7;
+  -fx-text-fill: #0ea5a4;
   -fx-font-size: 16px;
   -fx-font-weight: bold;
   -fx-background-radius: 50;
@@ -426,7 +426,7 @@
 }
 
 .avatar-chat {
-  -fx-background-color: #e8f8f8;
+  -fx-background-color: #BDE7E7;
   -fx-text-fill: #0ea5a4;
   -fx-font-size: 18px;
   -fx-font-weight: bold;
@@ -618,7 +618,7 @@
 }
 
 .avatar-large {
-  -fx-background-color: #e8f8f8;
+  -fx-background-color: #BDE7E7;
   -fx-text-fill: #0ea5a4;
   -fx-font-size: 36px;
   -fx-font-weight: bold;
