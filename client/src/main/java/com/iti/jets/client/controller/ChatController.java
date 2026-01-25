@@ -17,13 +17,11 @@ import com.iti.jets.common.enums.UserStatus;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 
@@ -80,6 +78,8 @@ public class ChatController {
     @FXML
     private Label userNameLabel;
 
+    @FXML
+    private StackPane userAvatarContainer;
 
     private boolean showingRequests = false;
 
@@ -87,7 +87,7 @@ public class ChatController {
 
     private List<IncomingFriendRequestDTO> incomingRequests;
 
-    private UpdateStatusService updateStatusService = new UpdateStatusService();
+    private final UpdateStatusService updateStatusService = new UpdateStatusService();
     private final List<ChatContactDTO> contacts = new ArrayList<>();
 
     private ChatContactDTO selectedContact;
@@ -105,24 +105,18 @@ public class ChatController {
         var user = SessionManager.getCurrentUser();
         if (user == null) return;
 
-
         userNameLabel.setText(user.getUserName());
 
-        String picPath = user.getProfilePicturePath();
-        if (picPath != null && !picPath.isBlank()) {
-            File file = new File(picPath);
+        Node avatar = ProfilePicUtil.createAvatar(user.getUserName(), user.getProfilePicturePath(), 40);
 
-            if (file.exists()) {
-                userAvatarImage.setImage(new Image(file.toURI().toString(), true));
-            }
-        }
+        userAvatarContainer.getChildren().clear();
+        userAvatarContainer.getChildren().add(avatar);
+        StackPane.setAlignment(avatar, Pos.CENTER);
 
         UserStatus status = user.getUserStatus();
         statusMenuButton.setText(Helper.capitalize(status.name().toLowerCase()));
         statusCircle.setFill(ChatStatusUtil.mapStatusToColor(status));
     }
-
-
     // to switch between contacts and requests
     @FXML
     private void showContacts() {
@@ -327,33 +321,18 @@ public class ChatController {
 
 
     private HBox createFriendRequestItem(IncomingFriendRequestDTO req) {
-        String picPath = req.getProfileImageUrl();
-
         HBox row = new HBox(12);
         row.setPadding(new Insets(10));
         row.setAlignment(Pos.CENTER_LEFT);
         row.getStyleClass().add("contact-item");
 
-        ImageView avatar = new ImageView();
-        avatar.setFitWidth(40);
-        avatar.setFitHeight(40);
-        avatar.setClip(new Circle(20, 20, 20));
-        if (picPath != null && !picPath.isBlank()) {
-            File file = new File(picPath);
-
-            if (file.exists()) {
-                avatar.setImage(new Image(file.toURI().toString(), true));
-            }
-        }
+        Node avatarNode = ProfilePicUtil.createAvatar(req.getSenderName(), req.getProfileImageUrl(), 40);
 
         VBox info = new VBox(2);
-
         Label name = new Label(req.getSenderName());
         name.getStyleClass().add("contact-name");
-
         Label phone = new Label(req.getSenderPhone());
         phone.getStyleClass().add("contact-message");
-
         info.getChildren().addAll(name, phone);
 
         Region spacer = new Region();
@@ -361,17 +340,15 @@ public class ChatController {
 
         Button accept = new Button("✓");
         accept.getStyleClass().add("icon-accept");
-
         Button reject = new Button("✗");
         reject.getStyleClass().add("icon-reject");
 
         accept.setOnAction(e -> acceptRequest(req));
         reject.setOnAction(e -> rejectRequest(req));
 
-        row.getChildren().addAll(avatar, info, spacer, accept, reject);
+        row.getChildren().addAll(avatarNode, info, spacer, accept, reject);
         return row;
     }
-
     private void acceptRequest(IncomingFriendRequestDTO req) {
         try {
             contactClientService.acceptFriendRequest(req.getSenderId(), SessionManager.getCurrentUser().getUserId());
@@ -483,6 +460,4 @@ public class ChatController {
             emptyConversationState = null;
         }
     }
-
-
 }

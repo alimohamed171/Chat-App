@@ -6,19 +6,19 @@
 <?import javafx.scene.control.MenuButton?>
 <?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.SeparatorMenuItem?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.Circle?>
 <?import javafx.scene.text.Font?>
-<?import javafx.scene.image.ImageView?>
-<?import javafx.scene.control.Separator?>
-<?import javafx.scene.layout.Region?>
 
-<BorderPane prefHeight="700" prefWidth="1200" styleClass="root" xmlns="http://javafx.com/javafx/23.0.1"
-            xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.ChatController">
+<BorderPane prefHeight="700" prefWidth="1200" styleClass="root" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.ChatController">
 
     <!-- Left Sidebar -->
     <left>
@@ -26,91 +26,63 @@
             <!-- User Header -->
             <HBox alignment="CENTER_LEFT" prefHeight="50.0" prefWidth="320.0" spacing="12" styleClass="sidebar-header">
                 <padding>
-                    <Insets topRightBottomLeft="16"/>
+                    <Insets topRightBottomLeft="16" />
                 </padding>
 
-                <ImageView fx:id="userAvatarImage"
-                           fitWidth="40"
-                           fitHeight="40"
-                           preserveRatio="false"
-                           smooth="true">
-                    <clip>
-                        <Circle radius="20" centerX="20" centerY="20"/>
-                    </clip>
-                </ImageView>
+                <StackPane fx:id="userAvatarContainer" minHeight="40.0" minWidth="40.0" prefHeight="40.0" prefWidth="40.0" />
 
+                <VBox alignment="CENTER_LEFT" fillWidth="false" spacing="2">
+                    <Label fx:id="userNameLabel" styleClass="header-name">
+                        <font>
+                            <Font name="System Bold" size="14.0" />
+                        </font>
+                    </Label>
 
-                <VBox spacing="2" HBox.hgrow="ALWAYS">
-                    <Label fx:id="userNameLabel" styleClass="header-name"/>
-                    <VBox.margin>
-                        <Insets left="10.0"/>
-                    </VBox.margin>
-
-                    <MenuButton fx:id="statusMenuButton" mnemonicParsing="false" prefHeight="26.0" prefWidth="272.0"
-                                styleClass="status-button" text="Available">   <!-- optional for CSS -->
-
-                        <!-- THIS shows the current status dot on the button itself -->
+                    <MenuButton fx:id="statusMenuButton" mnemonicParsing="false" prefHeight="26.0" prefWidth="244.0" styleClass="status-button" text="Available">
                         <graphic>
-                            <HBox alignment="CENTER_LEFT" spacing="6">
-                                <Circle fx:id="statusCircle" fill="green" radius="6.0"/>
-                            </HBox>
+                            <Circle fx:id="statusCircle" fill="green" radius="5.0" />
                         </graphic>
-
                         <items>
                             <MenuItem mnemonicParsing="false" styleClass="available-item" text="Available">
-                                <graphic>
-                                    <Circle fill="green" radius="5.0"/>
-                                </graphic>
+                                <graphic><Circle fill="green" radius="4.0" /></graphic>
                             </MenuItem>
                             <MenuItem mnemonicParsing="false" styleClass="busy-item" text="Busy">
-                                <graphic>
-                                    <Circle fill="red" radius="5.0"/>
-                                </graphic>
+                                <graphic><Circle fill="red" radius="4.0" /></graphic>
                             </MenuItem>
                             <MenuItem mnemonicParsing="false" styleClass="away-item" text="Away">
-                                <graphic>
-                                    <Circle fill="orange" radius="5.0"/>
-                                </graphic>
+                                <graphic><Circle fill="orange" radius="4.0" /></graphic>
                             </MenuItem>
                             <MenuItem mnemonicParsing="false" styleClass="appear-offline-item" text="Appear Offline">
-                                <graphic>
-                                    <Circle fill="grey" radius="5.0"/>
-                                </graphic>
+                                <graphic><Circle fill="grey" radius="4.0" /></graphic>
                             </MenuItem>
+                            <SeparatorMenuItem />
                             <MenuItem mnemonicParsing="false" styleClass="settings-item" text="Settings">
-                                <graphic>
-                                    <Label style="-fx-font-size: 16px; -fx-text-fill: #555;" text="⚙"/>
-                                </graphic>
+                                <graphic><Label style="-fx-font-size: 13px;" text="⚙" /></graphic>
                             </MenuItem>
                             <MenuItem mnemonicParsing="false" styleClass="signout-item" text="Sign Out">
-                                <graphic>
-                                    <Label style="-fx-font-size: 16px; -fx-text-fill:grey" text="⇥"/>
-                                </graphic>
+                                <graphic><Label style="-fx-font-size: 13px;" text="⇥" /></graphic>
                             </MenuItem>
                         </items>
                     </MenuButton>
                 </VBox>
-                <VBox.margin>
-                    <Insets bottom="5.0" left="15.0" right="15.0" top="20.0"/>
-                </VBox.margin>
+            <VBox.margin>
+               <Insets bottom="5.0" left="15.0" right="15.0" top="20.0" />
+            </VBox.margin>
             </HBox>
-
             <!-- Search -->
             <VBox styleClass="search-container">
                 <padding>
-                    <Insets bottom="12" left="16" right="16" top="12"/>
+                    <Insets bottom="12" left="16" right="16" top="12" />
                 </padding>
-                <TextField promptText="Search contacts..." styleClass="search-input"/>
+                <TextField promptText="Search contacts..." styleClass="search-input" />
                 <HBox prefHeight="100.0" prefWidth="200.0">
                     <children>
-                        <Button fx:id="addContactsButton" mnemonicParsing="false" onAction="#HandleAddContact"
-                                prefHeight="30.0" prefWidth="127.0" styleClass="add-contacts-button"
-                                text="+   Add Contacts">
+                        <Button fx:id="addContactsButton" mnemonicParsing="false" onAction="#HandleAddContact" prefHeight="30.0" prefWidth="127.0" styleClass="add-contacts-button" text="+   Add Contacts">
                             <HBox.margin>
-                                <Insets top="10.0"/>
+                                <Insets top="10.0" />
                             </HBox.margin>
                             <font>
-                                <Font size="14.0"/>
+                                <Font size="14.0" />
                             </font>
                         </Button>
                     </children>
@@ -118,11 +90,9 @@
             </VBox>
             <!-- Tabs: Contacts/Friend Requests -->
             <HBox alignment="CENTER" styleClass="tabs-container">
-                <Button fx:id="contactsTabButton" onAction="#showContacts" prefHeight="26.0" prefWidth="150.0"
-                        styleClass="tab-active" text="Contacts"/>
+                <Button fx:id="contactsTabButton" onAction="#showContacts" prefHeight="26.0" prefWidth="150.0" styleClass="tab-active" text="Contacts" />
 
-                <Button fx:id="requestsTabButton" onAction="#showFriendRequests" prefHeight="26.0" prefWidth="182.0"
-                        styleClass="tab-inactive" text="Friend Requests"/>
+                <Button fx:id="requestsTabButton" onAction="#showFriendRequests" prefHeight="26.0" prefWidth="182.0" styleClass="tab-inactive" text="Friend Requests" />
             </HBox>
 
 
@@ -130,7 +100,7 @@
             <ScrollPane fitToWidth="true" styleClass="contact-scroll" VBox.vgrow="ALWAYS">
                 <VBox fx:id="contactList" prefWidth="318.0" spacing="0" styleClass="contact-list">
                     <padding>
-                        <Insets bottom="8" left="8" right="8" top="8"/>
+                        <Insets bottom="8" left="8" right="8" top="8" />
                     </padding>
                 </VBox>
             </ScrollPane>
@@ -141,27 +111,25 @@
     <center>
         <VBox styleClass="chat-area">
             <!-- Chat Header -->
-            <HBox fx:id="chatHeader"
-                  alignment="CENTER_LEFT" spacing="12" styleClass="chat-header">
+            <HBox fx:id="chatHeader" alignment="CENTER_LEFT" spacing="12" styleClass="chat-header">
                 <padding>
-                    <Insets topRightBottomLeft="16"/>
+                    <Insets topRightBottomLeft="16" />
                 </padding>
-                <Label styleClass="avatar-chat" text="S"/>
+                <Label styleClass="avatar-chat" text="S" />
                 <VBox spacing="2" HBox.hgrow="ALWAYS">
-                    <Label fx:id="chatHeaderName" styleClass="chat-header-name"/>
-                    <Label fx:id="chatHeaderStatus" styleClass="chat-header-status"/>
+                    <Label fx:id="chatHeaderName" styleClass="chat-header-name" />
+                    <Label fx:id="chatHeaderStatus" styleClass="chat-header-status" />
                 </VBox>
-                <Button styleClass="icon-btn" text="📞"/>
-                <Button styleClass="icon-btn" text="📷"/>
-                <Button onAction="#handleSelectedProfileInfo" prefHeight="30.0"
-                        prefWidth="29.0" styleClass="icon-btn" text="i"/>
+                <Button styleClass="icon-btn" text="📞" />
+                <Button styleClass="icon-btn" text="📷" />
+                <Button onAction="#handleSelectedProfileInfo" prefHeight="30.0" prefWidth="29.0" styleClass="icon-btn" text="i" />
             </HBox>
 
             <!-- Messages -->
             <ScrollPane fx:id="messageScrollPane" fitToWidth="true" styleClass="message-scroll" VBox.vgrow="ALWAYS">
                 <VBox fx:id="messageList" spacing="8" styleClass="message-list">
                     <padding>
-                        <Insets topRightBottomLeft="16"/>
+                        <Insets topRightBottomLeft="16" />
                     </padding>
                 </VBox>
             </ScrollPane>
@@ -170,48 +138,37 @@
             <!-- Enhanced Message Input Section - Replace the existing input-container VBox -->
             <VBox styleClass="input-container">
                 <padding>
-                    <Insets topRightBottomLeft="16"/>
+                    <Insets topRightBottomLeft="16" />
                 </padding>
 
                 <!-- Main Input Row -->
-                <HBox fx:id="chatBottom"
-                      alignment="CENTER" spacing="8" styleClass="input-wrapper">
+                <HBox fx:id="chatBottom" alignment="CENTER" spacing="8" styleClass="input-wrapper">
 
                     <!-- Attachment Button -->
-                    <Button styleClass="attach-btn" text="📎" onAction="#handleAttachFile">
+                    <Button onAction="#handleAttachFile" styleClass="attach-btn" text="📎">
                         <HBox.margin>
-                            <Insets/>
+                            <Insets />
                         </HBox.margin>
                     </Button>
 
                     <!-- Format/Emoji Button -->
-                    <Button styleClass="formate-btn" text="😊" onAction="#handleFormatOptions">
+                    <Button onAction="#handleFormatOptions" styleClass="formate-btn" text="😊">
                         <HBox.margin>
-                            <Insets/>
+                            <Insets />
                         </HBox.margin>
                     </Button>
 
                     <!-- Text Input Area -->
-                    <TextArea
-                            fx:id="messageInput"
-                            prefHeight="48.0"
-                            prefRowCount="1"
-                            promptText="Type a message..."
-                            styleClass="message-input"
-                            wrapText="true"
-                            HBox.hgrow="ALWAYS">
+                    <TextArea fx:id="messageInput" prefHeight="48.0" prefRowCount="1" promptText="Type a message..." styleClass="message-input" wrapText="true" HBox.hgrow="ALWAYS">
                         <HBox.margin>
-                            <Insets/>
+                            <Insets />
                         </HBox.margin>
                     </TextArea>
 
                     <!-- Send Button -->
-                    <Button
-                            onAction="#handleSendMessage"
-                            styleClass="send-btn"
-                            text="➤">
+                    <Button onAction="#handleSendMessage" styleClass="send-btn" text="➤">
                         <HBox.margin>
-                            <Insets/>
+                            <Insets />
                         </HBox.margin>
                     </Button>
 
@@ -220,40 +177,29 @@
         </VBox>
     </center>
     <right>
-        <VBox fx:id="profilePanel"
-              prefWidth="280"
-              visible="false"
-              managed="false"
-              spacing="12"
-              styleClass="profile-panel">
+        <VBox fx:id="profilePanel" managed="false" prefWidth="280" spacing="12" styleClass="profile-panel" visible="false">
 
             <padding>
-                <Insets top="20" left="20" right="20" bottom="20"/>
+                <Insets bottom="20" left="20" right="20" top="20" />
             </padding>
 
-            <Label fx:id="profileAvatar"
-                   text="A"
-                   styleClass="avatar-large"/>
+            <Label fx:id="profileAvatar" styleClass="avatar-large" text="A" />
 
-            <Label fx:id="profileName"
-                   styleClass="profile-name"/>
+            <Label fx:id="profileName" styleClass="profile-name" />
 
-            <Label fx:id="profileStatus"
-                   styleClass="profile-status"/>
+            <Label fx:id="profileStatus" styleClass="profile-status" />
 
-            <Separator/>
+            <Separator />
 
-            <Label text="Phone" styleClass="profile-label"/>
-            <Label fx:id="profilePhone" styleClass="profile-value"/>
+            <Label styleClass="profile-label" text="Phone" />
+            <Label fx:id="profilePhone" styleClass="profile-value" />
 
-            <Label text="About" styleClass="profile-label"/>
-            <Label fx:id="profileAbout" styleClass="profile-value"/>
+            <Label styleClass="profile-label" text="About" />
+            <Label fx:id="profileAbout" styleClass="profile-value" />
 
-            <Region VBox.vgrow="ALWAYS"/>
+            <Region VBox.vgrow="ALWAYS" />
 
-            <Button text="Close"
-                    onAction="#handleCloseProfile"
-                    styleClass="btn-secondary"/>
+            <Button onAction="#handleCloseProfile" styleClass="btn-secondary" text="Close" />
         </VBox>
     </right>
 </BorderPane>
