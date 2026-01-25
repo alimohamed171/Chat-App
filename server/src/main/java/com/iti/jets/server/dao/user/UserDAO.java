@@ -1,5 +1,6 @@
 package com.iti.jets.server.dao.user;
 
+import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.server.config.DBConnection;
 import com.iti.jets.server.model.entity.UserEntity;
 import com.iti.jets.server.mapper.ResultSetMapper;
@@ -170,7 +171,7 @@ public class UserDAO implements IUserDAO{
     }
 
     @Override
-    public boolean updateUserStatus(int userId, String status) {
+    public boolean updateUserStatus(int userId, UserStatus status) {
         if (userId < 0 || status == null) {
             return false;
         }
@@ -179,7 +180,7 @@ public class UserDAO implements IUserDAO{
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
-            stmt.setString(1, status);
+            stmt.setString(1, status.name());
             stmt.setInt(2, userId);
 
             int affectedRows = stmt.executeUpdate();

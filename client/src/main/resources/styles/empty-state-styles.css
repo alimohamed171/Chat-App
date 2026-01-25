@@ -1,0 +1,56 @@
+.empty-state{
+    -fx-background-color: transparent;
+}
+
+.friend-icon{
+    -fx-font-size: 64px; -fx-text-fill: #337170;
+}
+
+.chat-icon{
+    -fx-font-size: 80px; -fx-text-fill:#337170
+}
+
+.title{
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1a1a1a;
+}
+
+.empty-chat-title{
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1a1a1a;
+}
+
+.sub-title{
+    -fx-font-size: 14px;
+    -fx-text-fill: #6b7280;
+    -fx-text-alignment: center;
+}
+
+.empty-avatar{
+    -fx-background-color: #e8f8f8;
+    -fx-text-fill: #0ea5a4;
+    -fx-font-size: 36px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 50%;
+}
+
+.empty-status{
+    -fx-font-size: 14px;
+    -fx-text-fill: #6b7280;
+}
+
+.empty-message{
+    -fx-font-size: 14px;
+    -fx-text-fill: #9ca3af;
+    -fx-text-alignment: center;
+}
+
+.empty-last-message{
+    -fx-text-fill: #9ca3af; -fx-font-style: italic;
+}
+
+.last-message{
+    -fx-font-weight: bold; -fx-text-fill: #0ea5a4;
+}

@@ -1,21 +1,19 @@
 package com.iti.jets.client.controller;
 
-import com.iti.jets.client.network.RmiManager;
-import com.iti.jets.client.service.ChatService;
 import com.iti.jets.client.service.ContactClientService;
-import com.iti.jets.client.util.AlertFactory;
+import com.iti.jets.client.service.MessageService;
+import com.iti.jets.client.service.ProfilePanelService;
+import com.iti.jets.client.service.UpdateStatusService;
 import com.iti.jets.client.util.PopupWindowFactory;
 import com.iti.jets.client.util.SessionManager;
 import com.iti.jets.client.util.ViewManager;
+import com.iti.jets.client.util.ui.*;
 import com.iti.jets.common.dto.model.MessageDTO;
-import com.iti.jets.common.dto.model.MessageFormatDTO;
-import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.common.dto.response.ChatContactDTO;
 import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
 import com.iti.jets.common.enums.MessageType;
-import javafx.animation.TranslateTransition;
-import javafx.event.ActionEvent;
+import com.iti.jets.common.enums.UserStatus;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -28,13 +26,10 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
-import javafx.util.Duration;
 
 import java.io.File;
 import java.rmi.RemoteException;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -49,53 +44,84 @@ public class ChatController {
     @FXML
     private VBox messageList;
     @FXML
+    private VBox profilePanel;
+
+    @FXML
+    private HBox chatHeader;
+    @FXML
+    private HBox chatBottom;
+
+    @FXML
     private ScrollPane messageScrollPane;
     @FXML
     private TextArea messageInput;
+
     @FXML
     private Label chatHeaderName;
     @FXML
     private Label chatHeaderStatus;
     @FXML
+    private Label profileAvatar;
+    @FXML
+    private Label profileName;
+    @FXML
+    private Label profileStatus;
+    @FXML
+    private Label profilePhone;
+    @FXML
+    private Label profileAbout;
+
+    @FXML
     private Button contactsTabButton;
     @FXML
     private Button requestsTabButton;
     @FXML
-    private VBox profilePanel;
-
+    private ImageView userAvatarImage;
     @FXML
-    private Label profileAvatar;
+    private Label userNameLabel;
 
-    @FXML
-    private Label profileName;
-
-    @FXML
-    private Label profileStatus;
-
-    @FXML
-    private Label profilePhone;
-
-    @FXML
-    private Label profileAbout;
 
     private boolean showingRequests = false;
 
     private final ContactClientService contactClientService = new ContactClientService();
-    private final ChatService chatService = new ChatService();
 
     private List<IncomingFriendRequestDTO> incomingRequests;
 
+    private UpdateStatusService updateStatusService = new UpdateStatusService();
     private final List<ChatContactDTO> contacts = new ArrayList<>();
 
     private ChatContactDTO selectedContact;
     private int selectedChatId;
+    private VBox emptyConversationState;
 
     @FXML
     private void initialize() {
         configureStatusMenu();
-        loadContactsFromServer();
+        loadCurrentUserData();
         showContacts();
     }
+
+    private void loadCurrentUserData() {
+        var user = SessionManager.getCurrentUser();
+        if (user == null) return;
+
+
+        userNameLabel.setText(user.getUserName());
+
+        String picPath = user.getProfilePicturePath();
+        if (picPath != null && !picPath.isBlank()) {
+            File file = new File(picPath);
+
+            if (file.exists()) {
+                userAvatarImage.setImage(new Image(file.toURI().toString(), true));
+            }
+        }
+
+        UserStatus status = user.getUserStatus();
+        statusMenuButton.setText(Helper.capitalize(status.name().toLowerCase()));
+        statusCircle.setFill(ChatStatusUtil.mapStatusToColor(status));
+    }
+
 
     // to switch between contacts and requests
     @FXML
@@ -134,8 +160,20 @@ public class ChatController {
                 .ifPresent(item -> item.setOnAction(e -> {
                     statusMenuButton.setText(text);
                     statusCircle.setFill(color);
+                    updateStatusService.updateStatus(mapStatus(text));
                 }));
     }
+
+    private UserStatus mapStatus(String text) {
+        return switch (text) {
+            case "Available" -> UserStatus.AVAILABLE;
+            case "Busy" -> UserStatus.BUSY;
+            case "Away" -> UserStatus.AWAY;
+            case "Appear Offline" -> UserStatus.OFFLINE;
+            default -> UserStatus.AVAILABLE;
+        };
+    }
+
 
     private void bindMenuAction(String text, Runnable action) {
         statusMenuButton.getItems().stream()
@@ -145,7 +183,6 @@ public class ChatController {
     }
 
     /* ===================== CONTACTS ===================== */
-
     private void loadContactsFromServer() {
         contacts.clear();
 
@@ -154,16 +191,19 @@ public class ChatController {
                     contactClientService.getContactList(SessionManager.getCurrentUser().getUserId());
 
             if (!response.isSuccess() || response.getData() == null) {
+                EmptyStates.showEmptyState(contactList, messageList, chatHeader, chatBottom, chatHeaderName,
+                        chatHeaderStatus, e -> HandleAddContact());
                 return;
             }
 
             contacts.addAll(response.getData());
-            refreshContactListUI();
 
-            if (!contacts.isEmpty()) {
+            if (contacts.isEmpty()) {
+                EmptyStates.showEmptyState(contactList, messageList, chatHeader, chatBottom, chatHeaderName,
+                        chatHeaderStatus, e -> HandleAddContact());
+            } else {
+                refreshContactListUI();
                 selectContact(contacts.getFirst());
-            }else{
-                // TODO: Empty state
             }
 
         } catch (RemoteException e) {
@@ -174,6 +214,11 @@ public class ChatController {
     private void refreshContactListUI() {
         contactList.getChildren().clear();
         contacts.forEach(c -> contactList.getChildren().add(createContactItem(c)));
+        chatHeader.setVisible(true);
+        chatHeader.setManaged(true);
+
+        chatBottom.setVisible(true);
+        chatBottom.setManaged(true);
     }
 
     private HBox createContactItem(ChatContactDTO contact) {
@@ -182,157 +227,39 @@ public class ChatController {
         root.setPadding(new Insets(12));
         root.getStyleClass().add("contact-item");
 
-        Label avatar = createAvatar(contact.getUser().getUserName());
-        VBox info = createContactInfo(contact);
+        // Avatar with status indicator
+        VBox avatarContainer = ContactItemUtil.createAvatarWithStatus(contact);
 
-        root.getChildren().addAll(avatar, info);
+        // Contact info with last message
+        VBox info = ContactItemUtil.createContactInfoWithMessage(contact);
+
+        // Time of last message
+        Label timeLabel = TimeUtil.createTimeLabel(contact.getLastMessageTime());
+
+        root.getChildren().addAll(avatarContainer, info, timeLabel);
         root.setOnMouseClicked(e -> selectContact(contact));
 
         return root;
     }
 
-    private Label createAvatar(String name) {
-        Label avatar = new Label(name.substring(0, 1).toUpperCase());
-        avatar.getStyleClass().add("avatar");
-        avatar.setMinSize(40, 40);
-        avatar.setAlignment(Pos.CENTER);
-        return avatar;
-    }
-
-    private VBox createContactInfo(ChatContactDTO contact) {
-        VBox box = new VBox(2);
-        HBox.setHgrow(box, Priority.ALWAYS);
-
-        Label name = new Label(contact.getUser().getUserName());
-        name.getStyleClass().add("contact-name");
-
-        box.getChildren().add(name);
-        return box;
-    }
 
     private void selectContact(ChatContactDTO contact) {
+        if (contact == null) {
+            return;
+        }
+
         this.selectedContact = contact;
 
         chatHeaderName.setText(contact.getUser().getUserName());
-        chatHeaderStatus.setText(contact.getUser().getUserStatus().toString());
 
-        hideProfilePanel(); // 👈 auto-close profile when switching chat
+        // Update chat header status with color and text
+        ChatStatusUtil.updateChatHeaderStatus(chatHeaderStatus, contact.getUser());
 
-
-        loadMessagesForContact(contact);
+        MessageService messageService = new MessageService(messageList, messageScrollPane, this);
+        selectedChatId = messageService.loadMessagesForContact(contact);
     }
-
-    /* ===================== MESSAGES ===================== */
-
-    private void loadMessagesForContact(ChatContactDTO contact) {
-        messageList.getChildren().clear();
-
-        try {
-            BaseResponseWithListData<MessageDTO> response =
-                    RmiManager.getInstance()
-                            .getChatService()
-                            .openDirectChat(
-                                    SessionManager.getCurrentUser().getUserId(),
-                                    contact.getUser().getUserId()
-                            );
-
-            if (!response.isSuccess() || response.getData() == null) {
-                return;
-            }
-
-            int currentUserId = SessionManager.getCurrentUser().getUserId();
-
-            selectedChatId = response.getData().getFirst().getChatId();
-
-            for (MessageDTO message : response.getData()) {
-                if(message.getContent() == null) continue;
-                boolean sentByMe = message.getSenderId() == currentUserId;
-                addMessage(message, sentByMe);
-            }
-
-            // scroll to bottom after loading all messages
-            messageScrollPane.setVvalue(1.0);
-
-        } catch (RemoteException e) {
-            AlertFactory.showError("Connection Error: Failed to connect to server");
-        }
-    }
-
-    private void addMessage(MessageDTO message, boolean sentByMe) {
-        VBox bubble = new VBox(4);
-        bubble.setMaxWidth(500);
-        bubble.setAlignment(sentByMe ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
-        bubble.getStyleClass().add(
-                sentByMe ? "message-container-sent" : "message-container-received"
-        );
-
-        String content = message.getContent();
-
-        // Add emoji if exists
-        if (message.getMessageFormat() != null && message.getMessageFormat().getEmoji() != null) {
-            content = message.getMessageFormat().getEmoji() + " " + content;
-        }
-
-        Label messageLabel = new Label(content);
-        messageLabel.setWrapText(true);
-        messageLabel.setMaxWidth(450);
-        messageLabel.getStyleClass().add(
-                sentByMe ? "message-sent" : "message-received"
-        );
-
-        // Apply formatting if exists
-        if (message.getMessageFormat() != null) {
-            MessageFormatDTO format = message.getMessageFormat();
-            StringBuilder style = new StringBuilder();
-
-            if (format.getFontFamily() != null) {
-                style.append("-fx-font-family: ").append(format.getFontFamily()).append(";");
-            }
-            if (format.getFontSize() > 0) {
-                style.append("-fx-font-size: ").append(format.getFontSize()).append("px;");
-            }
-            if (format.getFontColor() != null) {
-                messageLabel.setTextFill(Color.web(format.getFontColor()));
-            }
-            if (format.isBold()) {
-                style.append("-fx-font-weight: bold;");
-            }
-            if (format.isItalic()) {
-                style.append("-fx-font-style: italic;");
-            }
-            if (format.isUnderline()) {
-                messageLabel.setUnderline(true);
-            }
-
-            messageLabel.setStyle(style.toString());
-
-            // Apply background color to bubble
-            if (format.getBackgroundColor() != null) {
-                bubble.setStyle("-fx-background-color: " + format.getBackgroundColor() + "; -fx-background-radius: 8;");
-            }
-        }
-
-        Label timeLabel = new Label(formatTime(message.getSentAt()));
-        timeLabel.getStyleClass().add("message-time");
-
-        bubble.getChildren().addAll(messageLabel, timeLabel);
-
-        HBox wrapper = new HBox(bubble);
-        wrapper.setAlignment(sentByMe ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
-        wrapper.setPadding(new Insets(4, 16, 4, 16));
-
-        messageList.getChildren().add(wrapper);
-    }
-
-
-    private String formatTime(LocalDateTime time) {
-        if (time == null) return "";
-        return time.format(DateTimeFormatter.ofPattern("h:mm a"));
-    }
-
 
     /* ===================== ACTIONS ===================== */
-
     @FXML
     private void handleSendMessage() {
         String text = messageInput.getText().trim();
@@ -340,38 +267,21 @@ public class ChatController {
 
         // 1. Build MessageDTO
         MessageDTO message = new MessageDTO();
-        message.setChatId(selectedChatId); // the chat_id for this conversation
+        message.setChatId(selectedChatId);
         message.setSenderId(SessionManager.getCurrentUser().getUserId());
         message.setContent(text);
         message.setMessageType(MessageType.TEXT);
         message.setSentAt(LocalDateTime.now());
 
-        // Optional: add formatting
-//        MessageFormatDTO format = new MessageFormatDTO();
-//        format.setBold(boldToggle.isSelected());
-//        format.setItalic(italicToggle.isSelected());
-//        format.setFontColor(fontColorPicker.getValue().toString());
-//        message.setMessageFormat(format);
-
         // 2. Optimistically add to UI
-        addMessage(message, true);
+        MessageService messageService = new MessageService(messageList, messageScrollPane, this);
+        hideEmptyConversationState();
+        messageService.addMessage(message, true);
         messageInput.clear();
 
         // 3. Send to server via RMI
-        try {
-            System.out.println(message);
-            BaseResponse<Void> response = RmiManager.getInstance()
-                    .getChatService()
-                    .sendMessage(message);
-
-            if (!response.isSuccess()) {
-                AlertFactory.showError("Failed to send message: " + response.getMessage());
-            }
-        } catch (RemoteException e) {
-            AlertFactory.showError("Connection error: Cannot reach server");
-        }
+        messageService.performSendingMessage(message);
     }
-
 
     @FXML
     private void handleLogout() {
@@ -399,22 +309,25 @@ public class ChatController {
                     contactClientService.getIncomingFriendRequests(SessionManager.getCurrentUser().getUserId());
 
             if (!response.isSuccess() || response.getData() == null) {
+                EmptyStates.showEmptyFriendRequestsState(contactList);
                 return;
             }
 
-            for (IncomingFriendRequestDTO req : response.getData()) {
-                contactList.getChildren().add(createFriendRequestItem(req));
+            if (response.getData().isEmpty()) {
+                EmptyStates.showEmptyFriendRequestsState(contactList);
+            } else {
+                for (IncomingFriendRequestDTO req : response.getData()) {
+                    contactList.getChildren().add(createFriendRequestItem(req));
+                }
             }
-
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
+
     private HBox createFriendRequestItem(IncomingFriendRequestDTO req) {
-
         String picPath = req.getProfileImageUrl();
-
 
         HBox row = new HBox(12);
         row.setPadding(new Insets(10));
@@ -477,65 +390,99 @@ public class ChatController {
         }
     }
 
-    /* ===================== PROFILE VIEW ===================== */
+    @FXML
+    private void handleAttachFile() {
+        // TODO: Implement file picker and upload logic
+        System.out.println("Attach file clicked");
+    }
 
     @FXML
+    private void handleFormatOptions() {
+        // TODO: Implement format/emoji picker
+        System.out.println("Format options clicked");
+    }
+
+    /* ===================== PROFILE VIEW ===================== */
+    @FXML
     private void handleSelectedProfileInfo() {
+
+        ProfilePanelService profilePanelService = new ProfilePanelService(
+                selectedContact,
+                profilePanel,
+                profileAvatar,
+                profileName,
+                profileStatus,
+                profilePhone,
+                profileAbout
+        );
+
         if (selectedContact == null) return;
 
         if (!profilePanel.isVisible()) {
-            populateProfileInfo();
-            showProfilePanel();
+            profilePanelService.populateProfileInfo();
+            profilePanelService.showProfilePanel();
         } else {
-            hideProfilePanel();
+            profilePanelService.hideProfilePanel();
         }
     }
 
     @FXML
     private void handleCloseProfile() {
-        hideProfilePanel();
-    }
-
-    private void populateProfileInfo() {
-        var user = selectedContact.getUser();
-
-        profileAvatar.setText(
-                user.getUserName().substring(0, 1).toUpperCase()
+        ProfilePanelService profilePanelService = new ProfilePanelService(
+                selectedContact,
+                profilePanel,
+                profileAvatar,
+                profileName,
+                profileStatus,
+                profilePhone,
+                profileAbout
         );
 
-        profileName.setText(user.getUserName());
-        profileStatus.setText(user.getUserStatus().toString());
-        profilePhone.setText(user.getPhoneNumber());
-
-        profileAbout.setText(
-                user.getBio() != null && !user.getBio().isBlank()
-                        ? user.getBio()
-                        : "No bio available"
-        );
+        profilePanelService.hideProfilePanel();
     }
 
-    private void showProfilePanel() {
-        profilePanel.setManaged(true);
-        profilePanel.setVisible(true);
+    /* ===================== EMPTY STATES ===================== */
 
-        profilePanel.setTranslateX(280);
+    public void showEmptyConversationState(ChatContactDTO contact) {
+        hideEmptyConversationState();
 
-        TranslateTransition tt = new TranslateTransition(Duration.millis(250), profilePanel);
-        tt.setToX(0);
-        tt.play();
+        emptyConversationState = new VBox(16);
+        emptyConversationState.setAlignment(Pos.CENTER);
+        emptyConversationState.setPadding(new Insets(80, 40, 80, 40));
+
+        // Avatar
+        Label avatar = new Label(contact.getUser().getUserName().substring(0, 1).toUpperCase());
+        avatar.getStyleClass().add("avatar-large");
+        avatar.setMinSize(80, 80);
+        avatar.setAlignment(Pos.CENTER);
+        avatar.getStyleClass().add("empty-avatar");
+
+        // Name
+        Label name = new Label(contact.getUser().getUserName());
+        name.getStyleClass().add("empty-chat-title");
+
+        // Status
+        Label status = new Label(ChatStatusUtil.getStatusText(contact.getUser()));
+        status.getStyleClass().add("empty-status");
+
+        // Message
+        Label message = new Label("No messages yet. Start the conversation!");
+        message.getStyleClass().add("empty-message");
+        message.setWrapText(true);
+        message.setMaxWidth(250);
+
+        emptyConversationState.getChildren()
+                .addAll(avatar, name, status, message);
+
+        messageList.getChildren().add(emptyConversationState);
     }
 
-    private void hideProfilePanel() {
-        if (!profilePanel.isVisible()) return;
-
-        TranslateTransition tt = new TranslateTransition(Duration.millis(250), profilePanel);
-        tt.setToX(280);
-
-        tt.setOnFinished(e -> {
-            profilePanel.setVisible(false);
-            profilePanel.setManaged(false);
-        });
-
-        tt.play();
+    public void hideEmptyConversationState() {
+        if (emptyConversationState != null) {
+            messageList.getChildren().remove(emptyConversationState);
+            emptyConversationState = null;
+        }
     }
+
+
 }

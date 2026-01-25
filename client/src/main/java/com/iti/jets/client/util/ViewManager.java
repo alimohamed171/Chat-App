@@ -26,9 +26,11 @@ public class ViewManager {
 
     // CSS path
     private static final String STYLESHEET = "/styles/styles.css";
+    private static final String EMPTY_STATE_STYLESHEET = "/styles/empty-state-styles.css";
 
     // Single-tone
-    private ViewManager(){}
+    private ViewManager() {
+    }
 
     /**
      * Initialize ViewManager with primary stage
@@ -51,24 +53,29 @@ public class ViewManager {
     }
 
     public void showLogin() throws Exception {
-        loadScene(LOGIN_FXML,"ChatApp - Login");
+        loadScene(LOGIN_FXML, "ChatApp - Login");
     }
 
     public void showRegister() throws Exception {
-        loadScene(REGISTER_FXML,"ChatApp - Register");
+        loadScene(REGISTER_FXML, "ChatApp - Register");
     }
 
     public void showChat() throws Exception {
-        loadScene(CHAT_FXML,"ChatApp - Chat Room");
+        loadScene(CHAT_FXML, "ChatApp - Chat Room");
     }
 
     private void loadScene(String fxml, String title) throws Exception {
         Parent root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource(fxml)));
         Scene scene = new Scene(root, DEFAULT_WIDTH, DEFAULT_HEIGHT);
-        scene.getStylesheets().add(Objects.requireNonNull(getClass()
-                        .getResource(STYLESHEET))
+
+        scene.getStylesheets().addAll(Objects.requireNonNull(getClass()
+                                .getResource(STYLESHEET))
+                        .toExternalForm(),
+                Objects.requireNonNull(getClass()
+                                .getResource(EMPTY_STATE_STYLESHEET))
                         .toExternalForm()
         );
+
         primaryStage.setTitle(title);
         primaryStage.setScene(scene);
 

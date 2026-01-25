@@ -1,55 +1,37 @@
 package com.iti.jets.server.model.joins;
 
+
+import com.iti.jets.server.model.entity.UserEntity;
+
+import java.security.Timestamp;
+import java.time.LocalDateTime;
+
 public class ChatContact {
-
-    private int userId;
-    private String userName;
-    private String phoneNumber;
-    private String userStatus;
-    private boolean appearOffline;
+    private UserEntity user;
     private String category;
-    private String profilePicturePath;
+    private String lastMessageContent;
+    private LocalDateTime lastMessageTime;
+    private String lastMessageType;
+    private boolean isLastMessageSeen;
 
-    public ChatContact() {}
-
-    public int getUserId() {
-        return userId;
+    public ChatContact() {
     }
 
-    public void setUserId(int userId) {
-        this.userId = userId;
+    public ChatContact(UserEntity user, String category, String lastMessageContent, LocalDateTime lastMessageTime, String lastMessageType, boolean isLastMessageSeen) {
+        this.user = user;
+        this.category = category;
+        this.lastMessageContent = lastMessageContent;
+        this.lastMessageTime = lastMessageTime;
+        this.lastMessageType = lastMessageType;
+        this.isLastMessageSeen = isLastMessageSeen;
     }
 
-    public String getUserName() {
-        return userName;
+    public UserEntity getUser() {
+        return user;
     }
 
-    public void setUserName(String userName) {
-        this.userName = userName;
-    }
-
-    public String getPhoneNumber() {
-        return phoneNumber;
-    }
-
-    public void setPhoneNumber(String phoneNumber) {
-        this.phoneNumber = phoneNumber;
-    }
-
-    public String getUserStatus() {
-        return userStatus;
-    }
-
-    public void setUserStatus(String userStatus) {
-        this.userStatus = userStatus;
-    }
-
-    public boolean isAppearOffline() {
-        return appearOffline;
-    }
-
-    public void setAppearOffline(boolean appearOffline) {
-        this.appearOffline = appearOffline;
+    public void setUser(UserEntity user) {
+        this.user = user;
     }
 
     public String getCategory() {
@@ -60,12 +42,36 @@ public class ChatContact {
         this.category = category;
     }
 
-    public String getProfilePicturePath() {
-        return profilePicturePath;
+    public String getLastMessageContent() {
+        return lastMessageContent;
     }
 
-    public void setProfilePicturePath(String profilePicturePath) {
-        this.profilePicturePath = profilePicturePath;
+    public void setLastMessageContent(String lastMessageContent) {
+        this.lastMessageContent = lastMessageContent;
+    }
+
+    public LocalDateTime getLastMessageTime() {
+        return lastMessageTime;
+    }
+
+    public void setLastMessageTime(LocalDateTime lastMessageTime) {
+        this.lastMessageTime = lastMessageTime;
+    }
+
+    public String getLastMessageType() {
+        return lastMessageType;
+    }
+
+    public void setLastMessageType(String lastMessageType) {
+        this.lastMessageType = lastMessageType;
+    }
+
+    public boolean isLastMessageSeen() {
+        return isLastMessageSeen;
+    }
+
+    public void setLastMessageSeen(boolean lastMessageSeen) {
+        isLastMessageSeen = lastMessageSeen;
     }
 }
 

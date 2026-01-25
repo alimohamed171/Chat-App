@@ -1,0 +1,110 @@
+package com.iti.jets.client.util.ui;
+
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
+import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+
+public final class EmptyStates {
+
+    public static VBox createEmptyContactState(EventHandler<ActionEvent> onAddContact) {
+        VBox emptyState = new VBox(16);
+        emptyState.setAlignment(Pos.CENTER);
+        emptyState.setPadding(new Insets(40, 20, 40, 20));
+        emptyState.getStyleClass().add("empty-state");
+
+        // Icon
+        Label icon = new Label("👥");
+        icon.getStyleClass().add("friend-icon");
+
+        // Title
+        Label title = new Label("No Contacts Yet");
+        title.getStyleClass().add("title");
+
+        // Subtitle
+        Label subtitle = new Label("Start connecting with friends");
+        subtitle.getStyleClass().add("sub-title");
+        subtitle.setWrapText(true);
+        subtitle.setMaxWidth(200);
+
+        // Add Contact Button
+        Button addContactBtn = new Button("Add Your First Contact");
+        addContactBtn.getStyleClass().add("btn-primary");
+        addContactBtn.setOnAction(onAddContact);
+
+        emptyState.getChildren().addAll(icon, title, subtitle, addContactBtn);
+
+        return emptyState;
+    }
+
+    public static VBox createEmptyChatState() {
+        VBox emptyState = new VBox(20);
+        emptyState.setAlignment(Pos.CENTER);
+        emptyState.setPadding(new Insets(100, 40, 100, 40));
+
+        // Icon
+        Label icon = new Label("💬");
+        icon.getStyleClass().add("chat-icon");
+
+        // Title
+        Label title = new Label("Welcome to ChatApp");
+        title.getStyleClass().add("empty-chat-title");
+        emptyState.getChildren().addAll(icon, title);
+
+        return emptyState;
+    }
+
+
+    public static void showEmptyFriendRequestsState(VBox contactList) {
+        contactList.getChildren().clear();
+
+        VBox emptyState = new VBox(16);
+        emptyState.setAlignment(Pos.CENTER);
+        emptyState.setPadding(new Insets(60, 20, 60, 20));
+
+        // Icon
+        Label icon = new Label("✉");
+        icon.getStyleClass().add("chat-icon");
+
+        // Title
+        Label title = new Label("No Friend Requests");
+        title.getStyleClass().add("title");
+
+        // Subtitle
+        Label subtitle = new Label("You're all caught up!");
+        subtitle.getStyleClass().add("sub-title");
+
+        emptyState.getChildren().addAll(icon, title, subtitle);
+        contactList.getChildren().add(emptyState);
+    }
+
+    public static void showEmptyState(VBox contactList, VBox messageList, HBox chatHeader, HBox chatBottom, Label chatHeaderName,
+                                      Label chatHeaderStatus, EventHandler<ActionEvent> onAddContact) {
+        contactList.getChildren().clear();
+        messageList.getChildren().clear();
+
+        // Empty state for contact list
+        VBox emptyContactState = EmptyStates.createEmptyContactState(onAddContact);
+        contactList.getChildren().add(emptyContactState);
+
+        // Empty state for chat area
+        VBox emptyChatState = EmptyStates.createEmptyChatState();
+        messageList.getChildren().add(emptyChatState);
+
+        // Clear chat header
+        chatHeaderName.setText("No Contact Selected");
+        chatHeaderStatus.setText("");
+        chatHeader.setVisible(false);
+        chatHeader.setManaged(false);
+
+        chatBottom.setVisible(false);
+        chatBottom.setManaged(false);
+    }
+
+
+}
