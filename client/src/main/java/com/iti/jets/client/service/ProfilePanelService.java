@@ -15,6 +15,10 @@ public class ProfilePanelService {
     private final Label profileStatus;
     private final Label profilePhone;
     private final Label profileAbout;
+    private final Label profileEmail;
+    private final Label profileCountry;
+    private final Label profileGender;
+    private final Label profileDateOfBirth;
 
     public ProfilePanelService(ChatContactDTO selectedContact,
                                VBox profilePanel,
@@ -22,15 +26,23 @@ public class ProfilePanelService {
                                Label profileName,
                                Label profileStatus,
                                Label profilePhone,
-                               Label profileAbout) {
+                               Label profileAbout,
+                               Label profileEmail,
+                               Label profileCountry,
+                               Label profileGender,
+                               Label profileDateOfBirth) {
 
-        this.profilePanel = profilePanel;
         this.selectedContact = selectedContact;
+        this.profilePanel = profilePanel;
         this.profileAvatar = profileAvatar;
         this.profileName = profileName;
         this.profileStatus = profileStatus;
         this.profilePhone = profilePhone;
         this.profileAbout = profileAbout;
+        this.profileEmail = profileEmail;
+        this.profileCountry = profileCountry;
+        this.profileGender = profileGender;
+        this.profileDateOfBirth = profileDateOfBirth;
     }
 
     public void populateProfileInfo() {
@@ -43,12 +55,17 @@ public class ProfilePanelService {
         profileName.setText(user.getUserName());
         ChatStatusUtil.updateChatHeaderStatus(profileStatus, user);
         profilePhone.setText(user.getPhoneNumber());
+        profileEmail.setText(user.getEmail());
 
         profileAbout.setText(
                 user.getBio() != null && !user.getBio().isBlank()
                         ? user.getBio()
                         : "No bio available"
         );
+
+        profileDateOfBirth.setText(user.getDateOfBirth().toString());
+        profileGender.setText(user.getGender().getDisplayName());
+        profileCountry.setText(user.getCountry().getDisplayName());
     }
 
     public void showProfilePanel() {

@@ -68,6 +68,14 @@ public class ChatController {
     private Label profilePhone;
     @FXML
     private Label profileAbout;
+    @FXML
+    private Label profileEmail;
+    @FXML
+    private Label profileCountry;
+    @FXML
+    private Label profileGender;
+    @FXML
+    private Label profileDateOfBirth;
 
     @FXML
     private Button contactsTabButton;
@@ -79,6 +87,9 @@ public class ChatController {
     private Label userNameLabel;
 
     @FXML
+    private TextField searchBox;
+
+    @FXML
     private StackPane userAvatarContainer;
 
     private boolean showingRequests = false;
@@ -88,6 +99,7 @@ public class ChatController {
     private UpdateStatusService updateStatusService = new UpdateStatusService();
 
     private final List<ChatContactDTO> contacts = new ArrayList<>();
+    private final List<ChatContactDTO> filteredContacts = new ArrayList<>();
 
     private ChatContactDTO selectedContact;
     private int selectedChatId;
@@ -97,6 +109,7 @@ public class ChatController {
     private void initialize() {
         configureStatusMenu();
         loadCurrentUserData();
+        setupSearch();
         showContacts();
     }
 
@@ -254,6 +267,44 @@ public class ChatController {
         selectedChatId = messageService.loadMessagesForContact(contact);
     }
 
+
+    /* ========================= SEARCH BAR ============================*/
+    private void setupSearch() {
+        searchBox.textProperty().addListener((obs, oldText, newText) -> {
+            if (showingRequests) return; // disable search for friend requests
+
+            filterContacts(newText);
+        });
+    }
+
+    private void filterContacts(String keyword) {
+        contactList.getChildren().clear();
+
+        if (keyword == null || keyword.trim().isEmpty()) {
+            // Show all contacts
+            contacts.forEach(c -> contactList.getChildren().add(createContactItem(c)));
+            return;
+        }
+
+        String lowerKeyword = keyword.toLowerCase();
+
+        filteredContacts.clear();
+        contacts.stream()
+                .filter(c ->
+                        c.getUser().getUserName() != null &&
+                                c.getUser().getUserName().toLowerCase().contains(lowerKeyword)
+                )
+                .forEach(filteredContacts::add);
+
+        if (filteredContacts.isEmpty()) {
+            EmptyStates.showEmptySearchState(contactList, keyword);
+        } else {
+            filteredContacts.forEach(c ->
+                    contactList.getChildren().add(createContactItem(c))
+            );
+        }
+    }
+    
     /* ===================== ACTIONS ===================== */
     @FXML
     private void handleSendMessage() {
@@ -392,7 +443,11 @@ public class ChatController {
                 profileName,
                 profileStatus,
                 profilePhone,
-                profileAbout
+                profileAbout,
+                profileEmail,
+                profileCountry,
+                profileGender,
+                profileDateOfBirth
         );
 
         if (selectedContact == null) return;
@@ -414,7 +469,11 @@ public class ChatController {
                 profileName,
                 profileStatus,
                 profilePhone,
-                profileAbout
+                profileAbout,
+                profileEmail,
+                profileCountry,
+                profileGender,
+                profileDateOfBirth
         );
 
         profilePanelService.hideProfilePanel();

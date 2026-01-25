@@ -28,6 +28,12 @@
     -fx-text-alignment: center;
 }
 
+.empty-search-label{
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1a1a1a;
+}
+
 .empty-avatar{
     -fx-background-color: #e8f8f8;
     -fx-text-fill: #0ea5a4;

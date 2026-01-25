@@ -62,6 +62,18 @@ public final class EmptyStates {
         return emptyState;
     }
 
+    public static void showEmptySearchState(VBox container, String keyword) {
+        container.getChildren().clear();
+
+        Label label = new Label("No results for \"" + keyword + "\"");
+        label.getStyleClass().add("empty-search-label");
+
+        VBox box = new VBox(label);
+        box.setAlignment(Pos.CENTER);
+        box.setPadding(new Insets(30));
+
+        container.getChildren().add(box);
+    }
 
     public static void showEmptyFriendRequestsState(VBox contactList) {
         contactList.getChildren().clear();

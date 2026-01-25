@@ -449,16 +449,16 @@
 
 /* ===== MESSAGES ===== */
 .message-scroll {
-  -fx-background-color: #fafafa;
-  -fx-background: #fafafa;
+  -fx-background-color: #ffffff;
+  -fx-background: #ffffff;
 }
 
 .message-scroll > .viewport {
-  -fx-background-color: #fafafa;
+  -fx-background-color: #ffffff;
 }
 
 .message-list {
-  -fx-background-color: #fafafa;
+  -fx-background-color: #ffffff;
 }
 
 .message-sent {
@@ -470,7 +470,7 @@
 }
 
 .message-received {
-  -fx-background-color: #ffffff;
+  -fx-background-color: #fafafa;
   -fx-text-fill: #1a1a1a;
   -fx-padding: 12 16;
   -fx-background-radius: 16 16 16 4;

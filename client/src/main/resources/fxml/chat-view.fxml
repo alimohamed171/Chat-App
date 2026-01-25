@@ -70,14 +70,14 @@
             </VBox.margin>
             </HBox>
             <!-- Search -->
-            <VBox styleClass="search-container">
+            <VBox prefHeight="143.0" prefWidth="320.0" spacing="10.0" styleClass="search-container">
                 <padding>
                     <Insets bottom="12" left="16" right="16" top="12" />
                 </padding>
-                <TextField promptText="Search contacts..." styleClass="search-input" />
-                <HBox prefHeight="100.0" prefWidth="200.0">
+                <TextField fx:id="searchBox" promptText="Search contacts..." styleClass="search-input" />
+                <HBox prefHeight="100.0" prefWidth="200.0" spacing="15.0">
                     <children>
-                        <Button fx:id="addContactsButton" mnemonicParsing="false" onAction="#HandleAddContact" prefHeight="30.0" prefWidth="127.0" styleClass="add-contacts-button" text="+   Add Contacts">
+                        <Button fx:id="addContactsButton" mnemonicParsing="false" onAction="#HandleAddContact" prefHeight="30.0" prefWidth="158.0" styleClass="add-contacts-button" text="+   Add Contacts">
                             <HBox.margin>
                                 <Insets top="10.0" />
                             </HBox.margin>
@@ -85,19 +85,27 @@
                                 <Font size="14.0" />
                             </font>
                         </Button>
+                  <Button fx:id="addNewGroupButton" mnemonicParsing="false" prefHeight="30.0" prefWidth="158.0" styleClass="add-contacts-button" text="👥   New Group">
+                     <font>
+                        <Font size="14.0" />
+                     </font>
+                     <HBox.margin>
+                        <Insets top="10.0" />
+                     </HBox.margin>
+                  </Button>
                     </children>
                 </HBox>
             </VBox>
             <!-- Tabs: Contacts/Friend Requests -->
             <HBox alignment="CENTER" styleClass="tabs-container">
-                <Button fx:id="contactsTabButton" onAction="#showContacts" prefHeight="26.0" prefWidth="150.0" styleClass="tab-active" text="Contacts" textAlignment="CENTER" />
+                <Button fx:id="contactsTabButton" onAction="#showContacts" prefHeight="26.0" prefWidth="162.0" styleClass="tab-active" text="Contacts" textAlignment="CENTER" />
 
                 <Button fx:id="requestsTabButton" onAction="#showFriendRequests" prefHeight="26.0" prefWidth="182.0" styleClass="tab-inactive" text="Friend Requests" textAlignment="CENTER" />
             </HBox>
 
 
             <!-- Contact List -->
-            <ScrollPane fitToWidth="true" styleClass="contact-scroll" VBox.vgrow="ALWAYS">
+            <ScrollPane fitToWidth="true" prefHeight="502.0" prefWidth="320.0" styleClass="contact-scroll" VBox.vgrow="ALWAYS">
                 <VBox fx:id="contactList" prefWidth="318.0" spacing="0" styleClass="contact-list">
                     <padding>
                         <Insets bottom="8" left="8" right="8" top="8" />
@@ -124,9 +132,10 @@
                 <Button styleClass="icon-btn" text="📷" />
                 <Button onAction="#handleSelectedProfileInfo" prefHeight="30.0" prefWidth="29.0" styleClass="icon-btn" text="i" />
             </HBox>
+         <Separator prefWidth="200.0" />
 
             <!-- Messages -->
-            <ScrollPane fx:id="messageScrollPane" fitToWidth="true" styleClass="message-scroll" VBox.vgrow="ALWAYS">
+            <ScrollPane fx:id="messageScrollPane" fitToWidth="true" prefHeight="550.0" prefWidth="816.0" styleClass="message-scroll" VBox.vgrow="ALWAYS">
                 <VBox fx:id="messageList" spacing="8" styleClass="message-list">
                     <padding>
                         <Insets topRightBottomLeft="16" />
@@ -191,11 +200,22 @@
 
             <Separator />
 
-            <Label styleClass="profile-label" text="Phone" />
+            <Label styleClass="profile-label" text="Phone">
+            <font>
+               <Font size="13.0" />
+            </font></Label>
             <Label fx:id="profilePhone" styleClass="profile-value" />
+         <Label styleClass="profile-label" text="Email" />
+         <Label fx:id="profileEmail" styleClass="profile-value" />
 
             <Label styleClass="profile-label" text="About" />
             <Label fx:id="profileAbout" styleClass="profile-value" />
+         <Label styleClass="profile-label" text="Gender" />
+         <Label fx:id="profileGender" styleClass="profile-value" />
+         <Label styleClass="profile-label" text="Country" />
+         <Label fx:id="profileCountry" styleClass="profile-value" />
+         <Label styleClass="profile-label" text="Date of Birth" />
+         <Label fx:id="profileDateOfBirth" styleClass="profile-value" />
 
             <Region VBox.vgrow="ALWAYS" />
 
