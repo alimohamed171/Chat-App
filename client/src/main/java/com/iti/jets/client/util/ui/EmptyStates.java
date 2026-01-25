@@ -1,5 +1,6 @@
 package com.iti.jets.client.util.ui;
 
+import com.iti.jets.common.dto.response.ChatContactDTO;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
@@ -11,6 +12,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 public final class EmptyStates {
+
+    private static VBox emptyConversationState;
 
     public static VBox createEmptyContactState(EventHandler<ActionEvent> onAddContact) {
         VBox emptyState = new VBox(16);
@@ -106,5 +109,44 @@ public final class EmptyStates {
         chatBottom.setManaged(false);
     }
 
+    public static void showEmptyConversationState(ChatContactDTO contact, VBox messageList) {
+        hideEmptyConversationState(messageList);
 
+        emptyConversationState = new VBox(16);
+        emptyConversationState.setAlignment(Pos.CENTER);
+        emptyConversationState.setPadding(new Insets(80, 40, 80, 40));
+
+        // Avatar
+        Label avatar = new Label(contact.getUser().getUserName().substring(0, 1).toUpperCase());
+        avatar.getStyleClass().add("avatar-large");
+        avatar.setMinSize(80, 80);
+        avatar.setAlignment(Pos.CENTER);
+        avatar.getStyleClass().add("empty-avatar");
+
+        // Name
+        Label name = new Label(contact.getUser().getUserName());
+        name.getStyleClass().add("empty-chat-title");
+
+        // Status
+        Label status = new Label(ChatStatusUtil.getStatusText(contact.getUser()));
+        status.getStyleClass().add("empty-status");
+
+        // Message
+        Label message = new Label("No messages yet. Start the conversation!");
+        message.getStyleClass().add("empty-message");
+        message.setWrapText(true);
+        message.setMaxWidth(250);
+
+        emptyConversationState.getChildren()
+                .addAll(avatar, name, status, message);
+
+        messageList.getChildren().add(emptyConversationState);
+    }
+
+    public static void hideEmptyConversationState(VBox messageList) {
+        if (emptyConversationState != null) {
+            messageList.getChildren().remove(emptyConversationState);
+            emptyConversationState = null;
+        }
+    }
 }

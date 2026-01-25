@@ -4,6 +4,7 @@ import com.iti.jets.client.controller.ChatController;
 import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.SessionManager;
+import com.iti.jets.client.util.ui.EmptyStates;
 import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.dto.model.MessageFormatDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
@@ -23,16 +24,12 @@ import java.time.format.DateTimeFormatter;
 
 public class MessageService {
 
-    ChatController chatController;
-
-
     private final ScrollPane messageScrollPane;
     private final VBox messageList;
 
-    public MessageService(VBox messageList, ScrollPane messageScrollPane, ChatController chatController) {
+    public MessageService(VBox messageList, ScrollPane messageScrollPane) {
         this.messageList = messageList;
         this.messageScrollPane = messageScrollPane;
-        this.chatController = chatController;
     }
 
     public int loadMessagesForContact(ChatContactDTO contact) {
@@ -48,7 +45,7 @@ public class MessageService {
                             );
 
             if (!response.isSuccess() || response.getData() == null) {
-                chatController.showEmptyConversationState(contact);
+                EmptyStates.showEmptyConversationState(contact, messageList);
                 return -1;
             }
 
@@ -60,7 +57,7 @@ public class MessageService {
                 if (message.getContent() == null) continue;
 
                 if (!hasMessages) {
-                    chatController.hideEmptyConversationState();
+                    EmptyStates.hideEmptyConversationState(messageList);
                     hasMessages = true;
                 }
                 boolean sentByMe = message.getSenderId() == currentUserId;
@@ -68,7 +65,7 @@ public class MessageService {
             }
 
             if (!hasMessages) {
-                chatController.showEmptyConversationState(contact);
+                EmptyStates.showEmptyConversationState(contact, messageList);
             }
 
             // scroll to bottom after loading all messages

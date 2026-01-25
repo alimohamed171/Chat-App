@@ -80,19 +80,17 @@ public class ChatController {
     @FXML
     private Label userNameLabel;
 
-
     private boolean showingRequests = false;
 
     private final ContactClientService contactClientService = new ContactClientService();
 
-    private List<IncomingFriendRequestDTO> incomingRequests;
-
     private UpdateStatusService updateStatusService = new UpdateStatusService();
+
     private final List<ChatContactDTO> contacts = new ArrayList<>();
 
     private ChatContactDTO selectedContact;
+
     private int selectedChatId;
-    private VBox emptyConversationState;
 
     @FXML
     private void initialize() {
@@ -255,7 +253,7 @@ public class ChatController {
         // Update chat header status with color and text
         ChatStatusUtil.updateChatHeaderStatus(chatHeaderStatus, contact.getUser());
 
-        MessageService messageService = new MessageService(messageList, messageScrollPane, this);
+        MessageService messageService = new MessageService(messageList, messageScrollPane);
         selectedChatId = messageService.loadMessagesForContact(contact);
     }
 
@@ -274,8 +272,8 @@ public class ChatController {
         message.setSentAt(LocalDateTime.now());
 
         // 2. Optimistically add to UI
-        MessageService messageService = new MessageService(messageList, messageScrollPane, this);
-        hideEmptyConversationState();
+        MessageService messageService = new MessageService(messageList, messageScrollPane);
+        EmptyStates.hideEmptyConversationState(messageList);
         messageService.addMessage(message, true);
         messageInput.clear();
 
@@ -440,49 +438,4 @@ public class ChatController {
 
         profilePanelService.hideProfilePanel();
     }
-
-    /* ===================== EMPTY STATES ===================== */
-
-    public void showEmptyConversationState(ChatContactDTO contact) {
-        hideEmptyConversationState();
-
-        emptyConversationState = new VBox(16);
-        emptyConversationState.setAlignment(Pos.CENTER);
-        emptyConversationState.setPadding(new Insets(80, 40, 80, 40));
-
-        // Avatar
-        Label avatar = new Label(contact.getUser().getUserName().substring(0, 1).toUpperCase());
-        avatar.getStyleClass().add("avatar-large");
-        avatar.setMinSize(80, 80);
-        avatar.setAlignment(Pos.CENTER);
-        avatar.getStyleClass().add("empty-avatar");
-
-        // Name
-        Label name = new Label(contact.getUser().getUserName());
-        name.getStyleClass().add("empty-chat-title");
-
-        // Status
-        Label status = new Label(ChatStatusUtil.getStatusText(contact.getUser()));
-        status.getStyleClass().add("empty-status");
-
-        // Message
-        Label message = new Label("No messages yet. Start the conversation!");
-        message.getStyleClass().add("empty-message");
-        message.setWrapText(true);
-        message.setMaxWidth(250);
-
-        emptyConversationState.getChildren()
-                .addAll(avatar, name, status, message);
-
-        messageList.getChildren().add(emptyConversationState);
-    }
-
-    public void hideEmptyConversationState() {
-        if (emptyConversationState != null) {
-            messageList.getChildren().remove(emptyConversationState);
-            emptyConversationState = null;
-        }
-    }
-
-
 }
