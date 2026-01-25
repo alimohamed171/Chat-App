@@ -274,7 +274,7 @@ public class ChatController {
         message.setSentAt(LocalDateTime.now());
 
         // 2. Optimistically add to UI
-        MessageService messageService = new MessageService(messageList, messageScrollPane);
+        MessageService messageService = new MessageService(messageList, messageScrollPane, this);
         hideEmptyConversationState();
         messageService.addMessage(message, true);
         messageInput.clear();

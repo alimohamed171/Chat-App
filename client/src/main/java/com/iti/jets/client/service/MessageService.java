@@ -23,15 +23,16 @@ import java.time.format.DateTimeFormatter;
 
 public class MessageService {
 
-    ChatController chatController = new ChatController();
+    ChatController chatController;
 
 
     private final ScrollPane messageScrollPane;
     private final VBox messageList;
 
-    public MessageService(VBox messageList, ScrollPane messageScrollPane) {
+    public MessageService(VBox messageList, ScrollPane messageScrollPane, ChatController chatController) {
         this.messageList = messageList;
         this.messageScrollPane = messageScrollPane;
+        this.chatController = chatController;
     }
 
     public int loadMessagesForContact(ChatContactDTO contact) {
@@ -151,7 +152,7 @@ public class MessageService {
         return time.format(DateTimeFormatter.ofPattern("h:mm a"));
     }
 
-    public void performSendingMessage(MessageDTO message){
+    public void performSendingMessage(MessageDTO message) {
         try {
             BaseResponse<Void> response = RmiManager.getInstance()
                     .getChatService()
