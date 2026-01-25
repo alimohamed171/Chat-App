@@ -3,6 +3,8 @@ package com.iti.jets.client.controller;
 import com.iti.jets.client.service.ContactClientService;
 import com.iti.jets.client.service.MessageService;
 import com.iti.jets.client.service.ProfilePanelService;
+import com.iti.jets.client.service.UpdateStatusService;
+import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.PopupWindowFactory;
 import com.iti.jets.client.util.SessionManager;
 import com.iti.jets.client.util.ViewManager;
@@ -11,11 +13,14 @@ import com.iti.jets.client.util.ui.EmptyStates;
 import com.iti.jets.client.util.ui.ChatStatusUtil;
 import com.iti.jets.client.util.ui.TimeUtil;
 import com.iti.jets.common.dto.model.MessageDTO;
+import com.iti.jets.common.dto.model.MessageFormatDTO;
+import com.iti.jets.common.dto.request.UpdateStatusRequestDTO;
 import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.common.dto.response.ChatContactDTO;
 import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
 import com.iti.jets.common.enums.MessageType;
+import com.iti.jets.common.enums.UserStatus;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -79,6 +84,11 @@ public class ChatController {
     private Button contactsTabButton;
     @FXML
     private Button requestsTabButton;
+    @FXML
+    private ImageView userAvatarImage;
+    @FXML
+    private Label userNameLabel;
+
 
 
     private boolean showingRequests = false;
@@ -87,6 +97,7 @@ public class ChatController {
 
     private List<IncomingFriendRequestDTO> incomingRequests;
 
+    private UpdateStatusService updateStatusService = new UpdateStatusService();
     private final List<ChatContactDTO> contacts = new ArrayList<>();
 
     private ChatContactDTO selectedContact;
@@ -96,6 +107,7 @@ public class ChatController {
     @FXML
     private void initialize() {
         configureStatusMenu();
+        loadCurrentUserData();
         showContacts();
     }
 
@@ -136,8 +148,19 @@ public class ChatController {
                 .ifPresent(item -> item.setOnAction(e -> {
                     statusMenuButton.setText(text);
                     statusCircle.setFill(color);
+                    updateStatusService.updateStatus(mapStatus(text));
                 }));
     }
+    private UserStatus mapStatus(String text) {
+        return switch (text) {
+            case "Available" -> UserStatus.AVAILABLE;
+            case "Busy" -> UserStatus.BUSY;
+            case "Away" -> UserStatus.AWAY;
+            case "Appear Offline" -> UserStatus.OFFLINE;
+            default -> UserStatus.AVAILABLE;
+        };
+    }
+
 
     private void bindMenuAction(String text, Runnable action) {
         statusMenuButton.getItems().stream()
@@ -154,7 +177,6 @@ public class ChatController {
             BaseResponseWithListData<ChatContactDTO> response =
                     contactClientService.getContactList(SessionManager.getCurrentUser().getUserId());
 
-            System.out.println(response.getData());
             if (!response.isSuccess() || response.getData() == null) {
                 showEmptyState();
                 return;
@@ -287,6 +309,7 @@ public class ChatController {
             e.printStackTrace();
         }
     }
+
 
     private HBox createFriendRequestItem(IncomingFriendRequestDTO req) {
         String picPath = req.getProfileImageUrl();

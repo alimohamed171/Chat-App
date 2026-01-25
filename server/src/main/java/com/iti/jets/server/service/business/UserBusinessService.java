@@ -3,6 +3,7 @@ package com.iti.jets.server.service.business;
 import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.request.LoginRequestDTO;
 import com.iti.jets.common.dto.request.RegisterRequestDTO;
+import com.iti.jets.common.dto.request.UpdateStatusRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
@@ -72,7 +73,7 @@ public class UserBusinessService {
         // Update user status to ONLINE/AVAILABLE
         if(userEntity.getUserStatus() == UserStatus.OFFLINE){
             userEntity.setUserStatus(UserStatus.AVAILABLE);
-            userDAO.updateUserStatus(userEntity.getUserId(), UserStatus.AVAILABLE.toString());
+            userDAO.updateUserStatus(userEntity.getUserId(), UserStatus.AVAILABLE);
         }
 
         UserDTO userDto = UserMapper.INSTANCE.toUserDTO(userEntity);
@@ -215,4 +216,18 @@ public class UserBusinessService {
             return "Error: Upload failed";
         }
     }
+
+    public BaseResponse<Void> updateStatusLogic(UpdateStatusRequestDTO request)
+    {
+        if(request == null || request.getStatus() == null) {
+            return ResponseFactory.failureResponse("The new status is required");
+        }
+        int userId = request.getUserId();
+        UserStatus status = request.getStatus();
+        if(userDAO.updateUserStatus(userId,status))
+            return ResponseFactory.successResponse(null,"Status updated");
+        else
+            return ResponseFactory.failureResponse("Failed to update the status");
+    }
+
 }
