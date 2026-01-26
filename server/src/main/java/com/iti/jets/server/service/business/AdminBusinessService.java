@@ -2,10 +2,7 @@ package com.iti.jets.server.service.business;
 
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
-import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.request.LoginRequestDTO;
-import com.iti.jets.common.dto.request.RegisterRequestDTO;
-import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.enums.UserStatus;
@@ -16,16 +13,12 @@ import com.iti.jets.server.util.ClientManager;
 import com.iti.jets.server.util.ResponseFactory;
 
 import java.rmi.RemoteException;
-import com.iti.jets.server.dao.user.IUserDAO;
+
 import com.iti.jets.server.mapper.AdminMapper;
-import com.iti.jets.server.mapper.UserMapper;
 import com.iti.jets.server.model.entity.AdminEntity;
-import com.iti.jets.server.model.entity.UserEntity;
 import com.iti.jets.server.model.dtos.AdminDTO;
 import com.iti.jets.server.model.dtos.AdminRegisterRequestDTO;
 import com.iti.jets.server.util.PasswordHasher;
-import com.iti.jets.server.util.PictureHelper;
-import com.iti.jets.server.util.ResponseFactory;
 
 import java.util.HashMap;
 import java.util.Optional;
@@ -136,6 +129,7 @@ public class AdminBusinessService {
 
         return ResponseFactory.successResponse(adminDto,"Registration successful");
     }
+
     public BaseResponse<AdminDTO> loginAdminLogic(LoginRequestDTO request) {
 
         if (request == null ||
@@ -156,7 +150,7 @@ public class AdminBusinessService {
         Optional<AdminEntity> adminOptional = adminDao.findByPhoneNumber(request.getPhoneNumber());
 
         if(adminOptional.isEmpty()){
-            return ResponseFactory.failureResponse("Phone number is not exists");
+            return ResponseFactory.failureResponse("Phone number does not exist");
         }
 
         AdminEntity adminEntity = adminOptional.get();
@@ -166,6 +160,43 @@ public class AdminBusinessService {
         }
 
         AdminDTO adminDto = AdminMapper.INSTANCE.toAdminDTO(adminEntity);
+        
+
+        if(adminEntity.isFirst_time()){
+            return ResponseFactory.failureResponse("FIRST_TIME_LOGIN:" + adminEntity.getPhoneNumber());
+        }
+
         return ResponseFactory.successResponse(adminDto, "Login successful");
+    }
+
+    public BaseResponse<AdminDTO> resetFirstTimePasswordLogic(String phoneNumber, String newPassword) {
+        if (newPassword == null || newPassword.isBlank()) {
+            return ResponseFactory.failureResponse("Password is required");
+        }
+
+        if (newPassword.length() < 6) {
+            return ResponseFactory.failureResponse("Password must be at least 6 characters");
+        }
+
+        Optional<AdminEntity> adminOptional = adminDao.findByPhoneNumber(phoneNumber);
+        if (adminOptional.isEmpty()) {
+            return ResponseFactory.failureResponse("Admin not found");
+        }
+
+        AdminEntity admin = adminOptional.get();
+        String passwordHash = PasswordHasher.hash(newPassword);
+        boolean updated = adminDao.updatePassword(admin.getUserId(), passwordHash);
+
+        if (!updated) {
+            return ResponseFactory.failureResponse("Failed to update password");
+        }
+
+        adminOptional = adminDao.findByPhoneNumber(phoneNumber);
+        if (adminOptional.isPresent()) {
+            AdminDTO adminDto = AdminMapper.INSTANCE.toAdminDTO(adminOptional.get());
+            return ResponseFactory.successResponse(adminDto, "Password updated successfully");
+        }
+
+        return ResponseFactory.failureResponse("Failed to retrieve updated admin");
     }
 }

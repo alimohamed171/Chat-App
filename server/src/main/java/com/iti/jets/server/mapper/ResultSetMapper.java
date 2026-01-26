@@ -4,6 +4,7 @@ import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.enums.InvitationStatus;
 import com.iti.jets.common.enums.UserStatus;
+import com.iti.jets.server.model.dtos.AdminDTO;
 import com.iti.jets.server.model.entity.AdminEntity;
 import com.iti.jets.server.model.entity.ContactEntity;
 import com.iti.jets.server.model.entity.MessageEntity;
@@ -73,6 +74,7 @@ public class ResultSetMapper {
         admin.setPasswordHash(rs.getString("password_hash"));
         admin.setUserName(rs.getString("user_name"));
         admin.setEmail(rs.getString("email"));
+        admin.setFirst_time(rs.getBoolean("first_time"));
 
         return admin;
     }

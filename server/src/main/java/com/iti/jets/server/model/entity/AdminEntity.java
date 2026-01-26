@@ -7,14 +7,16 @@ public class AdminEntity {
     private String userName;
     private String passwordHash;
     private String email;
+    private boolean first_time;
 
     public AdminEntity() {}
-    public AdminEntity(int userId, String phoneNumber, String userName, String email, String passwordHash) {
+    public AdminEntity(int userId, String phoneNumber, String userName, String email, String passwordHash, boolean first_time) {
         this.userId = userId;
         this.phoneNumber = phoneNumber;
         this.userName = userName;
         this.email = email;
         this.passwordHash = passwordHash;
+        this.first_time = first_time;
     }
 
     public int getUserId() {
@@ -56,4 +58,13 @@ public class AdminEntity {
     public void setUserName(String userName) {
         this.userName = userName;
     }
+
+    public boolean isFirst_time() {
+        return first_time;
+    }
+
+    public void setFirst_time(boolean first_time) {
+        this.first_time = first_time;
+    }
+
 }

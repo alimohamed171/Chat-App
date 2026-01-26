@@ -276,4 +276,23 @@ public class AdminDAO implements IAdminDAO{
             return Optional.empty();
         }
     }
+
+    @Override
+    public boolean updatePassword(int adminId, String newPasswordHash) {
+        String sql = "UPDATE admins SET password_hash = ?, first_time = ? WHERE user_id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, newPasswordHash);
+            stmt.setBoolean(2, false);
+            stmt.setInt(3, adminId);
+
+            int affectedRows = stmt.executeUpdate();
+            return affectedRows > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 }

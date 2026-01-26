@@ -20,4 +20,5 @@ public interface IAdminDAO {
     public boolean existsByEmail(String email);
     public Optional<AdminEntity> findByPhoneNumber(String phoneNumber);
     List<UserEntity> findAllUsers();
+    boolean updatePassword(int adminId, String newPasswordHash);
 }
