@@ -15,7 +15,7 @@ public class ClientMain extends Application {
     @Override
     public void start(Stage stage) throws Exception {
         ViewManager.initialize(stage);
-        ViewManager.getInstance().showRegister();  // Default screen
+        ViewManager.getInstance().showLogin();
 
         // Handle window close event to unregister client
         stage.setOnCloseRequest(event -> {
