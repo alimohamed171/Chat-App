@@ -21,7 +21,6 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
@@ -106,7 +105,6 @@ public class ChatController {
 
     private ChatContactDTO selectedContact;
     private int selectedChatId;
-    private VBox emptyConversationState;
 
     @FXML
     private void initialize() {
@@ -114,16 +112,19 @@ public class ChatController {
         setupUserDataBinding();
         setupSearch();
         setupSendButton();
+        setupMessageInputKeyHandling();
         showContacts();
     }
 
-    private void setupSendButton() {
-        sendMessageButton.disableProperty().bind(
-                Bindings.createBooleanBinding(
-                        () -> messageInput.getText().trim().isEmpty(),
-                        messageInput.textProperty()
-                )
-        );
+    /* ===================== Setup Configurations ===================== */
+    private void configureStatusMenu() {
+        bindStatus("Available", Color.GREEN);
+        bindStatus("Busy", Color.RED);
+        bindStatus("Away", Color.ORANGE);
+        bindStatus("Appear Offline", Color.GRAY);
+
+        bindMenuAction("Settings", this::handleOpenSettings);
+        bindMenuAction("Sign Out", this::handleLogout);
     }
 
     private void setupUserDataBinding() {
@@ -136,6 +137,41 @@ public class ChatController {
 
         // Load initial data
         loadCurrentUserData();
+    }
+
+    private void setupSearch() {
+        searchBox.textProperty().addListener((obs, oldText, newText) -> {
+            if (showingRequests) return; // disable search for friend requests
+
+            filterContacts(newText);
+        });
+    }
+
+    private void setupSendButton() {
+        sendMessageButton.disableProperty().bind(
+                Bindings.createBooleanBinding(
+                        () -> messageInput.getText().trim().isEmpty(),
+                        messageInput.textProperty()
+                )
+        );
+    }
+
+    private void setupMessageInputKeyHandling() {
+        messageInput.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
+
+            if (event.getCode() == javafx.scene.input.KeyCode.ENTER) {
+
+                if (event.isShiftDown()) {
+                    // SHIFT + ENTER → new line (default behavior)
+                    messageInput.appendText("\n");
+                    return;
+                }
+
+                // ENTER only → send message
+                event.consume(); // stop newline from being added
+                handleSendMessage();
+            }
+        });
     }
 
     private void loadCurrentUserData() {
@@ -173,16 +209,6 @@ public class ChatController {
         requestsTabButton.getStyleClass().setAll("tab-active");
 
         loadFriendRequests();
-    }
-
-    private void configureStatusMenu() {
-        bindStatus("Available", Color.GREEN);
-        bindStatus("Busy", Color.RED);
-        bindStatus("Away", Color.ORANGE);
-        bindStatus("Appear Offline", Color.GRAY);
-
-        bindMenuAction("Settings", this::handleOpenSettings);
-        bindMenuAction("Sign Out", this::handleLogout);
     }
 
     private void handleOpenSettings() {
@@ -302,14 +328,6 @@ public class ChatController {
 
 
     /* ========================= SEARCH BAR ============================*/
-    private void setupSearch() {
-        searchBox.textProperty().addListener((obs, oldText, newText) -> {
-            if (showingRequests) return; // disable search for friend requests
-
-            filterContacts(newText);
-        });
-    }
-
     private void filterContacts(String keyword) {
         contactList.getChildren().clear();
 
