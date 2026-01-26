@@ -4,8 +4,10 @@ import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.request.LoginRequestDTO;
 import com.iti.jets.common.dto.request.RegisterRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
+import com.iti.jets.common.rmi.client.IClientCallback;
 import com.iti.jets.common.rmi.server.IUserService;
 import com.iti.jets.server.service.business.UserBusinessService;
+import com.iti.jets.server.util.ClientManager;
 import com.iti.jets.server.util.ResponseFactory;
 
 import java.rmi.RemoteException;
@@ -14,9 +16,11 @@ import java.rmi.server.UnicastRemoteObject;
 public class UserService extends UnicastRemoteObject implements IUserService {
 
     private final UserBusinessService userBusinessService;
+    private final ClientManager clientManager;
 
     public UserService(UserBusinessService userBusinessService) throws RemoteException {
         this.userBusinessService = userBusinessService;
+        this.clientManager = ClientManager.getInstance();
     }
 
     @Override
@@ -37,6 +41,31 @@ public class UserService extends UnicastRemoteObject implements IUserService {
         }catch (Exception e){
             e.printStackTrace();
             return ResponseFactory.failureResponse("Server Internal Error");
+        }
+    }
+
+    @Override
+    public BaseResponse<String> registerClientCallback(int userId, IClientCallback callback) throws RemoteException {
+        try {
+            if (callback == null) {
+                return ResponseFactory.failureResponse("Callback cannot be null");
+            }
+            clientManager.registerClient(userId, callback);
+            return ResponseFactory.successResponse("Client registered successfully", "Client callback registered");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseFactory.failureResponse("Failed to register client: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public BaseResponse<String> unregisterClientCallback(int userId) throws RemoteException {
+        try {
+            clientManager.unregisterClient(userId);
+            return ResponseFactory.successResponse("Client unregistered successfully", "Client callback unregistered");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseFactory.failureResponse("Failed to unregister client: " + e.getMessage());
         }
     }
 }

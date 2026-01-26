@@ -1,6 +1,7 @@
 package com.iti.jets.client.service;
 
 import com.iti.jets.client.ClientMain;
+import com.iti.jets.client.network.ClientCallback;
 import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.SessionManager;
@@ -55,6 +56,21 @@ public class LoginService {
 
                 if(rememberMe){
                     SessionManager.setCurrentUser(user);
+                }
+
+                // Register client callback with server
+                try {
+                    ClientCallback callback = ClientCallback.getInstance();
+                    BaseResponse<String> callbackResponse = RmiManager.getInstance()
+                            .getUserService()
+                            .registerClientCallback(user.getUserId(), callback);
+                    
+                    if (!callbackResponse.isSuccess()) {
+                        System.err.println("Warning: Failed to register client callback: " + callbackResponse.getMessage());
+                    }
+                } catch (Exception e) {
+                    System.err.println("Error registering client callback: " + e.getMessage());
+                    e.printStackTrace();
                 }
 
                 AlertFactory.showSuccess("Welcome " + user.getUserName());

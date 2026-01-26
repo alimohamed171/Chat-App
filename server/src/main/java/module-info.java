@@ -5,5 +5,12 @@ module com.iti.jets.server {
     requires com.zaxxer.hikari;
     requires jbcrypt;
     requires org.mapstruct;
-    requires com.iti.jets.server;
+    requires javafx.controls;
+    requires javafx.fxml;
+
+    opens com.iti.jets.server to javafx.fxml, javafx.graphics;
+    opens com.iti.jets.server.controller to javafx.fxml;
+    opens com.iti.jets.server.model.entity to javafx.base;
+    opens com.iti.jets.server.mapper to org.mapstruct;
+
 }

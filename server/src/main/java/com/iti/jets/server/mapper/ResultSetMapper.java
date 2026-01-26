@@ -21,9 +21,22 @@ public class ResultSetMapper {
         user.setPasswordHash(rs.getString("password_hash"));
         user.setUserName(rs.getString("user_name"));
         user.setEmail(rs.getString("email"));
-        user.setGender(Gender.valueOf(rs.getString("gender").toUpperCase()));
-        user.setCountry(Countries.valueOf(rs.getString("country").toUpperCase()));
-        user.setDateOfBirth(rs.getDate("date_of_birth").toLocalDate());
+        
+        String genderStr = rs.getString("gender");
+        if (genderStr != null && !genderStr.trim().isEmpty()) {
+            user.setGender(Gender.valueOf(genderStr.toUpperCase()));
+        }
+        
+        String countryStr = rs.getString("country");
+        if (countryStr != null && !countryStr.trim().isEmpty()) {
+            user.setCountry(Countries.valueOf(countryStr.toUpperCase()));
+        }
+        
+        java.sql.Date dob = rs.getDate("date_of_birth");
+        if (dob != null) {
+            user.setDateOfBirth(dob.toLocalDate());
+        }
+        
         user.setBio(rs.getString("bio"));
         user.setProfilePicturePath(rs.getString("profile_picture"));
         user.setUserStatus(UserStatus.valueOf(rs.getString("user_status").toUpperCase()));
