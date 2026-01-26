@@ -12,6 +12,7 @@ import com.iti.jets.server.dao.user.IUserDAO;
 import com.iti.jets.server.model.entity.UserEntity;
 import com.iti.jets.server.mapper.UserMapper;
 import com.iti.jets.server.util.PasswordHasher;
+import com.iti.jets.server.util.PictureHelper;
 import com.iti.jets.server.util.ResponseFactory;
 
 import java.io.File;
@@ -153,7 +154,7 @@ public class UserBusinessService {
 
         userEntity.setPasswordHash(PasswordHasher.hash(request.getPassword()));
 
-        String picPath = uploadProfilePicture(request.getProfilePictureFile());
+        String picPath = PictureHelper.uploadProfilePicture(request.getProfilePictureFile());
 
         if (picPath != null && picPath.startsWith("Error")) {
             return ResponseFactory.failureResponse(picPath);
@@ -172,47 +173,5 @@ public class UserBusinessService {
         return ResponseFactory.successResponse(userDto,"Registration successful");
     }
 
-    private String uploadProfilePicture(File file) {
 
-        if (file == null) return null;
-
-        if (!file.exists() || !file.isFile()) {
-            return "Error: File not found";
-        }
-
-        String fileName = file.getName();
-        String extension = "";
-        int i = fileName.lastIndexOf('.');
-
-        if (i > 0) {
-            extension = fileName.substring(i + 1).toLowerCase();
-        }
-
-        if (!extension.equals("png") && !extension.equals("jpg") && !extension.equals("jpeg")) {
-            return "Error: Invalid file extension. Only PNG, JPG, and JPEG allowed.";
-        }
-
-        if (file.length() > 2 * 1024 * 1024) {
-            return "Error: Profile picture too large (max 2 MB)";
-        }
-
-        try {
-            String newFileName = UUID.randomUUID() + "." + extension;
-            File destFile = new File(UPLOAD_DIR, newFileName);
-
-            try (InputStream fileInputStream = new FileInputStream(file);
-                 FileOutputStream fos = new FileOutputStream(destFile)) {
-                byte[] buffer = new byte[1024];
-                int bytesRead;
-                while ((bytesRead = fileInputStream.read(buffer)) != -1) {
-                    fos.write(buffer, 0, bytesRead);
-                }
-            }
-
-            return UPLOAD_DIR + "/" + newFileName;
-        } catch (Exception e) {
-            e.printStackTrace();
-            return "Error: Upload failed";
-        }
-    }
 }
