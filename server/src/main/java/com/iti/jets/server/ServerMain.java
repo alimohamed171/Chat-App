@@ -1,7 +1,8 @@
 package com.iti.jets.server;
 
 import com.iti.jets.server.config.ServerDependencyContainer;
-import com.iti.jets.server.controller.ServerController;
+import com.iti.jets.server.controller.AdminLoginController;
+import com.iti.jets.server.util.PasswordHasher;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -12,27 +13,28 @@ public class ServerMain extends Application {
 
     @Override
     public void start(Stage primaryStage) throws Exception {
+        showLoginScreen(primaryStage);
+    }
 
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/server-view.fxml"));
-        Parent root = loader.load();
-        
-        Scene scene = new Scene(root, 1000, 750);
-        primaryStage.setTitle("Chat Server - Management Console");
-        primaryStage.setScene(scene);
-        primaryStage.setMinWidth(900);
-        primaryStage.setMinHeight(700);
-        primaryStage.show();
-
-        ServerDependencyContainer context = new ServerDependencyContainer();
-
-        ServerController controller = loader.getController();
-        controller.setApplicationContext(context);
-
-        // Handle window close event
-        primaryStage.setOnCloseRequest(event -> {
-            // Get controller and stop server if running
-                controller.stopServer();
-        });
+    private void showLoginScreen(Stage primaryStage) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/admin-login-view.fxml"));
+            Parent root = loader.load();
+            
+            AdminLoginController controller = loader.getController();
+            ServerDependencyContainer context = new ServerDependencyContainer();
+            controller.setAdminService(context.getAdminBusinessService());
+            controller.setStage(primaryStage);
+            
+            Scene scene = new Scene(root, 900, 600);
+            primaryStage.setTitle("Chat Server - Admin Login");
+            primaryStage.setScene(scene);
+            primaryStage.setResizable(false);
+            primaryStage.show();
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.err.println("Failed to load login screen: " + e.getMessage());
+        }
     }
 
     public static void main(String[] args) {
