@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="com.iti.jets.server.controller.ServerController" stylesheets="@../styles/styles.css">
+   <top>
+      <VBox spacing="0" styleClass="server-header">
+         <padding>
+            <Insets bottom="25.0" left="40.0" right="40.0" top="35.0" />
+         </padding>
+         <HBox alignment="CENTER_LEFT" spacing="20">
+            <VBox spacing="5">
+               <Label styleClass="brand-title" text="Chat Server" />
+               <Label styleClass="brand-subtitle" text="Management Console" />
+            </VBox>
+            <Region HBox.hgrow="ALWAYS" />
+            <VBox alignment="CENTER_RIGHT" spacing="5">
+               <HBox alignment="CENTER_RIGHT" spacing="8">
+                  <Label styleClass="form-subtitle" text="Server Status:" />
+                  <Label fx:id="statusLabel" styleClass="status-indicator" text="Stopped" />
+               </HBox>
+               <HBox alignment="CENTER_RIGHT" spacing="10" styleClass="server-controls">
+                  <Button fx:id="startButton" onAction="#handleStartServer" styleClass="btn-primary" text="▶ Start Server" />
+                  <Button fx:id="stopButton" disable="true" onAction="#handleStopServer" styleClass="btn-stop" text="■ Stop Server" />
+               </HBox>
+            </VBox>
+         </HBox>
+      </VBox>
+   </top>
+   <center>
+      <TabPane fx:id="mainTabPane" tabClosingPolicy="UNAVAILABLE" styleClass="server-tab-pane">
+         <tabs>
+            <Tab text="📊 Server Management">
+               <content>
+                  <ScrollPane fitToWidth="true" styleClass="content-scroll">
+                     <VBox spacing="25" styleClass="content-container">
+                        <padding>
+                           <Insets bottom="30.0" left="40.0" right="40.0" top="30.0" />
+                        </padding>
+                        
+                        <!-- Server Overview Section -->
+                        <VBox spacing="15" styleClass="info-card">
+                           <padding>
+                              <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                           </padding>
+                           <HBox alignment="CENTER_LEFT" spacing="10">
+                              <Label styleClass="section-title" text="📈 Server Overview" />
+                           </HBox>
+                           <Separator />
+                           <HBox alignment="CENTER_LEFT" spacing="30">
+                              <VBox spacing="8" alignment="CENTER_LEFT">
+                                 <Label styleClass="info-label" text="Connected Clients" />
+                                 <HBox alignment="CENTER_LEFT" spacing="8">
+                                    <Label fx:id="clientCountLabel" styleClass="info-value" text="0" />
+                                    <Label styleClass="info-unit" text="active clients" />
+                                 </HBox>
+                              </VBox>
+                              <Separator orientation="VERTICAL" />
+                              <VBox spacing="8" alignment="CENTER_LEFT">
+                                 <Label styleClass="info-label" text="Server Port" />
+                                 <Label styleClass="info-value" text="1099" />
+                              </VBox>
+                           </HBox>
+                        </VBox>
+                        
+                        <!-- Broadcast Section -->
+                        <VBox spacing="15" styleClass="info-card">
+                           <padding>
+                              <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                           </padding>
+                           <HBox alignment="CENTER_LEFT" spacing="10">
+                              <Label styleClass="section-title" text="📢 Broadcast Message" />
+                           </HBox>
+                           <Separator />
+                           <VBox spacing="12">
+                              <Label styleClass="input-label" text="Message to broadcast to all connected clients:" />
+                              <TextArea fx:id="broadcastTextArea" maxHeight="120.0" minHeight="120.0" prefHeight="120.0" promptText="Enter your message here..." styleClass="text-area-input" wrapText="true" />
+                              <HBox alignment="CENTER_RIGHT" spacing="10">
+                                 <Button fx:id="broadcastButton" disable="true" onAction="#handleBroadcast" styleClass="btn-primary" text="📤 Broadcast Message" />
+                              </HBox>
+                           </VBox>
+                        </VBox>
+                        
+                        <!-- Server Log Section -->
+                        <VBox spacing="15" styleClass="info-card">
+                           <padding>
+                              <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                           </padding>
+                           <HBox alignment="CENTER_LEFT" spacing="10">
+                              <Label styleClass="section-title" text="📋 Server Log" />
+                           </HBox>
+                           <Separator />
+                           <TextArea fx:id="logTextArea" editable="false" maxHeight="250.0" minHeight="250.0" prefHeight="250.0" styleClass="log-text-area" wrapText="true" />
+                        </VBox>
+                     </VBox>
+                  </ScrollPane>
+               </content>
+            </Tab>
+            <Tab text="👥 Users" onSelectionChanged="#handleUsersTabSelected">
+               <content>
+                  <VBox spacing="20" styleClass="content-container">
+                     <padding>
+                        <Insets bottom="30.0" left="40.0" right="40.0" top="30.0" />
+                     </padding>
+                     
+                     <!-- Users Header -->
+                     <HBox alignment="CENTER_LEFT" spacing="15" styleClass="users-header">
+                        <VBox spacing="5">
+                           <Label styleClass="section-title" text="👥 All Registered Users" />
+                           <Label styleClass="form-subtitle" text="View and manage all users in the database" />
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="refreshUsersButton" onAction="#handleRefreshUsers" styleClass="btn-primary" text="🔄 Refresh" />
+                     </HBox>
+                     
+                     <!-- Users Table -->
+                     <VBox spacing="0" styleClass="table-container" VBox.vgrow="ALWAYS">
+                        <TableView fx:id="usersTableView" styleClass="users-table" VBox.vgrow="ALWAYS">
+                           <columns>
+                              <TableColumn fx:id="userIdColumn" text="ID" prefWidth="60.0" styleClass="table-column" />
+                              <TableColumn fx:id="userNameColumn" text="Username" prefWidth="140.0" styleClass="table-column" />
+                              <TableColumn fx:id="phoneNumberColumn" text="Phone Number" prefWidth="140.0" styleClass="table-column" />
+                              <TableColumn fx:id="emailColumn" text="Email" prefWidth="200.0" styleClass="table-column" />
+                              <TableColumn fx:id="genderColumn" text="Gender" prefWidth="90.0" styleClass="table-column" />
+                              <TableColumn fx:id="countryColumn" text="Country" prefWidth="120.0" styleClass="table-column" />
+                              <TableColumn fx:id="dateOfBirthColumn" text="Date of Birth" prefWidth="130.0" styleClass="table-column" />
+                           </columns>
+                        </TableView>
+                     </VBox>
+                  </VBox>
+               </content>
+            </Tab>
+            <Tab text="👤 Admin Management" onSelectionChanged="#handleAdminTabSelected">
+               <content>
+                  <ScrollPane fitToWidth="true" styleClass="content-scroll">
+                     <VBox spacing="25" styleClass="content-container">
+                        <padding>
+                           <Insets bottom="30.0" left="40.0" right="40.0" top="30.0" />
+                        </padding>
+                        
+                        <!-- Admin Registration Section -->
+                        <VBox spacing="15" styleClass="info-card">
+                           <padding>
+                              <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                           </padding>
+                           <HBox alignment="CENTER_LEFT" spacing="10">
+                              <Label styleClass="section-title" text="➕ Add New Admin" />
+                           </HBox>
+                           <Separator />
+                           <VBox spacing="15">
+                              <HBox spacing="15">
+                                 <VBox spacing="8" HBox.hgrow="ALWAYS">
+                                    <Label styleClass="input-label" text="Phone Number" />
+                                    <TextField fx:id="adminPhoneField" styleClass="text-input" promptText="Enter phone number" />
+                                 </VBox>
+                                 <VBox spacing="8" HBox.hgrow="ALWAYS">
+                                    <Label styleClass="input-label" text="Username" />
+                                    <TextField fx:id="adminUsernameField" styleClass="text-input" promptText="Enter username" />
+                                 </VBox>
+                              </HBox>
+                              <HBox spacing="15">
+                                 <VBox spacing="8" HBox.hgrow="ALWAYS">
+                                    <Label styleClass="input-label" text="Email" />
+                                    <TextField fx:id="adminEmailField" styleClass="text-input" promptText="Enter email address" />
+                                 </VBox>
+                                 <VBox spacing="8" HBox.hgrow="ALWAYS">
+                                    <Label styleClass="input-label" text="Password" />
+                                    <PasswordField fx:id="adminPasswordField" styleClass="text-input" promptText="Enter password" />
+                                 </VBox>
+                              </HBox>
+                              <Label fx:id="adminErrorLabel" styleClass="error-label" text="" />
+                              <HBox alignment="CENTER_RIGHT" spacing="10">
+                                 <Button fx:id="registerAdminButton" onAction="#handleRegisterAdmin" styleClass="btn-primary" text="➕ Register Admin" />
+                              </HBox>
+                           </VBox>
+                        </VBox>
+                     </VBox>
+                  </ScrollPane>
+               </content>
+            </Tab>
+            <Tab text="📊 Statistics" onSelectionChanged="#handleStatisticsTabSelected">
+               <content>
+                  <ScrollPane fitToWidth="true" styleClass="content-scroll">
+                     <VBox spacing="25" styleClass="content-container">
+                        <padding>
+                           <Insets bottom="30.0" left="40.0" right="40.0" top="30.0" />
+                        </padding>
+                        
+                        <!-- Statistics Header -->
+                        <HBox alignment="CENTER_LEFT" spacing="15" styleClass="users-header">
+                           <VBox spacing="5">
+                              <Label styleClass="section-title" text="📊 User Statistics" />
+                              <Label styleClass="form-subtitle" text="Visual insights into user demographics and activity" />
+                           </VBox>
+                           <Region HBox.hgrow="ALWAYS" />
+                           <Button fx:id="refreshStatsButton" onAction="#handleRefreshStatistics" styleClass="btn-primary" text="🔄 Refresh" />
+                        </HBox>
+                        
+                        <!-- Statistics Cards Row 1 -->
+                        <HBox spacing="20" alignment="CENTER_LEFT">
+                           <!-- Gender Distribution -->
+                           <VBox spacing="15" styleClass="info-card" HBox.hgrow="ALWAYS">
+                              <padding>
+                                 <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                              </padding>
+                              <HBox alignment="CENTER_LEFT" spacing="10">
+                                 <Label styleClass="section-title" text="👥 Gender Distribution" />
+                              </HBox>
+                              <Separator />
+                              <PieChart fx:id="genderPieChart" styleClass="stat-chart" />
+                           </VBox>
+                           
+                           <!-- User Status -->
+                           <VBox spacing="15" styleClass="info-card" HBox.hgrow="ALWAYS">
+                              <padding>
+                                 <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                              </padding>
+                              <HBox alignment="CENTER_LEFT" spacing="10">
+                                 <Label styleClass="section-title" text="🟢 User Status" />
+                              </HBox>
+                              <Separator />
+                              <PieChart fx:id="statusPieChart" styleClass="stat-chart" />
+                           </VBox>
+                        </HBox>
+                        
+                        <!-- Countries Distribution -->
+                        <VBox spacing="15" styleClass="info-card">
+                           <padding>
+                              <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                           </padding>
+                           <HBox alignment="CENTER_LEFT" spacing="10">
+                              <Label styleClass="section-title" text="🌍 Countries Distribution (Top 10)" />
+                           </HBox>
+                           <Separator />
+                           <BarChart fx:id="countriesBarChart" styleClass="stat-bar-chart">
+                              <xAxis>
+                                 <CategoryAxis side="BOTTOM" />
+                              </xAxis>
+                              <yAxis>
+                                 <NumberAxis side="LEFT" />
+                              </yAxis>
+                           </BarChart>
+                        </VBox>
+                     </VBox>
+                  </ScrollPane>
+               </content>
+            </Tab>
+         </tabs>
+      </TabPane>
+   </center>
+</BorderPane>
+

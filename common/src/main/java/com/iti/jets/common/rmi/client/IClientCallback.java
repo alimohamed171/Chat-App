@@ -1,0 +1,25 @@
+package com.iti.jets.common.rmi.client;
+
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+
+/**
+ * Client callback interface for server-to-client communication
+ */
+public interface IClientCallback extends Remote {
+    /**
+     * Called by server to broadcast a message to the client
+     * @param message The message to broadcast
+     * @throws RemoteException if communication fails
+     */
+    void onBroadcastMessage(String message) throws RemoteException;
+    
+    /**
+     * Called by server to notify client that server is shutting down
+     * @param message The shutdown message
+     * @throws RemoteException if communication fails
+     */
+    void onServerShutdown(String message) throws RemoteException;
+}
+
+

@@ -1,5 +1,6 @@
 package com.iti.jets.client;
 
+import com.iti.jets.client.util.ClientCleanup;
 import com.iti.jets.client.service.UpdateStatusService;
 import com.iti.jets.client.util.ViewManager;
 import com.iti.jets.common.enums.UserStatus;
@@ -15,6 +16,11 @@ public class ClientMain extends Application {
     public void start(Stage stage) throws Exception {
         ViewManager.initialize(stage);
         ViewManager.getInstance().showRegister();  // Default screen
+
+        // Handle window close event to unregister client
+        stage.setOnCloseRequest(event -> {
+            ClientCleanup.unregisterClient();
+        });
     }
 
     @Override

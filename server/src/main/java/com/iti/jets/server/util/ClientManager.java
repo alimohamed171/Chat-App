@@ -1,0 +1,101 @@
+package com.iti.jets.server.util;
+
+import com.iti.jets.common.rmi.client.IClientCallback;
+
+import java.rmi.RemoteException;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+/**
+ * Manages connected clients and their callbacks
+ */
+public class ClientManager {
+    private static final ClientManager instance = new ClientManager();
+    private final ConcurrentHashMap<Integer, IClientCallback> clientCallbacks;
+    private final CopyOnWriteArrayList<IClientCallback> allCallbacks;
+
+    private ClientManager() {
+        this.clientCallbacks = new ConcurrentHashMap<>();
+        this.allCallbacks = new CopyOnWriteArrayList<>();
+    }
+
+    public static ClientManager getInstance() {
+        return instance;
+    }
+
+    /**
+     * Registers a client callback
+     * @param userId The user ID
+     * @param callback The client callback
+     */
+    public void registerClient(int userId, IClientCallback callback) {
+        clientCallbacks.put(userId, callback);
+        allCallbacks.add(callback);
+        System.out.println("Client registered: User ID " + userId + " | Total clients: " + allCallbacks.size());
+    }
+
+    /**
+     * Unregisters a client callback
+     * @param userId The user ID
+     */
+    public void unregisterClient(int userId) {
+        IClientCallback callback = clientCallbacks.remove(userId);
+        if (callback != null) {
+            allCallbacks.remove(callback);
+            System.out.println("Client unregistered: User ID " + userId + " | Total clients: " + allCallbacks.size());
+        }
+    }
+
+    /**
+     * Broadcasts a message to all connected clients
+     * @param message The message to broadcast
+     */
+    public void broadcastMessage(String message) {
+        System.out.println("Broadcasting message to " + allCallbacks.size() + " clients: " + message);
+        allCallbacks.removeIf(callback -> {
+            try {
+                callback.onBroadcastMessage(message);
+                return false; // Keep the callback
+            } catch (RemoteException e) {
+                System.err.println("Failed to send broadcast to client, removing: " + e.getMessage());
+                return true; // Remove the callback
+            }
+        });
+    }
+
+    /**
+     * Notifies all clients that the server is shutting down
+     * @param message The shutdown message
+     */
+    public void notifyServerShutdown(String message) {
+        System.out.println("Notifying " + allCallbacks.size() + " clients about server shutdown");
+        allCallbacks.forEach(callback -> {
+            try {
+                callback.onServerShutdown(message);
+            } catch (RemoteException e) {
+                System.err.println("Failed to notify client about shutdown: " + e.getMessage());
+            }
+        });
+        // Clear all callbacks after notification
+        clientCallbacks.clear();
+        allCallbacks.clear();
+    }
+
+    /**
+     * Gets the number of connected clients
+     * @return The number of connected clients
+     */
+    public int getConnectedClientCount() {
+        return allCallbacks.size();
+    }
+
+    /**
+     * Clears all registered clients
+     */
+    public void clearAll() {
+        clientCallbacks.clear();
+        allCallbacks.clear();
+    }
+}
+
+

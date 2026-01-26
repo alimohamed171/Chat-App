@@ -1,6 +1,12 @@
 package com.iti.jets.server.mapper;
 
 import com.iti.jets.common.enums.*;
+import com.iti.jets.common.enums.Countries;
+import com.iti.jets.common.enums.Gender;
+import com.iti.jets.common.enums.InvitationStatus;
+import com.iti.jets.common.enums.UserStatus;
+import com.iti.jets.server.model.dtos.AdminDTO;
+import com.iti.jets.server.model.entity.AdminEntity;
 import com.iti.jets.server.model.entity.ContactEntity;
 import com.iti.jets.server.model.entity.MessageEntity;
 import com.iti.jets.server.model.entity.UserEntity;
@@ -52,7 +58,6 @@ public class ResultSetMapper {
 
         contact.setCategory(rs.getString("category"));
 
-        // Set last message data (may be null)
         contact.setLastMessageContent(rs.getString("last_message_content"));
         Timestamp lastMessageTimestamp = rs.getTimestamp("last_message_time");
         if (lastMessageTimestamp != null) {
@@ -73,9 +78,9 @@ public class ResultSetMapper {
         contact.setOwnerId(rs.getInt("owner_id"));
         contact.setContactUserId(rs.getInt("contact_user_id"));
         contact.setBlocked(false);
-        if (rs.getString("invitation_status") != null) {
+        if(rs.getString("invitation_status") != null){
             contact.setInvitationStatus(InvitationStatus.valueOf(rs.getString("invitation_status").toUpperCase()));
-        } else {
+        }else{
             contact.setInvitationStatus(InvitationStatus.PENDING);
         }
         return contact;
@@ -96,5 +101,17 @@ public class ResultSetMapper {
         message.setMessageFormat(rs.getString("message_format"));
 
         return message;
+    }
+    public static AdminEntity toAdminEntity(ResultSet rs) throws SQLException {
+
+        AdminEntity admin = new AdminEntity();
+        admin.setUserId(rs.getInt("user_id"));
+        admin.setPhoneNumber(rs.getString("phone_number"));
+        admin.setPasswordHash(rs.getString("password_hash"));
+        admin.setUserName(rs.getString("user_name"));
+        admin.setEmail(rs.getString("email"));
+        admin.setFirst_time(rs.getBoolean("first_time"));
+
+        return admin;
     }
 }

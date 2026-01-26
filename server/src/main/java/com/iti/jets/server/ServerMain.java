@@ -1,19 +1,43 @@
 package com.iti.jets.server;
 
-import com.iti.jets.server.config.RmiConfig;
+import com.iti.jets.server.config.ServerDependencyContainer;
+import com.iti.jets.server.controller.AdminLoginController;
+import com.iti.jets.server.util.PasswordHasher;
+import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
 
-public class ServerMain {
-    public static void main(String[] args) {
+public class ServerMain extends Application {
+
+    @Override
+    public void start(Stage primaryStage) throws Exception {
+        showLoginScreen(primaryStage);
+    }
+
+    private void showLoginScreen(Stage primaryStage) {
         try {
-            RmiConfig rmiConfig = new RmiConfig();
-            rmiConfig.start();
-
-            System.out.println("Server is ready with Layered Architecture!");
-            Thread.currentThread().join();
-
-        } catch (InterruptedException e) {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/admin-login-view.fxml"));
+            Parent root = loader.load();
+            
+            AdminLoginController controller = loader.getController();
+            ServerDependencyContainer context = new ServerDependencyContainer();
+            controller.setAdminService(context.getAdminBusinessService());
+            controller.setStage(primaryStage);
+            
+            Scene scene = new Scene(root, 900, 600);
+            primaryStage.setTitle("Chat Server - Admin Login");
+            primaryStage.setScene(scene);
+            primaryStage.setResizable(false);
+            primaryStage.show();
+        } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Server is interrupted: " + e.getMessage());
+            System.err.println("Failed to load login screen: " + e.getMessage());
         }
+    }
+
+    public static void main(String[] args) {
+        launch(args);
     }
 }

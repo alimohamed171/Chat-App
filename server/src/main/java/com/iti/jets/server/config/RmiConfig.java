@@ -27,6 +27,17 @@ public final class RmiConfig {
 
     private Registry registry;
 
+    private final UserBusinessService userBusinessService;
+    private final ContactBusinessService contactBusinessService;
+    private final ChatBusinessService chatBusinessService;
+
+    public RmiConfig(UserBusinessService userBusinessService,
+                     ContactBusinessService contactBusinessService, ChatBusinessService chatBusinessService) {
+        this.chatBusinessService = chatBusinessService;
+        this.userBusinessService = userBusinessService;
+        this.contactBusinessService = contactBusinessService;
+    }
+
     /**
      * Starts the RMI registry and binds all remote services.
      */
@@ -56,15 +67,6 @@ public final class RmiConfig {
      * Binds all RMI services.
      */
     private void bindServices() throws Exception {
-        // DAOs
-        IUserDAO userDao = new UserDAO();
-        IContactDAO contactDao = new ContactDAO();
-        IChatDAO chatDao = new ChatDAO();
-
-        // Business Services
-        UserBusinessService userBusinessService = new UserBusinessService(userDao);
-        ContactBusinessService contactBusinessService = new ContactBusinessService(contactDao, userDao);
-        ChatBusinessService chatBusinessService = new ChatBusinessService(chatDao);
 
         // RMI Services
         UserService userService = new UserService(userBusinessService);
