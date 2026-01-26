@@ -70,6 +70,7 @@ public class ContactItemUtil {
         statusIndicator.setTranslateX(14);
         statusIndicator.setTranslateY(-8);
 
+        statusIndicator.setId("status-circle");
         container.getChildren().addAll(avatarNode, statusIndicator);
         return container;
     }

@@ -1,5 +1,6 @@
 package com.iti.jets.client.controller;
 
+import com.iti.jets.client.network.ClientCallBack;
 import com.iti.jets.client.service.ContactClientService;
 import com.iti.jets.client.service.MessageService;
 import com.iti.jets.client.service.ProfilePanelService;
@@ -294,6 +295,8 @@ public class ChatController {
         root.setPadding(new Insets(12));
         root.getStyleClass().add("contact-item");
 
+        root.setUserData(contact.getUser().getUserId());
+
         // Avatar with status indicator
         VBox avatarContainer = ContactItemUtil.createAvatarWithStatus(contact);
 
@@ -355,7 +358,7 @@ public class ChatController {
             );
         }
     }
-    
+
     /* ===================== ACTIONS ===================== */
     @FXML
     private void handleSendMessage() {
@@ -375,6 +378,8 @@ public class ChatController {
         EmptyStates.hideEmptyConversationState(messageList);
         messageService.addMessage(message, true);
         messageInput.clear();
+
+//        updateUserStatusUI(8, UserStatus.BUSY);
 
         // 3. Send to server via RMI
         messageService.performSendingMessage(message);
@@ -453,6 +458,7 @@ public class ChatController {
         row.getChildren().addAll(avatarNode, info, spacer, accept, reject);
         return row;
     }
+
     private void acceptRequest(IncomingFriendRequestDTO req) {
         try {
             contactClientService.acceptFriendRequest(req.getSenderId(), SessionManager.getCurrentUser().getUserId());
@@ -529,5 +535,34 @@ public class ChatController {
         );
 
         profilePanelService.hideProfilePanel();
+    }
+
+    public void updateUserStatusUI(int userId, UserStatus newStatus) {
+        // 1. Sync the data list
+        contacts.stream()
+                .filter(c -> c.getUser().getUserId() == userId)
+                .forEach(c -> c.getUser().setUserStatus(newStatus));
+
+        // 2. Find the HBox that has the matching phone number in its "UserData"
+        for (Node node : contactList.getChildren()) {
+            if (node instanceof HBox row) {
+                // Retrieve the "tag" we put in earlier
+                int retrievedUserId = (Integer) row.getUserData();
+
+                if (retrievedUserId == userId) {
+                    // We found the right house! Now find the circle inside.
+                    Circle circle = (Circle) row.lookup("#status-circle");
+                    if (circle != null) {
+                        circle.setFill(ChatStatusUtil.mapStatusToColor(newStatus));
+                    }
+
+                    // If this is the person the user is currently chatting with, update the header too
+                    if (selectedContact != null && selectedContact.getUser().getUserId() == userId) {
+                        ChatStatusUtil.updateChatHeaderStatus(chatHeaderStatus, selectedContact.getUser());
+                    }
+                    break;
+                }
+            }
+        }
     }
 }
