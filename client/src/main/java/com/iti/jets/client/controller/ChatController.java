@@ -1,6 +1,5 @@
 package com.iti.jets.client.controller;
 
-import com.iti.jets.client.network.ClientCallBack;
 import com.iti.jets.client.service.ContactClientService;
 import com.iti.jets.client.service.MessageService;
 import com.iti.jets.client.service.ProfilePanelService;
