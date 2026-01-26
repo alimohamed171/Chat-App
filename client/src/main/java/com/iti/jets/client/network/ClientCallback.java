@@ -32,7 +32,6 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
         return instance;
     }
 
-
     @Override
     public void onBroadcastMessage(String message) throws RemoteException {
         Platform.runLater(() -> {
@@ -79,4 +78,3 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
         });
     }
 }
-

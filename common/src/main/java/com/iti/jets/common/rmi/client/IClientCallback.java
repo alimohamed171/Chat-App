@@ -1,5 +1,7 @@
 package com.iti.jets.common.rmi.client;
 
+import com.iti.jets.common.enums.UserStatus;
+
 import java.rmi.Remote;
 import java.rmi.RemoteException;
 
