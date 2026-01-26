@@ -827,3 +827,66 @@
     -fx-min-width: 140px;
 }
 
+/* ===== CHART STYLES ===== */
+.stat-chart {
+    -fx-background-color: transparent;
+    -fx-pref-width: 400px;
+    -fx-pref-height: 300px;
+}
+
+.stat-bar-chart {
+    -fx-background-color: transparent;
+    -fx-pref-height: 400px;
+}
+
+.stat-chart .chart-pie-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-fill: #1a1a1a;
+}
+
+.stat-chart .chart-legend {
+    -fx-background-color: transparent;
+    -fx-padding: 10px;
+}
+
+.stat-chart .chart-legend-item {
+    -fx-text-fill: #1a1a1a;
+    -fx-font-size: 12px;
+}
+
+.stat-bar-chart .chart-bar {
+    -fx-bar-fill: #0ea5a4;
+}
+
+.stat-bar-chart .chart-bar:hover {
+    -fx-bar-fill: #0c8a89;
+}
+
+.stat-bar-chart .axis {
+    -fx-tick-label-fill: #6b7280;
+    -fx-font-size: 11px;
+}
+
+.stat-bar-chart .axis-label {
+    -fx-text-fill: #1a1a1a;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.stat-bar-chart .chart-title {
+    -fx-text-fill: #1a1a1a;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+/* Pie chart color scheme */
+.stat-chart .default-color0.chart-pie { -fx-pie-color: #0ea5a4; }
+.stat-chart .default-color1.chart-pie { -fx-pie-color: #22c55e; }
+.stat-chart .default-color2.chart-pie { -fx-pie-color: #f59e0b; }
+.stat-chart .default-color3.chart-pie { -fx-pie-color: #ef4444; }
+.stat-chart .default-color4.chart-pie { -fx-pie-color: #8b5cf6; }
+.stat-chart .default-color5.chart-pie { -fx-pie-color: #ec4899; }
+.stat-chart .default-color6.chart-pie { -fx-pie-color: #06b6d4; }
+.stat-chart .default-color7.chart-pie { -fx-pie-color: #84cc16; }
+

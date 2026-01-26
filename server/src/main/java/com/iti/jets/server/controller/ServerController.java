@@ -2,16 +2,23 @@ package com.iti.jets.server.controller;
 
 import com.iti.jets.server.config.RmiConfig;
 import com.iti.jets.server.config.ServerDependencyContainer;
-import com.iti.jets.server.dao.admin.AdminDAO;
-import com.iti.jets.server.dao.admin.IAdminDAO;
 import com.iti.jets.server.model.entity.UserEntity;
 import com.iti.jets.server.service.business.AdminBusinessService;
 import com.iti.jets.server.util.ClientManager;
+import com.iti.jets.common.dto.response.BaseResponse;
+import com.iti.jets.common.enums.Countries;
+import com.iti.jets.common.enums.Gender;
+import com.iti.jets.common.enums.UserStatus;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.chart.BarChart;
+import javafx.scene.chart.CategoryAxis;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.PieChart;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 
@@ -20,7 +27,9 @@ import java.rmi.registry.Registry;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ServerController {
 
@@ -75,6 +84,18 @@ public class ServerController {
     @FXML
     private Button refreshUsersButton;
 
+    @FXML
+    private PieChart genderPieChart;
+
+    @FXML
+    private PieChart statusPieChart;
+
+    @FXML
+    private BarChart<String, Number> countriesBarChart;
+
+    @FXML
+    private Button refreshStatsButton;
+
     private RmiConfig rmiConfig;
     private AdminBusinessService adminService;
     private boolean isServerRunning = false;
@@ -90,8 +111,26 @@ public class ServerController {
     @FXML
     public void initialize() {
         setupUsersTable();
+        setupCharts();
         updateClientCount();
         startClientCountUpdater();
+    }
+
+    private void setupCharts() {
+        // Setup Gender Pie Chart
+        genderPieChart.setTitle("");
+        genderPieChart.setLabelsVisible(true);
+        genderPieChart.setLegendVisible(true);
+        
+        // Setup Status Pie Chart
+        statusPieChart.setTitle("");
+        statusPieChart.setLabelsVisible(true);
+        statusPieChart.setLegendVisible(true);
+        
+        // Setup Countries Bar Chart
+        countriesBarChart.setTitle("");
+        countriesBarChart.setLegendVisible(false);
+        countriesBarChart.setAnimated(false);
     }
 
     public void setApplicationContext(ServerDependencyContainer context) {
@@ -135,6 +174,103 @@ public class ServerController {
     @FXML
     private void handleRefreshUsers() {
         loadUsers();
+    }
+
+    @FXML
+    private void handleStatisticsTabSelected() {
+        if (mainTabPane.getSelectionModel().getSelectedIndex() == 2) {
+            loadStatistics();
+        }
+    }
+
+    @FXML
+    private void handleRefreshStatistics() {
+        loadStatistics();
+    }
+
+    private void loadStatistics() {
+        if (adminService == null) {
+            log("Admin service not available. Cannot load statistics.");
+            return;
+        }
+
+        try {
+            // Load Gender Statistics
+            BaseResponse<HashMap<Gender, Integer>> genderResponse = adminService.getGenderStats();
+            if (genderResponse.isSuccess() && genderResponse.getData() != null) {
+                updateGenderChart(genderResponse.getData());
+            }
+
+            // Load Status Statistics
+            BaseResponse<HashMap<UserStatus, Integer>> statusResponse = adminService.getOnlineStats();
+            if (statusResponse.isSuccess() && statusResponse.getData() != null) {
+                updateStatusChart(statusResponse.getData());
+            }
+
+            // Load Countries Statistics
+            BaseResponse<HashMap<Countries, Integer>> countriesResponse = adminService.getCountriesStats();
+            if (countriesResponse.isSuccess() && countriesResponse.getData() != null) {
+                updateCountriesChart(countriesResponse.getData());
+            }
+
+            log("Statistics loaded successfully");
+        } catch (Exception e) {
+            log("Error loading statistics: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void updateGenderChart(HashMap<Gender, Integer> genderStats) {
+        Platform.runLater(() -> {
+            ObservableList<PieChart.Data> pieChartData = FXCollections.observableArrayList();
+            
+            for (Map.Entry<Gender, Integer> entry : genderStats.entrySet()) {
+                if (entry.getValue() > 0) {
+                    String label = entry.getKey().toString();
+                    pieChartData.add(new PieChart.Data(label, entry.getValue()));
+                }
+            }
+            
+            genderPieChart.setData(pieChartData);
+        });
+    }
+
+    private void updateStatusChart(HashMap<UserStatus, Integer> statusStats) {
+        Platform.runLater(() -> {
+            ObservableList<PieChart.Data> pieChartData = FXCollections.observableArrayList();
+            
+            for (Map.Entry<UserStatus, Integer> entry : statusStats.entrySet()) {
+                if (entry.getValue() > 0) {
+                    String label = entry.getKey().toString();
+                    pieChartData.add(new PieChart.Data(label, entry.getValue()));
+                }
+            }
+            
+            statusPieChart.setData(pieChartData);
+        });
+    }
+
+    private void updateCountriesChart(HashMap<Countries, Integer> countriesStats) {
+        Platform.runLater(() -> {
+            countriesBarChart.getData().clear();
+            
+            XYChart.Series<String, Number> series = new XYChart.Series<>();
+            
+            // Sort by count and take top 10 countries
+            countriesStats.entrySet().stream()
+                .filter(entry -> entry.getValue() > 0)
+                .sorted((e1, e2) -> e2.getValue().compareTo(e1.getValue()))
+                .limit(10)
+                .forEach(entry -> {
+                    String countryName = entry.getKey().toString();
+                    if (countryName.length() > 15) {
+                        countryName = countryName.substring(0, 12) + "...";
+                    }
+                    series.getData().add(new XYChart.Data<>(countryName, entry.getValue()));
+                });
+            
+            countriesBarChart.getData().add(series);
+        });
     }
 
     private void loadUsers() {

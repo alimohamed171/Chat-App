@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.Font?>
@@ -131,6 +132,73 @@
                         </TableView>
                      </VBox>
                   </VBox>
+               </content>
+            </Tab>
+            <Tab text="📊 Statistics" onSelectionChanged="#handleStatisticsTabSelected">
+               <content>
+                  <ScrollPane fitToWidth="true" styleClass="content-scroll">
+                     <VBox spacing="25" styleClass="content-container">
+                        <padding>
+                           <Insets bottom="30.0" left="40.0" right="40.0" top="30.0" />
+                        </padding>
+                        
+                        <!-- Statistics Header -->
+                        <HBox alignment="CENTER_LEFT" spacing="15" styleClass="users-header">
+                           <VBox spacing="5">
+                              <Label styleClass="section-title" text="📊 User Statistics" />
+                              <Label styleClass="form-subtitle" text="Visual insights into user demographics and activity" />
+                           </VBox>
+                           <Region HBox.hgrow="ALWAYS" />
+                           <Button fx:id="refreshStatsButton" onAction="#handleRefreshStatistics" styleClass="btn-primary" text="🔄 Refresh" />
+                        </HBox>
+                        
+                        <!-- Statistics Cards Row 1 -->
+                        <HBox spacing="20" alignment="CENTER_LEFT">
+                           <!-- Gender Distribution -->
+                           <VBox spacing="15" styleClass="info-card" HBox.hgrow="ALWAYS">
+                              <padding>
+                                 <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                              </padding>
+                              <HBox alignment="CENTER_LEFT" spacing="10">
+                                 <Label styleClass="section-title" text="👥 Gender Distribution" />
+                              </HBox>
+                              <Separator />
+                              <PieChart fx:id="genderPieChart" styleClass="stat-chart" />
+                           </VBox>
+                           
+                           <!-- User Status -->
+                           <VBox spacing="15" styleClass="info-card" HBox.hgrow="ALWAYS">
+                              <padding>
+                                 <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                              </padding>
+                              <HBox alignment="CENTER_LEFT" spacing="10">
+                                 <Label styleClass="section-title" text="🟢 User Status" />
+                              </HBox>
+                              <Separator />
+                              <PieChart fx:id="statusPieChart" styleClass="stat-chart" />
+                           </VBox>
+                        </HBox>
+                        
+                        <!-- Countries Distribution -->
+                        <VBox spacing="15" styleClass="info-card">
+                           <padding>
+                              <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                           </padding>
+                           <HBox alignment="CENTER_LEFT" spacing="10">
+                              <Label styleClass="section-title" text="🌍 Countries Distribution (Top 10)" />
+                           </HBox>
+                           <Separator />
+                           <BarChart fx:id="countriesBarChart" styleClass="stat-bar-chart">
+                              <xAxis>
+                                 <CategoryAxis side="BOTTOM" />
+                              </xAxis>
+                              <yAxis>
+                                 <NumberAxis side="LEFT" />
+                              </yAxis>
+                           </BarChart>
+                        </VBox>
+                     </VBox>
+                  </ScrollPane>
                </content>
             </Tab>
          </tabs>

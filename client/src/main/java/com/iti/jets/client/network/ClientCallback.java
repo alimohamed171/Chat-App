@@ -24,8 +24,7 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
             try {
                 instance = new ClientCallback();
             } catch (RemoteException e) {
-                e.printStackTrace(); // Log the exception
-                throw e; // Rethrow to propagate the error
+                e.printStackTrace();
             }
         }
         return instance;
@@ -51,11 +50,12 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                 "Server Shutdown",
                 message + "\n\nThe application will now close."
             );
-            // Close the application after showing the alert
-            new Thread(() -> {
 
+
+            new Thread(() -> {
+                try {
+                    Thread.sleep(2000);
                     Platform.runLater(() -> {
-                        // Close all windows
                         javafx.stage.Stage stage =
                                 (javafx.stage.Stage) javafx.stage.Window.getWindows().get(0);
                         if (stage != null) {
@@ -64,7 +64,13 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                         Platform.exit();
                         System.exit(0);
                     });
-
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    Platform.runLater(() -> {
+                        Platform.exit();
+                        System.exit(0);
+                    });
+                }
             }).start();
         });
     }
