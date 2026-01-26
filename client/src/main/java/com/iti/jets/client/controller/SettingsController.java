@@ -49,8 +49,8 @@ public class SettingsController {
         }else{
             settingsAvatarImage.setVisible(true);
             settingsAvatar.setVisible(false);
-
-            Image image = new Image(SessionManager.getCurrentUser().getProfilePicturePath());
+            File file = new File(SessionManager.getCurrentUser().getProfilePicturePath());
+            Image image = new Image(file.toURI().toString());
             settingsAvatarImage.setImage(image);
         }
         displayNameField.setText(SessionManager.getCurrentUser().getUserName());

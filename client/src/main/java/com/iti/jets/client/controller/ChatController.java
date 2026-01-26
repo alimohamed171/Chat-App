@@ -1,5 +1,6 @@
 package com.iti.jets.client.controller;
 
+import com.iti.jets.client.network.ClientCallBack;
 import com.iti.jets.client.service.ContactClientService;
 import com.iti.jets.client.service.MessageService;
 import com.iti.jets.client.service.ProfilePanelService;
@@ -12,12 +13,12 @@ import com.iti.jets.common.dto.response.ChatContactDTO;
 import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
 import com.iti.jets.common.enums.MessageType;
 import com.iti.jets.common.enums.UserStatus;
+import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
@@ -44,6 +45,9 @@ public class ChatController {
     private HBox chatHeader;
     @FXML
     private HBox chatBottom;
+
+    @FXML
+    private Button sendMessageButton;
 
     @FXML
     private ScrollPane messageScrollPane;
@@ -99,14 +103,26 @@ public class ChatController {
 
     private ChatContactDTO selectedContact;
     private int selectedChatId;
-    private VBox emptyConversationState;
 
     @FXML
     private void initialize() {
         configureStatusMenu();
         setupUserDataBinding();
         setupSearch();
+        setupSendButton();
+        setupMessageInputKeyHandling();
         showContacts();
+    }
+
+    /* ===================== Setup Configurations ===================== */
+    private void configureStatusMenu() {
+        bindStatus("Available", Color.GREEN);
+        bindStatus("Busy", Color.RED);
+        bindStatus("Away", Color.ORANGE);
+        bindStatus("Appear Offline", Color.GRAY);
+
+        bindMenuAction("Settings", this::handleOpenSettings);
+        bindMenuAction("Sign Out", this::handleLogout);
     }
 
     private void setupUserDataBinding() {
@@ -119,6 +135,41 @@ public class ChatController {
 
         // Load initial data
         loadCurrentUserData();
+    }
+
+    private void setupSearch() {
+        searchBox.textProperty().addListener((obs, oldText, newText) -> {
+            if (showingRequests) return; // disable search for friend requests
+
+            filterContacts(newText);
+        });
+    }
+
+    private void setupSendButton() {
+        sendMessageButton.disableProperty().bind(
+                Bindings.createBooleanBinding(
+                        () -> messageInput.getText().trim().isEmpty(),
+                        messageInput.textProperty()
+                )
+        );
+    }
+
+    private void setupMessageInputKeyHandling() {
+        messageInput.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
+
+            if (event.getCode() == javafx.scene.input.KeyCode.ENTER) {
+
+                if (event.isShiftDown()) {
+                    // SHIFT + ENTER → new line (default behavior)
+                    messageInput.appendText("\n");
+                    return;
+                }
+
+                // ENTER only → send message
+                event.consume(); // stop newline from being added
+                handleSendMessage();
+            }
+        });
     }
 
     private void loadCurrentUserData() {
@@ -156,16 +207,6 @@ public class ChatController {
         requestsTabButton.getStyleClass().setAll("tab-active");
 
         loadFriendRequests();
-    }
-
-    private void configureStatusMenu() {
-        bindStatus("Available", Color.GREEN);
-        bindStatus("Busy", Color.RED);
-        bindStatus("Away", Color.ORANGE);
-        bindStatus("Appear Offline", Color.GRAY);
-
-        bindMenuAction("Settings", this::handleOpenSettings);
-        bindMenuAction("Sign Out", this::handleLogout);
     }
 
     private void handleOpenSettings() {
@@ -251,6 +292,8 @@ public class ChatController {
         root.setPadding(new Insets(12));
         root.getStyleClass().add("contact-item");
 
+        root.setUserData(contact.getUser().getUserId());
+
         // Avatar with status indicator
         VBox avatarContainer = ContactItemUtil.createAvatarWithStatus(contact);
 
@@ -285,14 +328,6 @@ public class ChatController {
 
 
     /* ========================= SEARCH BAR ============================*/
-    private void setupSearch() {
-        searchBox.textProperty().addListener((obs, oldText, newText) -> {
-            if (showingRequests) return; // disable search for friend requests
-
-            filterContacts(newText);
-        });
-    }
-
     private void filterContacts(String keyword) {
         contactList.getChildren().clear();
 
@@ -320,7 +355,7 @@ public class ChatController {
             );
         }
     }
-    
+
     /* ===================== ACTIONS ===================== */
     @FXML
     private void handleSendMessage() {
@@ -340,6 +375,8 @@ public class ChatController {
         EmptyStates.hideEmptyConversationState(messageList);
         messageService.addMessage(message, true);
         messageInput.clear();
+
+//        updateUserStatusUI(8, UserStatus.BUSY);
 
         // 3. Send to server via RMI
         messageService.performSendingMessage(message);
@@ -419,6 +456,7 @@ public class ChatController {
         row.getChildren().addAll(avatarNode, info, spacer, accept, reject);
         return row;
     }
+
     private void acceptRequest(IncomingFriendRequestDTO req) {
         try {
             contactClientService.acceptFriendRequest(req.getSenderId(), SessionManager.getCurrentUser().getUserId());
@@ -495,5 +533,34 @@ public class ChatController {
         );
 
         profilePanelService.hideProfilePanel();
+    }
+
+    public void updateUserStatusUI(int userId, UserStatus newStatus) {
+        // 1. Sync the data list
+        contacts.stream()
+                .filter(c -> c.getUser().getUserId() == userId)
+                .forEach(c -> c.getUser().setUserStatus(newStatus));
+
+        // 2. Find the HBox that has the matching phone number in its "UserData"
+        for (Node node : contactList.getChildren()) {
+            if (node instanceof HBox row) {
+                // Retrieve the "tag" we put in earlier
+                int retrievedUserId = (Integer) row.getUserData();
+
+                if (retrievedUserId == userId) {
+                    // We found the right house! Now find the circle inside.
+                    Circle circle = (Circle) row.lookup("#status-circle");
+                    if (circle != null) {
+                        circle.setFill(ChatStatusUtil.mapStatusToColor(newStatus));
+                    }
+
+                    // If this is the person the user is currently chatting with, update the header too
+                    if (selectedContact != null && selectedContact.getUser().getUserId() == userId) {
+                        ChatStatusUtil.updateChatHeaderStatus(chatHeaderStatus, selectedContact.getUser());
+                    }
+                    break;
+                }
+            }
+        }
     }
 }

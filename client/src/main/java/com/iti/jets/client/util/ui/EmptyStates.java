@@ -6,6 +6,7 @@ import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
@@ -129,10 +130,9 @@ public final class EmptyStates {
         emptyConversationState.setPadding(new Insets(80, 40, 80, 40));
 
         // Avatar
-        Label avatar = new Label(contact.getUser().getUserName().substring(0, 1).toUpperCase());
-        avatar.getStyleClass().add("avatar-large");
-        avatar.setMinSize(80, 80);
-        avatar.setAlignment(Pos.CENTER);
+        Node avatar = ProfilePicUtil.createAvatar(
+                contact.getUser().getUserName(),
+                contact.getUser().getProfilePicturePath(), 80);
         avatar.getStyleClass().add("empty-avatar");
 
         // Name
