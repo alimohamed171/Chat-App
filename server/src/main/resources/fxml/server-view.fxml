@@ -134,6 +134,54 @@
                   </VBox>
                </content>
             </Tab>
+            <Tab text="👤 Admin Management" onSelectionChanged="#handleAdminTabSelected">
+               <content>
+                  <ScrollPane fitToWidth="true" styleClass="content-scroll">
+                     <VBox spacing="25" styleClass="content-container">
+                        <padding>
+                           <Insets bottom="30.0" left="40.0" right="40.0" top="30.0" />
+                        </padding>
+                        
+                        <!-- Admin Registration Section -->
+                        <VBox spacing="15" styleClass="info-card">
+                           <padding>
+                              <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                           </padding>
+                           <HBox alignment="CENTER_LEFT" spacing="10">
+                              <Label styleClass="section-title" text="➕ Add New Admin" />
+                           </HBox>
+                           <Separator />
+                           <VBox spacing="15">
+                              <HBox spacing="15">
+                                 <VBox spacing="8" HBox.hgrow="ALWAYS">
+                                    <Label styleClass="input-label" text="Phone Number" />
+                                    <TextField fx:id="adminPhoneField" styleClass="text-input" promptText="Enter phone number" />
+                                 </VBox>
+                                 <VBox spacing="8" HBox.hgrow="ALWAYS">
+                                    <Label styleClass="input-label" text="Username" />
+                                    <TextField fx:id="adminUsernameField" styleClass="text-input" promptText="Enter username" />
+                                 </VBox>
+                              </HBox>
+                              <HBox spacing="15">
+                                 <VBox spacing="8" HBox.hgrow="ALWAYS">
+                                    <Label styleClass="input-label" text="Email" />
+                                    <TextField fx:id="adminEmailField" styleClass="text-input" promptText="Enter email address" />
+                                 </VBox>
+                                 <VBox spacing="8" HBox.hgrow="ALWAYS">
+                                    <Label styleClass="input-label" text="Password" />
+                                    <PasswordField fx:id="adminPasswordField" styleClass="text-input" promptText="Enter password" />
+                                 </VBox>
+                              </HBox>
+                              <Label fx:id="adminErrorLabel" styleClass="error-label" text="" />
+                              <HBox alignment="CENTER_RIGHT" spacing="10">
+                                 <Button fx:id="registerAdminButton" onAction="#handleRegisterAdmin" styleClass="btn-primary" text="➕ Register Admin" />
+                              </HBox>
+                           </VBox>
+                        </VBox>
+                     </VBox>
+                  </ScrollPane>
+               </content>
+            </Tab>
             <Tab text="📊 Statistics" onSelectionChanged="#handleStatisticsTabSelected">
                <content>
                   <ScrollPane fitToWidth="true" styleClass="content-scroll">

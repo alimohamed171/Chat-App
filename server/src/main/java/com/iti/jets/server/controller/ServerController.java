@@ -15,8 +15,6 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.chart.BarChart;
-import javafx.scene.chart.CategoryAxis;
-import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.PieChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.*;
@@ -95,6 +93,24 @@ public class ServerController {
 
     @FXML
     private Button refreshStatsButton;
+
+    @FXML
+    private TextField adminPhoneField;
+
+    @FXML
+    private TextField adminUsernameField;
+
+    @FXML
+    private TextField adminEmailField;
+
+    @FXML
+    private PasswordField adminPasswordField;
+
+    @FXML
+    private Button registerAdminButton;
+
+    @FXML
+    private Label adminErrorLabel;
 
     private RmiConfig rmiConfig;
     private AdminBusinessService adminService;
@@ -177,10 +193,97 @@ public class ServerController {
     }
 
     @FXML
-    private void handleStatisticsTabSelected() {
+    private void handleAdminTabSelected() {
         if (mainTabPane.getSelectionModel().getSelectedIndex() == 2) {
+            clearAdminForm();
+        }
+    }
+
+    @FXML
+    private void handleStatisticsTabSelected() {
+        if (mainTabPane.getSelectionModel().getSelectedIndex() == 3) {
             loadStatistics();
         }
+    }
+
+    @FXML
+    private void handleRegisterAdmin() {
+        adminErrorLabel.setText("");
+        
+        String phone = adminPhoneField.getText().trim();
+        String username = adminUsernameField.getText().trim();
+        String email = adminEmailField.getText().trim();
+        String password = adminPasswordField.getText();
+
+        if (phone.isEmpty()) {
+            adminErrorLabel.setText("Phone number is required");
+            return;
+        }
+
+        if (username.isEmpty()) {
+            adminErrorLabel.setText("Username is required");
+            return;
+        }
+
+        if (email.isEmpty()) {
+            adminErrorLabel.setText("Email is required");
+            return;
+        }
+
+        if (password.isEmpty()) {
+            adminErrorLabel.setText("Password is required");
+            return;
+        }
+
+        if (password.length() < 6) {
+            adminErrorLabel.setText("Password must be at least 6 characters");
+            return;
+        }
+
+        if (adminService == null) {
+            adminErrorLabel.setText("Admin service not available");
+            return;
+        }
+
+        try {
+            com.iti.jets.server.model.dtos.AdminRegisterRequestDTO request = 
+                new com.iti.jets.server.model.dtos.AdminRegisterRequestDTO(phone, username, password, email);
+            
+            BaseResponse<com.iti.jets.server.model.dtos.AdminDTO> response = adminService.registerAdminLogic(request);
+
+            if (response.isSuccess()) {
+                log("Admin registered successfully: " + username);
+                clearAdminForm();
+                adminErrorLabel.setText("");
+                // Show success message
+                Platform.runLater(() -> {
+                    javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
+                        javafx.scene.control.Alert.AlertType.INFORMATION
+                    );
+                    alert.setTitle("Success");
+                    alert.setHeaderText("Admin Registered");
+                    alert.setContentText("Admin " + username + " has been registered successfully!");
+                    alert.showAndWait();
+                });
+            } else {
+                adminErrorLabel.setText(response.getMessage());
+                log("Failed to register admin: " + response.getMessage());
+            }
+        } catch (Exception e) {
+            adminErrorLabel.setText("Error: " + e.getMessage());
+            log("Error registering admin: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void clearAdminForm() {
+        Platform.runLater(() -> {
+            adminPhoneField.clear();
+            adminUsernameField.clear();
+            adminEmailField.clear();
+            adminPasswordField.clear();
+            adminErrorLabel.setText("");
+        });
     }
 
     @FXML
