@@ -105,6 +105,16 @@ CREATE TABLE server_announcements (
     FOREIGN KEY (admin_id) REFERENCES users(user_id)
 );
 
+CREATE TABLE admins
+(
+    user_id       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    phone_number  VARCHAR(15)  NOT NULL UNIQUE,
+    user_name     VARCHAR(100) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    email         VARCHAR(255) UNIQUE,
+    first_time    BOOLEAN      NOT NULL DEFAULT TRUE
+);
+
 -- INDEXES
 
 -- contacts
