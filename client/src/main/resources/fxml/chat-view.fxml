@@ -77,7 +77,7 @@
                 <TextField fx:id="searchBox" promptText="Search contacts..." styleClass="search-input" />
                 <HBox prefHeight="100.0" prefWidth="200.0" spacing="15.0">
                     <children>
-                        <Button fx:id="addContactsButton" mnemonicParsing="false" onAction="#HandleAddContact" prefHeight="30.0" prefWidth="158.0" styleClass="add-contacts-button" text="+   Add Contacts">
+                        <Button fx:id="addContactsButton" mnemonicParsing="false" onAction="#handleAddContact" prefHeight="30.0" prefWidth="158.0" styleClass="add-contacts-button" text="+   Add Contacts">
                             <HBox.margin>
                                 <Insets top="10.0" />
                             </HBox.margin>

@@ -25,7 +25,6 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 
-import java.io.IOException;
 import java.rmi.RemoteException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -110,9 +109,21 @@ public class ChatController {
     @FXML
     private void initialize() {
         configureStatusMenu();
-        loadCurrentUserData();
+        setupUserDataBinding();
         setupSearch();
         showContacts();
+    }
+
+    private void setupUserDataBinding() {
+        // Listen for changes to current user
+        SessionManager.currentUserProperty().addListener((obs, oldUser, newUser) -> {
+            if (newUser != null) {
+                loadCurrentUserData();
+            }
+        });
+
+        // Load initial data
+        loadCurrentUserData();
     }
 
     private void loadCurrentUserData() {
@@ -210,7 +221,7 @@ public class ChatController {
 
             if (!response.isSuccess() || response.getData() == null) {
                 EmptyStates.showEmptyState(contactList, messageList, chatHeader, chatBottom, chatHeaderName,
-                        chatHeaderStatus, e -> HandleAddContact());
+                        chatHeaderStatus, e -> handleAddContact());
                 return;
             }
 
@@ -218,7 +229,7 @@ public class ChatController {
 
             if (contacts.isEmpty()) {
                 EmptyStates.showEmptyState(contactList, messageList, chatHeader, chatBottom, chatHeaderName,
-                        chatHeaderStatus, e -> HandleAddContact());
+                        chatHeaderStatus, e -> handleAddContact());
             } else {
                 refreshContactListUI();
                 selectContact(contacts.getFirst());
@@ -259,7 +270,6 @@ public class ChatController {
 
         return root;
     }
-
 
     private void selectContact(ChatContactDTO contact) {
         if (contact == null) {
@@ -343,6 +353,7 @@ public class ChatController {
     @FXML
     private void handleLogout() {
         try {
+            updateStatusService.updateStatus(UserStatus.OFFLINE);
             ViewManager.getInstance().showLogin();
         } catch (Exception e) {
             e.printStackTrace();
@@ -350,7 +361,7 @@ public class ChatController {
     }
 
     @FXML
-    private void HandleAddContact() {
+    private void handleAddContact() {
         try {
             PopupWindowFactory.showPopUpWindow("Add New Contacts", "/fxml/add-contact-view.fxml");
         } catch (RuntimeException e) {

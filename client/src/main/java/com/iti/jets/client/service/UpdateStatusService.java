@@ -20,6 +20,8 @@ public class UpdateStatusService {
             BaseResponse<Void> response = RmiManager.getInstance().getUserService().updateStatus(request);
             if (!response.isSuccess()) {
                 AlertFactory.showError(response.getMessage());
+            }else{
+                SessionManager.getCurrentUser().setUserStatus(status);
             }
         }catch(Exception e)
         {

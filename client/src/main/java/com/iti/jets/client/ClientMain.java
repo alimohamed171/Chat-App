@@ -1,6 +1,8 @@
 package com.iti.jets.client;
 
+import com.iti.jets.client.service.UpdateStatusService;
 import com.iti.jets.client.util.ViewManager;
+import com.iti.jets.common.enums.UserStatus;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -13,6 +15,13 @@ public class ClientMain extends Application {
     public void start(Stage stage) throws Exception {
         ViewManager.initialize(stage);
         ViewManager.getInstance().showRegister();  // Default screen
+    }
+
+    @Override
+    public void stop() throws Exception {
+        UpdateStatusService updateStatusService = new UpdateStatusService();
+        updateStatusService.updateStatus(UserStatus.OFFLINE);
+        super.stop();
     }
 
     public static void main(String[] args) {
