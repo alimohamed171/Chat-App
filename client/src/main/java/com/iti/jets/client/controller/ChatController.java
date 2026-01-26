@@ -83,8 +83,6 @@ public class ChatController {
     @FXML
     private Button requestsTabButton;
     @FXML
-    private ImageView userAvatarImage;
-    @FXML
     private Label userNameLabel;
 
     @FXML

@@ -68,7 +68,7 @@ public class SettingsController {
         File selectedFile = fileChooser.showOpenDialog(displayNameField.getScene().getWindow());
         if (selectedFile != null) {
             try {
-                profilePicturePath = selectedFile.toURI().toString();
+                profilePicturePath = selectedFile.getAbsolutePath();
 
                 Image image = new Image(selectedFile.toURI().toString());
                 settingsAvatar.setVisible(false);

@@ -26,7 +26,7 @@ import java.util.UUID;
 public class UserBusinessService {
 
     private final IUserDAO userDAO;
-    private static final String UPLOAD_DIR = "server/uploads/profile_pics";
+    private static final String UPLOAD_DIR = "server/src/main/resources/uploads/profile_pics";
 
     public UserBusinessService(IUserDAO userDAO) {
         this.userDAO = userDAO;
@@ -211,7 +211,7 @@ public class UserBusinessService {
                 }
             }
 
-            return UPLOAD_DIR + "/" + newFileName;
+            return destFile.getAbsolutePath();
         } catch (Exception e) {
             e.printStackTrace();
             return "Error: Upload failed";
