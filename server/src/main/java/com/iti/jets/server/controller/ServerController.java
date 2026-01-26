@@ -2,6 +2,8 @@ package com.iti.jets.server.controller;
 
 import com.iti.jets.server.config.RmiConfig;
 import com.iti.jets.server.config.ServerDependencyContainer;
+import com.iti.jets.server.model.dtos.AdminDTO;
+import com.iti.jets.server.model.dtos.AdminRegisterRequestDTO;
 import com.iti.jets.server.model.entity.UserEntity;
 import com.iti.jets.server.service.business.AdminBusinessService;
 import com.iti.jets.server.util.ClientManager;
@@ -240,16 +242,16 @@ public class ServerController {
             return;
         }
 
-        if (adminService == null) {
+        if (!isServerRunning) {
             adminErrorLabel.setText("Admin service not available");
             return;
         }
 
         try {
-            com.iti.jets.server.model.dtos.AdminRegisterRequestDTO request = 
-                new com.iti.jets.server.model.dtos.AdminRegisterRequestDTO(phone, username, password, email);
+            AdminRegisterRequestDTO request =
+                new AdminRegisterRequestDTO(phone, username, password, email);
             
-            BaseResponse<com.iti.jets.server.model.dtos.AdminDTO> response = adminService.registerAdminLogic(request);
+            BaseResponse<AdminDTO> response = adminService.registerAdminLogic(request);
 
             if (response.isSuccess()) {
                 log("Admin registered successfully: " + username);
@@ -292,7 +294,7 @@ public class ServerController {
     }
 
     private void loadStatistics() {
-        if (adminService == null) {
+        if (!isServerRunning) {
             log("Admin service not available. Cannot load statistics.");
             return;
         }
@@ -426,16 +428,8 @@ public class ServerController {
                     log("Error unbinding services: " + e.getMessage());
                 }
                 
-                // Clear client manager
                 ClientManager.getInstance().clearAll();
-                
-                // Stop the RMI config
-                if (rmiConfig != null) {
-                    rmiConfig = null;
-                }
-                
                 isServerRunning = false;
-                adminService = null;
                 updateUIForServerState(false);
                 log("Server stopped. All clients have been notified.");
             }
@@ -453,7 +447,7 @@ public class ServerController {
             return;
         }
 
-        if (adminService == null) {
+        if (!isServerRunning) {
             log("Server is not running. Cannot broadcast message.");
             return;
         }
@@ -489,7 +483,7 @@ public class ServerController {
     }
 
     private void updateClientCount() {
-        if (adminService != null && isServerRunning) {
+        if (isServerRunning) {
             try {
                 int count = adminService.getConnectedClientCount();
                 Platform.runLater(() -> clientCountLabel.setText(String.valueOf(count)));

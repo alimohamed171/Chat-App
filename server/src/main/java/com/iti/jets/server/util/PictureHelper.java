@@ -11,7 +11,7 @@ public class PictureHelper {
     private static final String UPLOAD_DIR = "server/src/main/resources/uploads/profile_pics";
 
 
-    private String uploadProfilePicture(File file) {
+    public static String uploadProfilePicture(File file) {
 
         if (file == null) return null;
 

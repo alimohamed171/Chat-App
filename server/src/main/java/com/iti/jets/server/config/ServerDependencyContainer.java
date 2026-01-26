@@ -2,11 +2,14 @@ package com.iti.jets.server.config;
 
 import com.iti.jets.server.dao.admin.AdminDAO;
 import com.iti.jets.server.dao.admin.IAdminDAO;
+import com.iti.jets.server.dao.chat.ChatDAO;
+import com.iti.jets.server.dao.chat.IChatDAO;
 import com.iti.jets.server.dao.contact.ContactDAO;
 import com.iti.jets.server.dao.contact.IContactDAO;
 import com.iti.jets.server.dao.user.IUserDAO;
 import com.iti.jets.server.dao.user.UserDAO;
 import com.iti.jets.server.service.business.AdminBusinessService;
+import com.iti.jets.server.service.business.ChatBusinessService;
 import com.iti.jets.server.service.business.ContactBusinessService;
 import com.iti.jets.server.service.business.UserBusinessService;
 
@@ -33,7 +36,7 @@ public final class ServerDependencyContainer {
 
         // Business
         userBusinessService = new UserBusinessService(userDAO);
-        contactBusinessService = new ContactBusinessService(contactDAO);
+        contactBusinessService = new ContactBusinessService(contactDAO,userDAO);
         adminBusinessService = new AdminBusinessService(adminDAO);
         chatBusinessService = new ChatBusinessService(chatDAO);
 
