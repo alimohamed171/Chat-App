@@ -4,6 +4,7 @@ import com.iti.jets.client.service.ContactClientService;
 import com.iti.jets.client.service.MessageService;
 import com.iti.jets.client.service.ProfilePanelService;
 import com.iti.jets.client.service.UpdateStatusService;
+import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.PopupWindowFactory;
 import com.iti.jets.client.util.SessionManager;
 import com.iti.jets.client.util.ViewManager;
@@ -24,6 +25,7 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 
+import java.io.IOException;
 import java.rmi.RemoteException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -156,8 +158,17 @@ public class ChatController {
         bindStatus("Away", Color.ORANGE);
         bindStatus("Appear Offline", Color.GRAY);
 
-        bindMenuAction("Settings", () -> System.out.println("Open Settings"));
+        bindMenuAction("Settings", this::handleOpenSettings);
         bindMenuAction("Sign Out", this::handleLogout);
+    }
+
+    private void handleOpenSettings() {
+        try {
+            PopupWindowFactory.showPopUpWindow("Settings", "/fxml/settings-view.fxml");
+        } catch (RuntimeException e) {
+            AlertFactory.showError("Failed to open Settings: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     private void bindStatus(String text, Color color) {

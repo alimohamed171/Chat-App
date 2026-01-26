@@ -4,6 +4,7 @@ import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.request.LoginRequestDTO;
 import com.iti.jets.common.dto.request.RegisterRequestDTO;
 import com.iti.jets.common.dto.request.UpdateStatusRequestDTO;
+import com.iti.jets.common.dto.request.UpdateUserDataRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.rmi.server.IUserService;
@@ -46,6 +47,16 @@ public class UserService extends UnicastRemoteObject implements IUserService {
     public BaseResponse<Void> updateStatus(UpdateStatusRequestDTO request) throws RemoteException {
         try{
             return userBusinessService.updateStatusLogic(request);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseFactory.failureResponse("Server Internal Error");
+        }
+    }
+
+    @Override
+    public BaseResponse<Void> updateUserData(UpdateUserDataRequestDTO request) throws RemoteException{
+        try{
+            return userBusinessService.updateUserDataLogic(request);
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseFactory.failureResponse("Server Internal Error");

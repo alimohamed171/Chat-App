@@ -22,7 +22,7 @@
 
     <!-- Left Sidebar -->
     <left>
-        <VBox prefWidth="320" styleClass="sidebar">
+        <VBox prefWidth="320" spacing="5.0" styleClass="sidebar">
             <!-- User Header -->
             <HBox alignment="CENTER_LEFT" prefHeight="50.0" prefWidth="320.0" spacing="12" styleClass="sidebar-header">
                 <padding>
@@ -97,7 +97,7 @@
                 </HBox>
             </VBox>
             <!-- Tabs: Contacts/Friend Requests -->
-            <HBox alignment="CENTER" styleClass="tabs-container">
+            <HBox alignment="CENTER" prefHeight="56.0" prefWidth="320.0" styleClass="tabs-container">
                 <Button fx:id="contactsTabButton" onAction="#showContacts" prefHeight="26.0" prefWidth="162.0" styleClass="tab-active" text="Contacts" textAlignment="CENTER" />
 
                 <Button fx:id="requestsTabButton" onAction="#showFriendRequests" prefHeight="26.0" prefWidth="182.0" styleClass="tab-inactive" text="Friend Requests" textAlignment="CENTER" />

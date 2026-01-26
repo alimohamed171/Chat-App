@@ -20,4 +20,6 @@ public interface IUserDAO {
     boolean delete(int userId);
 
     boolean updateUserStatus(int userId, UserStatus status);
+
+    boolean updateUserData(UserEntity user);
 }

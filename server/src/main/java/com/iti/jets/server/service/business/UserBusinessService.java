@@ -4,6 +4,7 @@ import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.request.LoginRequestDTO;
 import com.iti.jets.common.dto.request.RegisterRequestDTO;
 import com.iti.jets.common.dto.request.UpdateStatusRequestDTO;
+import com.iti.jets.common.dto.request.UpdateUserDataRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
@@ -230,4 +231,32 @@ public class UserBusinessService {
             return ResponseFactory.failureResponse("Failed to update the status");
     }
 
+    public BaseResponse<Void> updateUserDataLogic(UpdateUserDataRequestDTO request){
+        if(request == null) {
+            return ResponseFactory.failureResponse("Error");
+        }
+
+        if((request.getDisplayName() == null) && (request.getBio() == null) && (request.getProfilePicturePath() == null)){
+            return ResponseFactory.failureResponse("Invalid request format");
+        }
+
+        Optional<UserEntity> oUser = userDAO.findById(request.getUserId());
+        if(oUser.isEmpty()){
+            return ResponseFactory.failureResponse("This user is not found");
+        }
+
+        UserEntity user = oUser.get();
+        if(request.getDisplayName() != null)
+            user.setUserName(request.getDisplayName());
+        if(request.getBio() != null)
+            user.setBio(request.getBio());
+        if(request.getProfilePicturePath() != null)
+            user.setProfilePicturePath(request.getProfilePicturePath());
+
+        boolean isUpdated = userDAO.updateUserData(user);
+        if(!isUpdated){
+            return ResponseFactory.failureResponse("Database error");
+        }
+        return ResponseFactory.successResponse(null,"Data updated successfully");
+    }
 }

@@ -21,12 +21,11 @@ public class ViewManager {
     private static final String LOGIN_FXML = "/fxml/login-view.fxml";
     private static final String REGISTER_FXML = "/fxml/register-view.fxml";
     private static final String CHAT_FXML = "/fxml/chat-view.fxml";
-    private static final String PROFILE_FXML = "/fxml/profile-view.fxml";
-    private static final String CONTACTS_FXML = "/fxml/contacts-view.fxml";
 
     // CSS path
     private static final String STYLESHEET = "/styles/styles.css";
     private static final String EMPTY_STATE_STYLESHEET = "/styles/empty-state-styles.css";
+    private static final String SETTINGS_STYLESHEET = "/styles/settings-style.css";
 
     // Single-tone
     private ViewManager() {
@@ -73,6 +72,9 @@ public class ViewManager {
                         .toExternalForm(),
                 Objects.requireNonNull(getClass()
                                 .getResource(EMPTY_STATE_STYLESHEET))
+                        .toExternalForm(),
+                Objects.requireNonNull(getClass()
+                                .getResource(SETTINGS_STYLESHEET))
                         .toExternalForm()
         );
 

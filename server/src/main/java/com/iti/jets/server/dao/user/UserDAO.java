@@ -191,4 +191,29 @@ public class UserDAO implements IUserDAO{
             return false;
         }
     }
+
+    @Override
+    public boolean updateUserData(UserEntity user){
+        String sql = """
+           UPDATE users SET 
+           user_name = ?,
+           bio = ?,
+           profile_picture = ?
+           WHERE user_id = ?     
+           """;
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, user.getUserName());
+            stmt.setString(2, user.getBio());
+            stmt.setString(3, user.getProfilePicturePath());
+            stmt.setInt(4, user.getUserId());
+
+            return stmt.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
 }
