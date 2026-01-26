@@ -4,10 +4,7 @@ import com.iti.jets.client.service.ContactClientService;
 import com.iti.jets.client.service.MessageService;
 import com.iti.jets.client.service.ProfilePanelService;
 import com.iti.jets.client.service.UpdateStatusService;
-import com.iti.jets.client.util.AlertFactory;
-import com.iti.jets.client.util.PopupWindowFactory;
-import com.iti.jets.client.util.SessionManager;
-import com.iti.jets.client.util.ViewManager;
+import com.iti.jets.client.util.*;
 import com.iti.jets.client.util.ui.*;
 import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
@@ -353,6 +350,7 @@ public class ChatController {
         try {
             updateStatusService.updateStatus(UserStatus.OFFLINE);
             ViewManager.getInstance().showLogin();
+            ClientCleanup.unregisterClient();
         } catch (Exception e) {
             e.printStackTrace();
         }

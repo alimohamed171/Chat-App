@@ -1,7 +1,9 @@
 package com.iti.jets.client.network;
 
+import com.iti.jets.client.service.UpdateStatusService;
 import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.ViewManager;
+import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.rmi.client.IClientCallback;
 import javafx.application.Platform;
 
@@ -51,11 +53,13 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                 message + "\n\nThe application will now close."
             );
 
-
             new Thread(() -> {
                 try {
                     Thread.sleep(2000);
                     Platform.runLater(() -> {
+                        UpdateStatusService updateStatusService = new UpdateStatusService();
+                        updateStatusService.updateStatus(UserStatus.OFFLINE);
+
                         javafx.stage.Stage stage =
                                 (javafx.stage.Stage) javafx.stage.Window.getWindows().get(0);
                         if (stage != null) {

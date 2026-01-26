@@ -294,11 +294,6 @@ public class ServerController {
     }
 
     private void loadStatistics() {
-        if (!isServerRunning) {
-            log("Admin service not available. Cannot load statistics.");
-            return;
-        }
-
         try {
             // Load Gender Statistics
             BaseResponse<HashMap<Gender, Integer>> genderResponse = adminService.getGenderStats();
@@ -423,6 +418,7 @@ public class ServerController {
                     Registry registry = LocateRegistry.getRegistry("localhost", RmiConfig.RMI_PORT);
                     registry.unbind(RmiConfig.USER_SERVICE_NAME);
                     registry.unbind(RmiConfig.CONTACT_SERVICE_NAME);
+                    registry.unbind(RmiConfig.CHAT_SERVICE_NAME);
                     log("RMI services unbound successfully");
                 } catch (Exception e) {
                     log("Error unbinding services: " + e.getMessage());
