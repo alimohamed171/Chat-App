@@ -15,6 +15,7 @@ import com.iti.jets.common.dto.response.ChatContactDTO;
 import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
 import com.iti.jets.common.enums.MessageType;
 import com.iti.jets.common.enums.UserStatus;
+import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -47,6 +48,9 @@ public class ChatController {
     private HBox chatHeader;
     @FXML
     private HBox chatBottom;
+
+    @FXML
+    private Button sendMessageButton;
 
     @FXML
     private ScrollPane messageScrollPane;
@@ -109,7 +113,17 @@ public class ChatController {
         configureStatusMenu();
         setupUserDataBinding();
         setupSearch();
+        setupSendButton();
         showContacts();
+    }
+
+    private void setupSendButton() {
+        sendMessageButton.disableProperty().bind(
+                Bindings.createBooleanBinding(
+                        () -> messageInput.getText().trim().isEmpty(),
+                        messageInput.textProperty()
+                )
+        );
     }
 
     private void setupUserDataBinding() {

@@ -175,7 +175,7 @@
                     </TextArea>
 
                     <!-- Send Button -->
-                    <Button onAction="#handleSendMessage" styleClass="send-btn" text="➤">
+                    <Button fx:id="sendMessageButton" onAction="#handleSendMessage" styleClass="send-btn" text="➤">
                         <HBox.margin>
                             <Insets />
                         </HBox.margin>
