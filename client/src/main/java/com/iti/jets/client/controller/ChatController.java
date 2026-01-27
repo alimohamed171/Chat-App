@@ -8,11 +8,13 @@ import com.iti.jets.client.service.UpdateStatusService;
 import com.iti.jets.client.util.*;
 import com.iti.jets.client.util.ui.*;
 import com.iti.jets.common.dto.model.MessageDTO;
+import com.iti.jets.common.dto.request.UpdateUserDataRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.common.dto.response.ChatContactDTO;
 import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
 import com.iti.jets.common.enums.MessageType;
 import com.iti.jets.common.enums.UserStatus;
+import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -566,6 +568,87 @@ public class ChatController {
                     }
                     break;
                 }
+            }
+        }
+    }
+
+    public void updateUserData(UpdateUserDataRequestDTO request) {
+
+        int userId = request.getUserId();
+
+        // Update CONTACT LIST DATA MODEL
+        contacts.stream()
+                .filter(c -> c.getUser().getUserId() == userId)
+                .forEach(c -> {
+                    if (request.getDisplayName() != null)
+                        c.getUser().setUserName(request.getDisplayName());
+
+                    if (request.getProfilePicturePath() != null)
+                        c.getUser().setProfilePicturePath(request.getProfilePicturePath());
+
+                    if (request.getBio() != null)
+                        c.getUser().setBio(request.getBio());
+                });
+
+        // UPDATE CONTACT LIST UI (status + name + avatar)
+        for (Node node : contactList.getChildren()) {
+            if (node instanceof HBox row) {
+                int rowUserId = (int) row.getUserData();
+                if (rowUserId == userId) {
+
+                    // Username label
+                    Label nameLabel = (Label) row.lookup(".contact-name");
+                    if (nameLabel != null && request.getDisplayName() != null) {
+                        nameLabel.setText(request.getDisplayName());
+                    }
+
+                    // Avatar
+                    VBox avatarBox = (VBox) row.lookup("#avatar-container");
+                    if (avatarBox != null && request.getProfilePicturePath() != null) {
+                        avatarBox.getChildren().setAll(
+                                ProfilePicUtil.createAvatar(
+                                        request.getDisplayName(),
+                                        request.getProfilePicturePath()
+                                )
+                        );
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        // UPDATE CHAT HEADER (if chatting with this user)
+        if (selectedContact != null && selectedContact.getUser().getUserId() == userId) {
+
+            if (request.getDisplayName() != null)
+                chatHeaderName.setText(request.getDisplayName());
+
+            if (request.getProfilePicturePath() != null) {
+                chatHeaderAvatar.setGraphic(
+                        ProfilePicUtil.createAvatar(
+                                request.getDisplayName(),
+                                request.getProfilePicturePath()
+                        )
+                );
+            }
+        }
+
+        // UPDATE PROFILE PANEL (if open)
+        if (profilePanel.isVisible()
+                && selectedContact != null
+                && selectedContact.getUser().getUserId() == userId) {
+
+            profileName.setText(request.getDisplayName());
+            profileAbout.setText(request.getBio());
+
+            if (request.getProfilePicturePath() != null) {
+                profileAvatar.setGraphic(
+                        ProfilePicUtil.createAvatar(
+                                request.getDisplayName(),
+                                request.getProfilePicturePath()
+                        )
+                );
             }
         }
     }

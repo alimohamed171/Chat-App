@@ -1,6 +1,7 @@
 package com.iti.jets.server.util;
 
 import com.iti.jets.common.dto.model.MessageDTO;
+import com.iti.jets.common.dto.request.UpdateUserDataRequestDTO;
 import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.rmi.client.IClientCallback;
 
@@ -107,6 +108,20 @@ public class ClientManager {
             if (callback != null) {
                 try {
                     callback.onStatusUpdate(updaterId, newStatus);
+                } catch (RemoteException e) {
+                    unregisterClient(friendId);
+                }
+            }
+        }
+    }
+
+    public void notifyUserDataChanged(List<Integer> friendIds, UpdateUserDataRequestDTO request){
+        for (Integer friendId : friendIds) {
+            IClientCallback callback = clientCallbacks.get(friendId);
+
+            if (callback != null) {
+                try {
+                    callback.onUserDataUpdate(request);
                 } catch (RemoteException e) {
                     unregisterClient(friendId);
                 }
