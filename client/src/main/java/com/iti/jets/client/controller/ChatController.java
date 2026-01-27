@@ -322,6 +322,9 @@ public class ChatController {
             return;
         }
 
+        // Close any open tabs for the previous profile
+        handleCloseProfile();
+
         this.selectedContact = contact;
 
         chatHeaderAvatar.setGraphic(ProfilePicUtil.createAvatar(contact.getUser().getUserName(), contact.getUser().getProfilePicturePath()));
@@ -383,8 +386,6 @@ public class ChatController {
         EmptyStates.hideEmptyConversationState(messageList);
         messageService.addMessage(message, true);
         messageInput.clear();
-
-//        updateUserStatusUI(8, UserStatus.BUSY);
 
         // 3. Send to server via RMI
         messageService.performSendingMessage(message);
@@ -543,6 +544,8 @@ public class ChatController {
         profilePanelService.hideProfilePanel();
     }
 
+
+    /* ===================== CALLBACK UPDATES ===================== */
     public void updateUserStatusUI(int userId, UserStatus newStatus) {
         // 1. Sync the data list
         contacts.stream()
@@ -646,7 +649,7 @@ public class ChatController {
                 profileAvatar.setGraphic(
                         ProfilePicUtil.createAvatar(
                                 request.getDisplayName(),
-                                request.getProfilePicturePath()
+                                request.getProfilePicturePath(),80
                         )
                 );
             }

@@ -192,7 +192,7 @@
                 <Insets bottom="20" left="20" right="20" top="20" />
             </padding>
 
-            <Label fx:id="profileAvatar" styleClass="avatar-large" text="A" />
+            <Label fx:id="profileAvatar" styleClass="avatar-large"/>
 
             <Label fx:id="profileName" styleClass="profile-name" />
 
