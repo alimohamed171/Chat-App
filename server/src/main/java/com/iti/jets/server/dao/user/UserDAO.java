@@ -6,6 +6,8 @@ import com.iti.jets.server.model.entity.UserEntity;
 import com.iti.jets.server.mapper.ResultSetMapper;
 
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public class UserDAO implements IUserDAO{
@@ -215,5 +217,28 @@ public class UserDAO implements IUserDAO{
             e.printStackTrace();
         }
         return false;
+    }
+
+    @Override
+    public List<Integer> getFriendsIdsById(int userId) {
+        String sql = """
+           select contact_user_id
+           from contacts 
+           where owner_id = ? and invitation_status = 'ACCEPTED'    
+           """;
+        List<Integer> friendIds = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, userId);
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                friendIds.add(rs.getInt(1));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return friendIds;
     }
 }

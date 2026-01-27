@@ -15,6 +15,7 @@ import com.iti.jets.server.util.ResponseFactory;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
+import java.util.List;
 
 public class UserService extends UnicastRemoteObject implements IUserService {
 
@@ -50,7 +51,13 @@ public class UserService extends UnicastRemoteObject implements IUserService {
     @Override
     public BaseResponse<Void> updateStatus(UpdateStatusRequestDTO request) throws RemoteException {
         try{
-            return userBusinessService.updateStatusLogic(request);
+            BaseResponse<Void> response = userBusinessService.updateStatusLogic(request);
+
+            if (response.isSuccess()) {
+                List<Integer> friendIds = userBusinessService.getFriendIds(request.getUserId());
+                clientManager.notifyStatusChange(friendIds, request.getUserId(), request.getStatus());
+            }
+            return response;
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseFactory.failureResponse("Server Internal Error");

@@ -1,8 +1,10 @@
 package com.iti.jets.server.util;
 
+import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.rmi.client.IClientCallback;
 
 import java.rmi.RemoteException;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -95,6 +97,20 @@ public class ClientManager {
     public void clearAll() {
         clientCallbacks.clear();
         allCallbacks.clear();
+    }
+
+    public void notifyStatusChange(List<Integer> friendIds, int updaterId, UserStatus newStatus) {
+        for (Integer friendId : friendIds) {
+            IClientCallback callback = clientCallbacks.get(friendId);
+
+            if (callback != null) {
+                try {
+                    callback.onStatusUpdate(updaterId, newStatus);
+                } catch (RemoteException e) {
+                    unregisterClient(friendId);
+                }
+            }
+        }
     }
 }
 

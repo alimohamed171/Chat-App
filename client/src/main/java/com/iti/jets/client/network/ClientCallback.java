@@ -1,5 +1,6 @@
 package com.iti.jets.client.network;
 
+import com.iti.jets.client.controller.ChatController;
 import com.iti.jets.client.service.UpdateStatusService;
 import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.ViewManager;
@@ -16,9 +17,13 @@ import java.rmi.server.UnicastRemoteObject;
 public class ClientCallback extends UnicastRemoteObject implements IClientCallback {
 
     private static ClientCallback instance;
+    private ChatController chatController;
 
     private ClientCallback() throws RemoteException {
         super();
+    }
+    public void setChatController(ChatController controller) {
+        this.chatController = controller;
     }
 
     public static ClientCallback getInstance() throws RemoteException {
@@ -76,5 +81,11 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                 }
             }).start();
         });
+    }
+    @Override
+    public void onStatusUpdate(int userId, UserStatus newStatus) throws RemoteException {
+        if (chatController != null) {
+            Platform.runLater(() -> chatController.updateUserStatusUI(userId, newStatus));
+        }
     }
 }

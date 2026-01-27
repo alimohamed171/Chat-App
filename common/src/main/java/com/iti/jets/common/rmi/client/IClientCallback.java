@@ -22,6 +22,8 @@ public interface IClientCallback extends Remote {
      * @throws RemoteException if communication fails
      */
     void onServerShutdown(String message) throws RemoteException;
+
+    void onStatusUpdate(int userId, UserStatus newStatus) throws RemoteException;
 }
 
 
