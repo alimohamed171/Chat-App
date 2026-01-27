@@ -160,19 +160,19 @@
                         </HBox.margin>
                     </Button>
 
-                    <!-- Format/Emoji Button -->
-                    <Button onAction="#handleFormatOptions" styleClass="formate-btn" text="😊">
-                        <HBox.margin>
-                            <Insets />
-                        </HBox.margin>
-                    </Button>
-
                     <!-- Text Input Area -->
                     <TextArea fx:id="messageInput" prefHeight="48.0" prefRowCount="1" promptText="Type a message..." styleClass="message-input" wrapText="true" HBox.hgrow="ALWAYS">
                         <HBox.margin>
                             <Insets />
                         </HBox.margin>
                     </TextArea>
+
+                    <!-- Format/Emoji Button -->
+                    <Button onAction="#handleFormatOptions" styleClass="formate-btn" text="😊">
+                        <HBox.margin>
+                            <Insets />
+                        </HBox.margin>
+                    </Button>
 
                     <!-- Send Button -->
                     <Button fx:id="sendMessageButton" onAction="#handleSendMessage" styleClass="send-btn" text="➤">
@@ -192,7 +192,7 @@
                 <Insets bottom="20" left="20" right="20" top="20" />
             </padding>
 
-            <Label fx:id="profileAvatar" styleClass="avatar-large"/>
+            <Label fx:id="profileAvatar" styleClass="avatar-large" />
 
             <Label fx:id="profileName" styleClass="profile-name" />
 

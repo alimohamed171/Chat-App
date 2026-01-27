@@ -1,10 +1,7 @@
 package com.iti.jets.client.controller;
 
 import com.iti.jets.client.network.ClientCallback;
-import com.iti.jets.client.service.ContactClientService;
-import com.iti.jets.client.service.MessageService;
-import com.iti.jets.client.service.ProfilePanelService;
-import com.iti.jets.client.service.UpdateStatusService;
+import com.iti.jets.client.service.*;
 import com.iti.jets.client.util.*;
 import com.iti.jets.client.util.ui.*;
 import com.iti.jets.common.dto.model.MessageDTO;
@@ -14,8 +11,8 @@ import com.iti.jets.common.dto.response.ChatContactDTO;
 import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
 import com.iti.jets.common.enums.MessageType;
 import com.iti.jets.common.enums.UserStatus;
-import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -24,11 +21,14 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.stage.Popup;
 
 import java.rmi.RemoteException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import javafx.scene.control.Button;
+import javafx.scene.layout.GridPane;
 
 public class ChatController {
 
@@ -120,6 +120,12 @@ public class ChatController {
         } catch (RemoteException e) {
             e.printStackTrace();
         }
+    }
+
+    @FXML
+    private void handleFormatOptions(ActionEvent event) {
+        EmojiService emojiService = new EmojiService(messageInput);
+        emojiService.handleShowEmoji(event);
     }
 
     /* ===================== Setup Configurations ===================== */
@@ -386,6 +392,7 @@ public class ChatController {
         EmptyStates.hideEmptyConversationState(messageList);
         messageService.addMessage(message, true);
         messageInput.clear();
+        messageScrollPane.setVvalue(messageScrollPane.getVmax());
 
         // 3. Send to server via RMI
         messageService.performSendingMessage(message);
@@ -491,11 +498,11 @@ public class ChatController {
         System.out.println("Attach file clicked");
     }
 
-    @FXML
-    private void handleFormatOptions() {
-        // TODO: Implement format/emoji picker
-        System.out.println("Format options clicked");
-    }
+//    @FXML
+//    private void handleFormatOptions() {
+//        // TODO: Implement format/emoji picker
+//        System.out.println("Format options clicked");
+//    }
 
     /* ===================== PROFILE VIEW ===================== */
     @FXML
