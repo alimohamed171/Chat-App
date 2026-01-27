@@ -5,6 +5,7 @@ import com.iti.jets.client.service.UpdateStatusService;
 import com.iti.jets.client.util.ViewManager;
 import com.iti.jets.common.enums.UserStatus;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -20,6 +21,9 @@ public class ClientMain extends Application {
         // Handle window close event to unregister client
         stage.setOnCloseRequest(event -> {
             ClientCleanup.unregisterClient();
+            // exit JavaFX and JVM
+            Platform.exit();
+            System.exit(0);
         });
     }
 
@@ -28,6 +32,7 @@ public class ClientMain extends Application {
         UpdateStatusService updateStatusService = new UpdateStatusService();
         updateStatusService.updateStatus(UserStatus.OFFLINE);
         super.stop();
+        Platform.exit(); // ensures JavaFX stops
     }
 
     public static void main(String[] args) {

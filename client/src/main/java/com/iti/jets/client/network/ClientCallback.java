@@ -58,7 +58,7 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                     message + "\n\nThe application will now close."
             );
 
-            new Thread(() -> {
+            Thread t = new Thread(() -> {
                 try {
                     Thread.sleep(2000);
                     Platform.runLater(() -> {
@@ -80,7 +80,9 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                         System.exit(0);
                     });
                 }
-            }).start();
+            });
+            t.setDaemon(true); // makes the thread not block JVM exit
+            t.start();
         });
     }
 
