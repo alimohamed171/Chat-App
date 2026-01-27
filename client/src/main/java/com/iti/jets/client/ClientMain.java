@@ -20,6 +20,8 @@ public class ClientMain extends Application {
 
         // Handle window close event to unregister client
         stage.setOnCloseRequest(event -> {
+            UpdateStatusService updateStatusService = new UpdateStatusService();
+            updateStatusService.updateStatus(UserStatus.OFFLINE);
             ClientCleanup.unregisterClient();
             // exit JavaFX and JVM
             Platform.exit();
