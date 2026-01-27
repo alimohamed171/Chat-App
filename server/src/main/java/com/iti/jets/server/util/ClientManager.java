@@ -1,5 +1,6 @@
 package com.iti.jets.server.util;
 
+import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.rmi.client.IClientCallback;
 
@@ -109,6 +110,21 @@ public class ClientManager {
                 } catch (RemoteException e) {
                     unregisterClient(friendId);
                 }
+            }
+        }
+    }
+
+    /**
+     * Notify single user that a message was received
+     * */
+    public void notifyMessageReceived(int receiverId, MessageDTO message){
+        IClientCallback callback = clientCallbacks.get(receiverId);
+
+        if(callback != null){
+            try {
+                callback.onMessageReceived(message);
+            } catch (RemoteException e) {
+                unregisterClient(receiverId);
             }
         }
     }

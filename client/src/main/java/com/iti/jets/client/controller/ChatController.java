@@ -37,7 +37,7 @@ public class ChatController {
     @FXML
     private VBox contactList;
     @FXML
-    private VBox messageList;
+    public VBox messageList;
     @FXML
     private VBox profilePanel;
 
@@ -50,7 +50,7 @@ public class ChatController {
     private Button sendMessageButton;
 
     @FXML
-    private ScrollPane messageScrollPane;
+    public ScrollPane messageScrollPane;
     @FXML
     private TextArea messageInput;
 

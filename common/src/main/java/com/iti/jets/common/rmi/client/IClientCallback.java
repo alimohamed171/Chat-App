@@ -1,6 +1,7 @@
 
 package com.iti.jets.common.rmi.client;
 
+import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.enums.UserStatus;
 
 import java.rmi.Remote;
@@ -25,4 +26,6 @@ public interface IClientCallback extends Remote {
     void onServerShutdown(String message) throws RemoteException;
 
     void onStatusUpdate(int userId, UserStatus newStatus) throws RemoteException;
+
+    void onMessageReceived(MessageDTO message) throws RemoteException;
 }

@@ -1,9 +1,10 @@
 package com.iti.jets.client.network;
 
 import com.iti.jets.client.controller.ChatController;
+import com.iti.jets.client.service.MessageService;
 import com.iti.jets.client.service.UpdateStatusService;
 import com.iti.jets.client.util.AlertFactory;
-import com.iti.jets.client.util.ViewManager;
+import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.rmi.client.IClientCallback;
 import javafx.application.Platform;
@@ -90,6 +91,16 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
     public void onStatusUpdate(int userId, UserStatus newStatus) throws RemoteException {
         if (chatController != null) {
             Platform.runLater(() -> chatController.updateUserStatusUI(userId, newStatus));
+        }
+    }
+
+    @Override
+    public void onMessageReceived(MessageDTO message) throws RemoteException {
+        if(message != null){
+            Platform.runLater(() -> {
+                MessageService messageService = new MessageService(chatController.messageList, chatController.messageScrollPane);
+                messageService.addMessage(message, false);
+            });
         }
     }
 }
