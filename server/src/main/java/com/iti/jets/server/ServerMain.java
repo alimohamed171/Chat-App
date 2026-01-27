@@ -4,6 +4,7 @@ import com.iti.jets.server.config.DBConnection;
 import com.iti.jets.server.config.ServerDependencyContainer;
 import com.iti.jets.server.controller.AdminLoginController;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -40,7 +41,6 @@ public class ServerMain extends Application {
     @Override
     public void stop() throws Exception {
         DBConnection.shutdown();
-        super.stop();
     }
 
     public static void main(String[] args) {
