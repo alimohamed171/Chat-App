@@ -145,7 +145,7 @@ public class ContactDAO implements IContactDAO {
                     ContactEntity contact = new ContactEntity();
                     contact.setOwnerId(rs.getInt("owner_id"));
                     contact.setContactUserId(rs.getInt("contact_user_id"));
-                    contact.setInvitationStatus(InvitationStatus.valueOf(rs.getString("invitation_status")));
+                    contact.setInvitationStatus(InvitationStatus.valueOf(rs.getString("invitation_status").toLowerCase()));
                     contact.setCategory(rs.getString("category"));
                     contact.setBlocked(rs.getBoolean("is_blocked"));
                     Friendrequests.add(contact);

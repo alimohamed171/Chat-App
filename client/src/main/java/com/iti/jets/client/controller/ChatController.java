@@ -231,6 +231,43 @@ public class ChatController {
         loadFriendRequests();
     }
 
+    private void handleOpenSettings() {
+        try {
+            PopupWindowFactory.showPopUpWindow("Settings", "/fxml/settings-view.fxml");
+        } catch (RuntimeException e) {
+            AlertFactory.showError("Failed to open Settings: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void bindStatus(String text, Color color) {
+        statusMenuButton.getItems().stream()
+                .filter(item -> text.equals(item.getText()))
+                .findFirst()
+                .ifPresent(item -> item.setOnAction(e -> {
+                    statusMenuButton.setText(text);
+                    statusCircle.setFill(color);
+                    updateStatusService.updateStatus(mapStatus(text));
+                }));
+    }
+
+    private UserStatus mapStatus(String text) {
+        return switch (text) {
+            case "Available" -> UserStatus.AVAILABLE;
+            case "Busy" -> UserStatus.BUSY;
+            case "Away" -> UserStatus.AWAY;
+            case "Appear Offline" -> UserStatus.OFFLINE;
+            default -> UserStatus.AVAILABLE;
+        };
+    }
+
+    private void bindMenuAction(String text, Runnable action) {
+        statusMenuButton.getItems().stream()
+                .filter(item -> text.equals(item.getText()))
+                .findFirst()
+                .ifPresent(item -> item.setOnAction(e -> action.run()));
+    }
+
     /* ===================== CONTACTS ===================== */
     private void loadContactsFromServer() {
         contacts.clear();
@@ -311,14 +348,16 @@ public class ChatController {
                     groupChatClientService.getUserGroups(SessionManager.getCurrentUser().getUserId());
 
             if (!response.isSuccess() || response.getData() == null) {
-                showEmptyGroupsState();
+                EmptyStates.showEmptyGroupsState(contactList, messageList, chatHeader, chatBottom, chatHeaderName,
+                        chatHeaderStatus, e -> handleCreateGroup());
                 return;
             }
 
             groups.addAll(response.getData());
 
             if (groups.isEmpty()) {
-                showEmptyGroupsState();
+                EmptyStates.showEmptyGroupsState(contactList, messageList, chatHeader, chatBottom, chatHeaderName,
+                        chatHeaderStatus, e -> handleCreateGroup());
             } else {
                 refreshGroupListUI();
                 selectGroup(groups.getFirst());
@@ -378,35 +417,6 @@ public class ChatController {
         selectedChatId = groupMessageService.loadMessagesForGroup(group);
     }
 
-    private void showEmptyGroupsState() {
-        contactList.getChildren().clear();
-
-        VBox emptyState = new VBox(16);
-        emptyState.setAlignment(Pos.CENTER);
-        emptyState.setPadding(new Insets(40));
-
-        Label icon = new Label("👥");
-        icon.setStyle("-fx-font-size: 48px;");
-
-        Label title = new Label("No Groups Yet");
-        title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
-
-        Label subtitle = new Label("Create a group to start chatting with multiple friends");
-        subtitle.setStyle("-fx-font-size: 12px; -fx-text-fill: #666;");
-
-        Button createBtn = new Button("Create Group");
-        createBtn.getStyleClass().add("primary-button");
-        createBtn.setOnAction(e -> handleCreateGroup());
-
-        emptyState.getChildren().addAll(icon, title, subtitle, createBtn);
-        contactList.getChildren().add(emptyState);
-
-        chatHeader.setVisible(false);
-        chatHeader.setManaged(false);
-        chatBottom.setVisible(false);
-        chatBottom.setManaged(false);
-        messageList.getChildren().clear();
-    }
 
     /* ========================= SEARCH BAR ============================*/
     private void filterContacts(String keyword) {
@@ -516,42 +526,6 @@ public class ChatController {
         }
     }
 
-    private void handleOpenSettings() {
-        try {
-            PopupWindowFactory.showPopUpWindow("Settings", "/fxml/settings-view.fxml");
-        } catch (RuntimeException e) {
-            AlertFactory.showError("Failed to open Settings: " + e.getMessage());
-            e.printStackTrace();
-        }
-    }
-
-    private void bindStatus(String text, Color color) {
-        statusMenuButton.getItems().stream()
-                .filter(item -> text.equals(item.getText()))
-                .findFirst()
-                .ifPresent(item -> item.setOnAction(e -> {
-                    statusMenuButton.setText(text);
-                    statusCircle.setFill(color);
-                    updateStatusService.updateStatus(mapStatus(text));
-                }));
-    }
-
-    private UserStatus mapStatus(String text) {
-        return switch (text) {
-            case "Available" -> UserStatus.AVAILABLE;
-            case "Busy" -> UserStatus.BUSY;
-            case "Away" -> UserStatus.AWAY;
-            case "Appear Offline" -> UserStatus.OFFLINE;
-            default -> UserStatus.AVAILABLE;
-        };
-    }
-
-    private void bindMenuAction(String text, Runnable action) {
-        statusMenuButton.getItems().stream()
-                .filter(item -> text.equals(item.getText()))
-                .findFirst()
-                .ifPresent(item -> item.setOnAction(e -> action.run()));
-    }
 
     private void loadFriendRequests() {
         contactList.getChildren().clear();

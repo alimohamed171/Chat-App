@@ -55,7 +55,7 @@ public class GroupMessageService {
                             );
 
             if (!response.isSuccess() || response.getData() == null) {
-                showEmptyGroupConversation(group);
+               EmptyStates.showEmptyGroupConversationState(group.getGroupName(),messageList);
                 return -1;
             }
 
@@ -76,7 +76,7 @@ public class GroupMessageService {
             }
 
             if (!hasMessages) {
-                showEmptyGroupConversation(group);
+                EmptyStates.showEmptyGroupConversationState(group.getGroupName(),messageList);
             }
 
             // scroll to bottom after loading all messages
@@ -242,27 +242,7 @@ public class GroupMessageService {
         return time.format(DateTimeFormatter.ofPattern("h:mm a"));
     }
 
-    private void showEmptyGroupConversation(GroupChatDTO group) {
-        VBox emptyState = new VBox(12);
-        emptyState.setAlignment(Pos.CENTER);
-        emptyState.setPadding(new Insets(40));
 
-        Label icon = new Label("💬");
-        icon.setStyle("-fx-font-size: 48px;");
-
-        Label title = new Label("Start the conversation!");
-        title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
-
-        Label subtitle = new Label("Be the first to send a message in " + group.getGroupName());
-        subtitle.setStyle("-fx-font-size: 12px; -fx-text-fill: #666;");
-
-        emptyState.getChildren().addAll(icon, title, subtitle);
-        messageList.getChildren().add(emptyState);
-    }
-
-    /**
-     * Sends a message in a group chat
-     */
     public void performSendingGroupMessage(MessageDTO message) {
         try {
             BaseResponse<Void> response = RmiManager.getInstance()

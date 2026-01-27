@@ -168,8 +168,7 @@ public class CreateGroupChatController {
                 AlertFactory.showSuccess("Group created successfully!");
                 closeWindow();
 
-                // Refresh the chat controller to show the new group
-                // This will be handled by the ChatController
+
             } else {
                 AlertFactory.showError("Failed to create group: " + response.getMessage());
             }

@@ -24,15 +24,6 @@ public class GroupChatBusinessService {
         this.chatDao = chatDao;
     }
 
-    /**
-     * Creates a new group chat with the specified members
-     * @param groupName The name of the group
-     * @param groupDescription Optional description
-     * @param groupPicture Optional picture path
-     * @param adminId The user creating the group
-     * @param memberIds List of user IDs to add (must include at least one)
-     * @return Response with created GroupChatDTO or error
-     */
     public BaseResponse<GroupChatDTO> handleCreateGroupChat(
             String groupName,
             String groupDescription,
@@ -75,12 +66,6 @@ public class GroupChatBusinessService {
         }
     }
 
-    /**
-     * Opens a group chat and retrieves all messages
-     * @param groupId The group ID
-     * @param userId The user requesting to open the chat
-     * @return Response with list of messages or error
-     */
     public BaseResponseWithListData<MessageDTO> handleOpenGroupChat(int groupId, int userId) {
 
         // Get group details
@@ -107,11 +92,6 @@ public class GroupChatBusinessService {
         );
     }
 
-    /**
-     * Sends a message in a group chat
-     * @param message The message to send
-     * @return Response indicating success or failure
-     */
     public BaseResponse<Void> handleSendGroupMessage(MessageDTO message) {
 
         if (message == null) {
@@ -136,11 +116,6 @@ public class GroupChatBusinessService {
         }
     }
 
-    /**
-     * Gets all groups for a user
-     * @param userId The user ID
-     * @return Response with list of groups
-     */
     public BaseResponseWithListData<GroupChatDTO> handleGetUserGroups(int userId) {
 
         List<GroupChatEntity> groupEntities = groupChatDao.getUserGroupChats(userId);
@@ -151,13 +126,7 @@ public class GroupChatBusinessService {
         );
     }
 
-    /**
-     * Adds a member to a group
-     * @param chatId The chat ID of the group
-     * @param newMemberId The user ID to add
-     * @param requesterId The user requesting the action (must be admin)
-     * @return Response indicating success or failure
-     */
+
     public BaseResponse<Void> handleAddGroupMember(int chatId, int newMemberId, int requesterId) {
 
         // Verify requester is admin
@@ -187,13 +156,7 @@ public class GroupChatBusinessService {
         }
     }
 
-    /**
-     * Removes a member from a group
-     * @param chatId The chat ID of the group
-     * @param memberId The user ID to remove
-     * @param requesterId The user requesting the action (must be admin or the member themselves)
-     * @return Response indicating success or failure
-     */
+
     public BaseResponse<Void> handleRemoveGroupMember(int chatId, int memberId, int requesterId) {
 
         // Get group details
@@ -224,12 +187,7 @@ public class GroupChatBusinessService {
         }
     }
 
-    /**
-     * Updates group information (name, description, picture)
-     * @param groupChatDTO The updated group information
-     * @param requesterId The user requesting the update (must be admin)
-     * @return Response indicating success or failure
-     */
+
     public BaseResponse<Void> handleUpdateGroupInfo(GroupChatDTO groupChatDTO, int requesterId) {
 
         if (groupChatDTO == null || groupChatDTO.getGroupId() == 0) {
@@ -266,12 +224,7 @@ public class GroupChatBusinessService {
         }
     }
 
-    /**
-     * Gets all members of a group
-     * @param chatId The chat ID
-     * @param requesterId The user requesting (must be a member)
-     * @return Response with list of member IDs
-     */
+
     public BaseResponseWithListData<Integer> handleGetGroupMembers(int chatId, int requesterId) {
 
         // Verify requester is a member

@@ -18,7 +18,6 @@ public class GroupChatDAO implements IGroupChatDAO {
             int adminId,
             List<Integer> memberIds) {
 
-        // Validate that admin has at least one contact in the member list
         if (memberIds == null || memberIds.isEmpty()) {
             throw new IllegalArgumentException("Group must have at least one member besides the admin");
         }
