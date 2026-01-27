@@ -1,3 +1,4 @@
+
 package com.iti.jets.common.rmi.client;
 
 import com.iti.jets.common.enums.UserStatus;
@@ -15,11 +16,13 @@ public interface IClientCallback extends Remote {
      * @throws RemoteException if communication fails
      */
     void onBroadcastMessage(String message) throws RemoteException;
-    
+
     /**
      * Called by server to notify client that server is shutting down
      * @param message The shutdown message
      * @throws RemoteException if communication fails
      */
     void onServerShutdown(String message) throws RemoteException;
+
+    void onStatusUpdate(int userId, UserStatus newStatus) throws RemoteException;
 }

@@ -21,6 +21,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -216,5 +217,8 @@ public class UserBusinessService {
             return ResponseFactory.failureResponse("Database error");
         }
         return ResponseFactory.successResponse(null,"Data updated successfully");
+    }
+    public List<Integer> getFriendIds(int userId) {
+        return userDAO.getFriendsIdsById(userId);
     }
 }
