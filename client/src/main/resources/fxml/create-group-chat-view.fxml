@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.iti.jets.client.controller.CreateGroupChatController"
+      styleClass="popup-container"
+      spacing="16"
+      prefWidth="450"
+      prefHeight="600">
+
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <!-- Header -->
+    <Label text="Create New Group" styleClass="popup-title"/>
+
+    <!-- Group Name -->
+    <VBox spacing="8">
+        <Label text="Group Name *" styleClass="form-label"/>
+        <TextField fx:id="groupNameField"
+                   promptText="Enter group name"
+                   styleClass="form-input"/>
+    </VBox>
+
+    <!-- Group Description -->
+    <VBox spacing="8">
+        <Label text="Description (Optional)" styleClass="form-label"/>
+        <TextArea fx:id="groupDescriptionField"
+                  promptText="Enter group description"
+                  styleClass="form-input"
+                  prefRowCount="3"
+                  wrapText="true"/>
+    </VBox>
+
+    <!-- Select Members -->
+    <VBox spacing="8" VBox.vgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT" spacing="8">
+            <Label text="Select Members *" styleClass="form-label"/>
+            <Label fx:id="selectedCountLabel"
+                   text="0 member(s) selected"
+                   styleClass="contact-message"/>
+        </HBox>
+
+        <!-- Contact List -->
+        <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS">
+            <VBox fx:id="contactListContainer" spacing="4">
+                <padding>
+                    <Insets top="8" right="8" bottom="8" left="8"/>
+                </padding>
+            </VBox>
+        </ScrollPane>
+    </VBox>
+
+    <!-- Buttons -->
+    <HBox spacing="12" alignment="CENTER_RIGHT">
+        <Button text="Cancel"
+                onAction="#handleCancel"
+                styleClass="secondary-button"
+                prefWidth="100"/>
+        <Button fx:id="createButton"
+                text="Create Group"
+                onAction="#handleCreateGroup"
+                styleClass="primary-button"
+                prefWidth="120"/>
+    </HBox>
+
+</VBox>

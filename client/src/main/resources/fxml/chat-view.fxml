@@ -100,9 +100,22 @@
             <HBox alignment="CENTER" prefHeight="56.0" prefWidth="320.0" styleClass="tabs-container">
                 <Button fx:id="contactsTabButton" onAction="#showContacts" prefHeight="26.0" prefWidth="162.0" styleClass="tab-active" text="Contacts" textAlignment="CENTER" />
 
+                <Button fx:id="groupsTabButton" onAction="#showGroups" prefHeight="26.0" prefWidth="162.0" styleClass="tab-active" text="Groups" textAlignment="CENTER" />
+
                 <Button fx:id="requestsTabButton" onAction="#showFriendRequests" prefHeight="26.0" prefWidth="182.0" styleClass="tab-inactive" text="Friend Requests" textAlignment="CENTER" />
             </HBox>
 
+            <VBox fx:id="groupsHeader" spacing="8" visible="false" managed="false">
+                <padding>
+                    <Insets left="16" right="16" top="8" bottom="8"/>
+                </padding>
+
+                <Button fx:id="createGroupButton"
+                        text="+  Create Group"
+                        onAction="#handleCreateGroup"
+                        styleClass="primary-button"
+                        prefHeight="32"/>
+            </VBox>
 
             <!-- Contact List -->
             <ScrollPane fitToWidth="true" prefHeight="502.0" prefWidth="320.0" styleClass="contact-scroll" VBox.vgrow="ALWAYS">
