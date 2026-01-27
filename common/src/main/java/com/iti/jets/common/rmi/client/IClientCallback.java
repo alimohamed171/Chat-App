@@ -23,5 +23,3 @@ public interface IClientCallback extends Remote {
      */
     void onServerShutdown(String message) throws RemoteException;
 }
-
-
