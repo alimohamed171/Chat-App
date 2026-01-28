@@ -703,7 +703,7 @@ public class ChatController {
         contacts.add(0, newContact);
 
         // 3. If currently on Friend Requests tab
-        if (showingRequests) {
+        if (currentView.equals("requests")) {
             if(contactList.getChildren().isEmpty()){
                 EmptyStates.showEmptyFriendRequestsState(contactList);
             }
