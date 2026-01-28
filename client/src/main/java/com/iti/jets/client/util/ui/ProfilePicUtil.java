@@ -46,12 +46,6 @@ public class ProfilePicUtil {
     }
 
     public static void createSmallAvatar(String userName, String profilePicturePath, double size) {
-//        if (profilePicturePath != null && !profilePicturePath.isEmpty()) {
-//            File file = new File(profilePicturePath);
-//            if (file.exists()) {
-//                return createSmallImageAvatar(profilePicturePath, size);
-//            }
-//        }
-//        return createSmallTextAvatar(userName, size);
+
     }
 }
