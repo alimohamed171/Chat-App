@@ -11,7 +11,7 @@ public interface IChatService extends Remote {
 
     BaseResponseWithListData<MessageDTO> openDirectChat(int userA, int userB) throws RemoteException;
     BaseResponse<Void> sendMessage(MessageDTO message, boolean isGroup) throws RemoteException;
-    BaseResponse<Void> sendFileChunk(int chatId, int senderId, String fileName, byte[] chunk, boolean isLast) throws RemoteException;
+    BaseResponse<Void> sendFileChunk(int chatId, int senderId, String fileName, byte[] chunk, boolean isLast,boolean isGroup) throws RemoteException;
     byte[] downloadFileChunk(String filePath, long offset, int length) throws RemoteException;
 
 }

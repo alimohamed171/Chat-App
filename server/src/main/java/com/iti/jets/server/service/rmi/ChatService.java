@@ -48,7 +48,7 @@ public class ChatService extends UnicastRemoteObject implements IChatService {
     private static final String UPLOAD_PATH = "server_storage/uploads/";
 
     @Override
-    public BaseResponse<Void> sendFileChunk(int chatId, int senderId, String fileName, byte[] chunk, boolean isLast) throws RemoteException {
+    public BaseResponse<Void> sendFileChunk(int chatId, int senderId, String fileName, byte[] chunk, boolean isLast,boolean isGroup) throws RemoteException {
         File directory = new File(UPLOAD_PATH);
         if (!directory.exists())
             directory.mkdirs();
@@ -70,7 +70,7 @@ public class ChatService extends UnicastRemoteObject implements IChatService {
             fileMsg.setContent(fileName);
             fileMsg.setFilePath(serverFile.getAbsolutePath());
             fileMsg.setSentAt(LocalDateTime.now());
-            sendMessage(fileMsg);
+            sendMessage(fileMsg,isGroup);
         }
         return ResponseFactory.successResponse(null, "Chunk received");
     }

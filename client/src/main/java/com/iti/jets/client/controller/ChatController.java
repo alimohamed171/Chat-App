@@ -664,7 +664,7 @@ public class ChatController {
                         //how many bytes remain
                         boolean isLast = (is.available() == 0);
 
-                        RmiManager.getInstance().getChatService().sendFileChunk(selectedChatId, SessionManager.getCurrentUser().getUserId() ,selectedFile.getName(), actualChunk, isLast);
+                        RmiManager.getInstance().getChatService().sendFileChunk(selectedChatId, SessionManager.getCurrentUser().getUserId() ,selectedFile.getName(), actualChunk, isLast,false);
                     }
 
                     //update UI after all chunks are sent
