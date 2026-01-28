@@ -28,23 +28,24 @@
 
 /* Tab buttons for contacts/groups/requests */
 .tab-active {
-    -fx-background-color: #4CAF50;
-    -fx-text-fill: white;
-    -fx-padding: 8px 16px;
-    -fx-background-radius: 8px 8px 0 0;
-    -fx-border-width: 0;
+    -fx-text-fill: #0ea5a4;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16;
+    -fx-border-color: #0ea5a4;
+    -fx-border-width: 0 0 2 0;
+    -fx-cursor: hand;
 }
 
 .tab-inactive {
-    -fx-background-color: transparent;
-    -fx-text-fill: #666;
-    -fx-padding: 8px 16px;
-    -fx-background-radius: 8px 8px 0 0;
-    -fx-border-width: 0;
+    -fx-text-fill: #6b7280;
+    -fx-font-size: 14px;
+    -fx-padding: 8 16;
+    -fx-cursor: hand;
 }
 
 .tab-inactive:hover {
-    -fx-background-color: #f0f0f0;
+    -fx-text-fill: #0ea5a4;
 }
 
 /* Form elements in popup */
@@ -80,34 +81,14 @@
 }
 
 /* Primary and secondary buttons */
-.primary-button {
-    -fx-background-color: #4CAF50;
+.btn-primary {
+    -fx-background-color: #0ea5a4;
     -fx-text-fill: white;
-    -fx-padding: 10px 20px;
-    -fx-background-radius: 8px;
-    -fx-cursor: hand;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
-}
-
-.primary-button:hover {
-    -fx-background-color: #45a049;
-}
-
-.primary-button:disabled {
-    -fx-background-color: #cccccc;
-    -fx-opacity: 0.6;
-}
-
-.secondary-button {
-    -fx-background-color: #e0e0e0;
-    -fx-text-fill: #333;
-    -fx-padding: 10px 20px;
-    -fx-background-radius: 8px;
+    -fx-padding: 12 24;
+    -fx-background-radius: 3;
     -fx-cursor: hand;
-}
-
-.secondary-button:hover {
-    -fx-background-color: #d0d0d0;
 }
 
 /* Empty state styling */
