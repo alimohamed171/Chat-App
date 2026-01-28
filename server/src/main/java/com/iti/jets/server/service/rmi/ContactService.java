@@ -2,6 +2,7 @@ package com.iti.jets.server.service.rmi;
 
 import com.iti.jets.common.dto.request.AddContactRequestDTO;
 import com.iti.jets.common.dto.response.*;
+import com.iti.jets.common.enums.AddContactStatus;
 import com.iti.jets.common.rmi.server.IContactService;
 import com.iti.jets.server.service.business.ContactBusinessService;
 import com.iti.jets.server.util.ClientManager;
@@ -24,8 +25,21 @@ public class ContactService extends UnicastRemoteObject implements IContactServi
     @Override
     public BaseResponseWithListData<AddContactResponseDTO> addContacts(AddContactRequestDTO request) throws RemoteException {
         try {
-            return contactBusinessService.addContacts(request);
-        }catch (Exception e){
+            BaseResponseWithListData<AddContactResponseDTO> results = contactBusinessService.addContacts(request);
+
+            // Notify users if friend request accepted by default on previous pending requests
+            if (results.isSuccess()) {
+                for (var res : results.getData()) {
+                    if (res.getStatus() == AddContactStatus.REQUEST_ACCEPTED) {
+                        int receiverId = contactBusinessService.getUserIdByPhone(res.getPhoneNumber());
+                        if (receiverId != -1) {
+                            clientManager.notifyOnAcceptedRequest(request.getOwnerId(), receiverId);
+                        }
+                    }
+                }
+            }
+            return results;
+        } catch (Exception e) {
             e.printStackTrace();
             return ResponseFactory.failureResponseWithListData("Server Internal Error");
         }
@@ -35,7 +49,7 @@ public class ContactService extends UnicastRemoteObject implements IContactServi
     public BaseResponse<Void> acceptFriendRequest(int senderId, int receiverId) throws RemoteException {
         try {
             BaseResponse<Void> res = contactBusinessService.acceptFriendRequest(senderId, receiverId);
-            if(res.isSuccess()){
+            if (res.isSuccess()) {
                 clientManager.notifyOnAcceptedRequest(senderId, receiverId);
             }
             return res;
@@ -44,6 +58,7 @@ public class ContactService extends UnicastRemoteObject implements IContactServi
             return ResponseFactory.failureResponse("Server internal error");
         }
     }
+
     @Override
     public BaseResponse<Void> rejectFriendRequest(int senderId, int receiverId) throws RemoteException {
         try {
@@ -56,9 +71,9 @@ public class ContactService extends UnicastRemoteObject implements IContactServi
 
     @Override
     public BaseResponseWithListData<IncomingFriendRequestDTO> getIncomingFriendRequests(int userId) throws RemoteException {
-        try{
+        try {
             return contactBusinessService.getIncomingFriendRequests(userId);
-        }catch (Exception e) {
+        } catch (Exception e) {
             e.printStackTrace();
             return ResponseFactory.failureResponseWithListData("Server internal error");
         }
@@ -69,7 +84,7 @@ public class ContactService extends UnicastRemoteObject implements IContactServi
 
         try {
             return contactBusinessService.getContactList(ownerId);
-        }catch (Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
             return ResponseFactory.failureResponseWithListData("Server internal error");
         }
