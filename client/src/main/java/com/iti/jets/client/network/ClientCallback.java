@@ -9,6 +9,7 @@ import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.request.UpdateUserDataRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.ChatContactDTO;
+import com.iti.jets.common.enums.MessageType;
 import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.rmi.client.IClientCallback;
 import javafx.application.Platform;
@@ -103,7 +104,11 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
         if (message != null) {
             Platform.runLater(() -> {
                 MessageService messageService = new MessageService(chatController.messageList, chatController.messageScrollPane);
-                messageService.addMessage(message, false);
+                if (message.getMessageType() == MessageType.FILE) {
+                    messageService.addFileMessage(message, false);
+                } else {
+                    messageService.addMessage(message, false);
+                }
             });
         }
     }

@@ -5,13 +5,16 @@ import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.dto.request.UpdateStatusRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
+import com.iti.jets.common.enums.MessageType;
 import com.iti.jets.common.rmi.server.IChatService;
 import com.iti.jets.server.service.business.ChatBusinessService;
 import com.iti.jets.server.util.ClientManager;
 import com.iti.jets.server.util.ResponseFactory;
 
+import java.io.*;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public class ChatService extends UnicastRemoteObject implements IChatService {
@@ -42,4 +45,54 @@ public class ChatService extends UnicastRemoteObject implements IChatService {
             return ResponseFactory.failureResponse(res.getMessage());
         }
     }
+    private static final String UPLOAD_PATH = "server_storage/uploads/";
+
+    @Override
+    public BaseResponse<Void> sendFileChunk(int chatId, int senderId, String fileName, byte[] chunk, boolean isLast) throws RemoteException {
+        File directory = new File(UPLOAD_PATH);
+        if (!directory.exists())
+            directory.mkdirs();
+
+        File serverFile = new File(UPLOAD_PATH + senderId + "_" + fileName);
+
+        try (FileOutputStream fos = new FileOutputStream(serverFile, true)) {
+            fos.write(chunk);
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        if (isLast) {
+            MessageDTO fileMsg = new MessageDTO();
+            fileMsg.setChatId(chatId);
+            fileMsg.setSenderId(senderId);
+            fileMsg.setMessageType(MessageType.FILE);
+            fileMsg.setContent(fileName);
+            fileMsg.setFilePath(serverFile.getAbsolutePath());
+            fileMsg.setSentAt(LocalDateTime.now());
+            sendMessage(fileMsg);
+        }
+        return ResponseFactory.successResponse(null, "Chunk received");
+    }
+    @Override
+    public byte[] downloadFileChunk(String filePath, long offset, int length) throws RemoteException {
+        File file = new File(filePath);
+        if (!file.exists()) return null;
+
+        try (RandomAccessFile raf = new RandomAccessFile(file, "r")) {
+            long remaining = file.length() - offset;
+            int bytesToRead = (int) Math.min(length, remaining);
+
+            byte[] data = new byte[bytesToRead];
+            raf.seek(offset);
+            raf.readFully(data);
+
+            return data;
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+
 }
