@@ -91,31 +91,31 @@ public class ChatDAO implements IChatDAO {
         List<MessageEntity> messages = new ArrayList<>();
 
         String sql = """
-            SELECT
-                m.message_id,
-                m.chat_id,
-                m.sender_id,
-                m.message_type,
-                m.message_content,
-                m.file_path,
-                m.is_seen,
-                m.sent_at,
-                m.message_format,
-                u.user_id,
-                u.user_name,
-                u.email,
-                u.phone_number,
-                u.gender,
-                u.country,
-                u.date_of_birth,
-                u.bio,
-                u.profile_picture,
-                u.user_status
-            FROM messages m
-            JOIN users u ON m.sender_id = u.user_id
-            WHERE m.chat_id = ?
-            ORDER BY m.sent_at ASC
-            """;
+                SELECT
+                    m.message_id,
+                    m.chat_id,
+                    m.sender_id,
+                    m.message_type,
+                    m.message_content,
+                    m.file_path,
+                    m.is_seen,
+                    m.sent_at,
+                    m.message_format,
+                    u.user_id,
+                    u.user_name,
+                    u.email,
+                    u.phone_number,
+                    u.gender,
+                    u.country,
+                    u.date_of_birth,
+                    u.bio,
+                    u.profile_picture,
+                    u.user_status
+                FROM messages m
+                JOIN users u ON m.sender_id = u.user_id
+                WHERE m.chat_id = ?
+                ORDER BY m.sent_at ASC
+                """;
 
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -125,7 +125,7 @@ public class ChatDAO implements IChatDAO {
 
             while (rs.next()) {
                 MessageEntity message = ResultSetMapper.toMessageEntity(rs);
-                UserEntity sender = ResultSetMapper.toUserEntity(rs);
+                UserEntity sender = ResultSetMapper.toUserEntityForMessage(rs);
                 message.setSender(sender);
                 messages.add(message);
             }
@@ -139,6 +139,7 @@ public class ChatDAO implements IChatDAO {
         messages.add(mess);
         return messages;
     }
+
     @Override
     public boolean sendMessage(MessageEntity message) {
 
