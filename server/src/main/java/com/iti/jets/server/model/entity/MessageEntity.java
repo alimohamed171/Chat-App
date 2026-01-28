@@ -15,6 +15,14 @@ public class MessageEntity {
     private boolean seen;
     private LocalDateTime sentAt;
     private String messageFormat;
+    private UserEntity sender;
+    public UserEntity getSender() {
+        return sender;
+    }
+
+    public void setSender(UserEntity sender) {
+        this.sender = sender;
+    }
 
     public MessageEntity() {
     }

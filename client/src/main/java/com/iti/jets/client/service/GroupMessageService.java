@@ -22,15 +22,11 @@ import javafx.scene.paint.Color;
 import java.rmi.RemoteException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
-import java.util.Map;
 
 public class GroupMessageService {
 
     private final ScrollPane messageScrollPane;
     private final VBox messageList;
-    private final Map<Integer, String> userNamesCache = new HashMap<>();
-    private final Map<Integer, String> userProfilePicsCache = new HashMap<>();
 
     public GroupMessageService(VBox messageList, ScrollPane messageScrollPane) {
         this.messageList = messageList;
@@ -42,8 +38,6 @@ public class GroupMessageService {
      */
     public int loadMessagesForGroup(GroupChatDTO group) {
         messageList.getChildren().clear();
-        userNamesCache.clear();
-        userProfilePicsCache.clear();
 
         try {
             BaseResponseWithListData<MessageDTO> response =
@@ -55,7 +49,7 @@ public class GroupMessageService {
                             );
 
             if (!response.isSuccess() || response.getData() == null) {
-               EmptyStates.showEmptyGroupConversationState(group.getGroupName(),messageList);
+                EmptyStates.showEmptyGroupConversationState(group.getGroupName(),messageList);
                 return -1;
             }
 
@@ -149,59 +143,40 @@ public class GroupMessageService {
         senderBox.setAlignment(Pos.CENTER_LEFT);
         senderBox.setPadding(new Insets(4, 0, 2, 0));
 
-        // Get sender name from cache or message (you may need to add this to MessageDTO)
-        String senderName = getSenderName(message.getSenderId());
-        String profilePicPath = getSenderProfilePic(message.getSenderId());
+        // Get sender info from message
+        String senderName = getSenderName(message);
+        String profilePicPath = getSenderProfilePic(message);
 
         // Small avatar (24x24)
-//        Node avatar = ProfilePicUtil.createSmallAvatar(senderName, profilePicPath, 24);
+        Node avatar = ProfilePicUtil.createAvatar(senderName, profilePicPath, 24);
 
         Label nameLabel = new Label(senderName);
         nameLabel.getStyleClass().add("group-sender-name");
         nameLabel.setStyle("-fx-font-size: 11px; -fx-text-fill: #666; -fx-font-weight: bold;");
 
-        senderBox.getChildren().addAll( nameLabel);
+        senderBox.getChildren().addAll(avatar, nameLabel);
         return senderBox;
     }
 
     /**
-     * Gets sender name - this should ideally come from the server
-     * For now, we'll use a cache or fetch from contacts
+     * Gets sender name from message's sender object
      */
-    private String getSenderName(int senderId) {
-        // Check cache first
-        if (userNamesCache.containsKey(senderId)) {
-            return userNamesCache.get(senderId);
+    private String getSenderName(MessageDTO message) {
+        if (message.getSender() != null && message.getSender().getUserName() != null) {
+            return message.getSender().getUserName();
         }
-
-        // In a real implementation, you would fetch this from the server
-        // For now, return a placeholder
-        String name = "User " + senderId;
-        userNamesCache.put(senderId, name);
-        return name;
+        // Fallback
+        return "User " + message.getSenderId();
     }
 
     /**
-     * Gets sender profile picture path
+     * Gets sender profile picture path from message's sender object
      */
-    private String getSenderProfilePic(int senderId) {
-        // Check cache first
-        if (userProfilePicsCache.containsKey(senderId)) {
-            return userProfilePicsCache.get(senderId);
+    private String getSenderProfilePic(MessageDTO message) {
+        if (message.getSender() != null) {
+            return message.getSender().getProfilePicturePath();
         }
-
-        // In a real implementation, you would fetch this from the server
         return null;
-    }
-
-    /**
-     * Caches user information for group members
-     */
-    public void cacheUserInfo(int userId, String userName, String profilePicPath) {
-        userNamesCache.put(userId, userName);
-        if (profilePicPath != null) {
-            userProfilePicsCache.put(userId, profilePicPath);
-        }
     }
 
     private void applyMessageFormatting(MessageDTO message, Label messageLabel, VBox bubble) {
@@ -241,7 +216,6 @@ public class GroupMessageService {
         if (time == null) return "";
         return time.format(DateTimeFormatter.ofPattern("h:mm a"));
     }
-
 
     public void performSendingGroupMessage(MessageDTO message) {
         try {

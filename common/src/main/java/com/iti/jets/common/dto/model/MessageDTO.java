@@ -20,6 +20,15 @@ public class MessageDTO implements Serializable {
     private boolean seen;
     private LocalDateTime sentAt;
     private MessageFormatDTO messageFormat;
+    private UserDTO sender;
+
+    public UserDTO getSender() {
+        return sender;
+    }
+
+    public void setSender(UserDTO sender) {
+        this.sender = sender;
+    }
 
     public MessageDTO() {}
 
