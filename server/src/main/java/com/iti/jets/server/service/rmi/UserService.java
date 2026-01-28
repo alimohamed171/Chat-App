@@ -81,6 +81,16 @@ public class UserService extends UnicastRemoteObject implements IUserService {
     }
 
     @Override
+    public BaseResponse<UserDTO> findUserById(int userId) throws RemoteException {
+        try{
+            return userBusinessService.findUserByIdLogic(userId);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseFactory.failureResponse("Server Internal Error");
+        }
+    }
+
+    @Override
     public BaseResponse<String> registerClientCallback(int userId, IClientCallback callback) throws RemoteException {
         try {
             if (callback == null) {

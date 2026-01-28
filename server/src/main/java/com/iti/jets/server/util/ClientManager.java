@@ -143,6 +143,27 @@ public class ClientManager {
             }
         }
     }
+
+    public void notifyOnAcceptedRequest(int senderId, int receiverId){
+        IClientCallback senderCallback = clientCallbacks.get(senderId);
+        IClientCallback receiverCallback = clientCallbacks.get(receiverId);
+
+        if(senderCallback != null){
+            try {
+                senderCallback.onFriendAdded(receiverId);
+            } catch (RemoteException e) {
+                unregisterClient(senderId);
+            }
+        }
+
+        if(receiverCallback != null){
+            try {
+                receiverCallback.onFriendAdded(senderId);
+            } catch (RemoteException e) {
+                unregisterClient(receiverId);
+            }
+        }
+    }
 }
 
 

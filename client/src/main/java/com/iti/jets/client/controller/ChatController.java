@@ -11,6 +11,7 @@ import com.iti.jets.common.dto.response.ChatContactDTO;
 import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
 import com.iti.jets.common.enums.MessageType;
 import com.iti.jets.common.enums.UserStatus;
+
 import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -21,14 +22,12 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
-import javafx.stage.Popup;
+import javafx.scene.control.Button;
 
 import java.rmi.RemoteException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import javafx.scene.control.Button;
-import javafx.scene.layout.GridPane;
 
 public class ChatController {
 
@@ -122,12 +121,6 @@ public class ChatController {
         }
     }
 
-    @FXML
-    private void handleFormatOptions(ActionEvent event) {
-        EmojiService emojiService = new EmojiService(messageInput);
-        emojiService.handleShowEmoji(event);
-    }
-
     /* ===================== Setup Configurations ===================== */
     private void configureStatusMenu() {
         bindStatus("Available", Color.GREEN);
@@ -205,7 +198,7 @@ public class ChatController {
 
     // to switch between contacts and requests
     @FXML
-    private void showContacts() {
+    public void showContacts() {
         showingRequests = false;
 
         contactsTabButton.getStyleClass().setAll("tab-active");
@@ -418,6 +411,12 @@ public class ChatController {
         }
     }
 
+    @FXML
+    private void handleFormatOptions(ActionEvent event) {
+        EmojiService emojiService = new EmojiService(messageInput);
+        emojiService.handleShowEmoji(event);
+    }
+
     private void loadFriendRequests() {
         contactList.getChildren().clear();
 
@@ -498,12 +497,6 @@ public class ChatController {
         System.out.println("Attach file clicked");
     }
 
-//    @FXML
-//    private void handleFormatOptions() {
-//        // TODO: Implement format/emoji picker
-//        System.out.println("Format options clicked");
-//    }
-
     /* ===================== PROFILE VIEW ===================== */
     @FXML
     private void handleSelectedProfileInfo() {
@@ -553,6 +546,33 @@ public class ChatController {
 
 
     /* ===================== CALLBACK UPDATES ===================== */
+    public void addNewContact(ChatContactDTO newContact) {
+
+        // 1. Prevent duplicates
+        boolean exists = contacts.stream()
+                .anyMatch(c -> c.getUser().getUserId() == newContact.getUser().getUserId());
+
+        if (exists) return;
+
+        // 2. Update data model
+        contacts.add(0, newContact);
+
+        // 3. If currently on Friend Requests tab
+        if (showingRequests) {
+            if(contactList.getChildren().isEmpty()){
+                EmptyStates.showEmptyFriendRequestsState(contactList);
+            }
+            return;
+        }
+
+        // 4. Add ONLY the new contact to UI
+        HBox contactItem = createContactItem(newContact);
+        contactList.getChildren().add(0, contactItem);
+
+        // 5. Hide empty state if visible
+        EmptyStates.hideEmptyConversationState(contactList);
+    }
+
     public void updateUserStatusUI(int userId, UserStatus newStatus) {
         // 1. Sync the data list
         contacts.stream()

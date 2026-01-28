@@ -31,4 +31,6 @@ public interface IClientCallback extends Remote {
     void onMessageReceived(MessageDTO message) throws RemoteException;
 
     void onUserDataUpdate(UpdateUserDataRequestDTO request) throws RemoteException;
+
+    void onFriendAdded(int friendId) throws RemoteException;
 }
