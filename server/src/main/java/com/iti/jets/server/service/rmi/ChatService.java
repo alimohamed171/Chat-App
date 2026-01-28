@@ -30,12 +30,12 @@ public class ChatService extends UnicastRemoteObject implements IChatService {
     }
 
     @Override
-    public BaseResponse<Void> sendMessage(MessageDTO message) throws RemoteException {
+    public BaseResponse<Void> sendMessage(MessageDTO message, boolean isGroup) throws RemoteException {
         BaseResponseWithListData<Integer> res = chatBusinessService.handleSendMessage(message);
 
         if(res.isSuccess()){
             for(Integer receiverId : res.getData()){
-                clientManager.notifyMessageReceived(receiverId, message);
+                clientManager.notifyMessageReceived(receiverId, message, isGroup);
             }
             return ResponseFactory.successResponse(null, res.getMessage());
         }else{

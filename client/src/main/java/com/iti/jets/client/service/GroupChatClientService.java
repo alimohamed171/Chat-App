@@ -3,6 +3,7 @@ package com.iti.jets.client.service;
 import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.common.dto.model.GroupChatDTO;
 import com.iti.jets.common.dto.model.MessageDTO;
+import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.common.rmi.server.IGroupChatService;
@@ -51,7 +52,7 @@ public class GroupChatClientService {
         return groupChatService.updateGroupInfo(groupChatDTO, requesterId);
     }
 
-    public BaseResponseWithListData<Integer> getGroupMembers(int chatId, int requesterId) throws RemoteException {
+    public BaseResponseWithListData<UserDTO> getGroupMembers(int chatId, int requesterId) throws RemoteException {
         return groupChatService.getGroupMembers(chatId, requesterId);
     }
 }

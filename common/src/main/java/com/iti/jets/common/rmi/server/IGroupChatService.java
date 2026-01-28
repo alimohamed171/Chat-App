@@ -2,6 +2,7 @@ package com.iti.jets.common.rmi.server;
 
 import com.iti.jets.common.dto.model.GroupChatDTO;
 import com.iti.jets.common.dto.model.MessageDTO;
+import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 
@@ -101,5 +102,5 @@ public interface IGroupChatService extends Remote {
      * @return Response with list of member IDs
      * @throws RemoteException if remote communication fails
      */
-    BaseResponseWithListData<Integer> getGroupMembers(int chatId, int requesterId) throws RemoteException;
+    BaseResponseWithListData<UserDTO> getGroupMembers(int chatId, int requesterId) throws RemoteException;
 }

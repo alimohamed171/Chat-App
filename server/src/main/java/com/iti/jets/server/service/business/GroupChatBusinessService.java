@@ -2,26 +2,34 @@ package com.iti.jets.server.service.business;
 
 import com.iti.jets.common.dto.model.GroupChatDTO;
 import com.iti.jets.common.dto.model.MessageDTO;
+import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.server.dao.group.IGroupChatDAO;
 import com.iti.jets.server.dao.chat.IChatDAO;
+import com.iti.jets.server.dao.user.IUserDAO;
+import com.iti.jets.server.dao.user.UserDAO;
 import com.iti.jets.server.mapper.GroupChatMapper;
 import com.iti.jets.server.mapper.MessageMapper;
+import com.iti.jets.server.mapper.UserMapper;
 import com.iti.jets.server.model.entity.GroupChatEntity;
 import com.iti.jets.server.model.entity.MessageEntity;
+import com.iti.jets.server.model.entity.UserEntity;
 import com.iti.jets.server.util.ResponseFactory;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 public class GroupChatBusinessService {
     private final IGroupChatDAO groupChatDao;
     private final IChatDAO chatDao;
+    private final IUserDAO userDao;
 
-    public GroupChatBusinessService(IGroupChatDAO groupChatDao, IChatDAO chatDao) {
+    public GroupChatBusinessService(IGroupChatDAO groupChatDao, IChatDAO chatDao, IUserDAO userDao) {
         this.groupChatDao = groupChatDao;
         this.chatDao = chatDao;
+        this.userDao = userDao;
     }
 
     public BaseResponse<GroupChatDTO> handleCreateGroupChat(
@@ -225,7 +233,7 @@ public class GroupChatBusinessService {
     }
 
 
-    public BaseResponseWithListData<Integer> handleGetGroupMembers(int chatId, int requesterId) {
+    public BaseResponseWithListData<UserDTO> handleGetGroupMembers(int chatId, int requesterId) {
 
         // Verify requester is a member
         if (!groupChatDao.isGroupMember(chatId, requesterId)) {
@@ -234,8 +242,14 @@ public class GroupChatBusinessService {
 
         List<Integer> members = groupChatDao.getGroupMembers(chatId);
 
+        List<UserDTO> users = new ArrayList<>();
+        for(Integer member : members){
+            Optional<UserEntity> ue = userDao.findById(member);
+            ue.ifPresent(userEntity -> users.add(UserMapper.INSTANCE.toUserDTO(userEntity)));
+        }
+
         return ResponseFactory.successResponseWithListData(
-                members,
+                users,
                 "Members loaded successfully"
         );
     }

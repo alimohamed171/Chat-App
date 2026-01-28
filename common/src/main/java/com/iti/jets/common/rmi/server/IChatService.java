@@ -10,5 +10,5 @@ import java.rmi.RemoteException;
 public interface IChatService extends Remote {
 
     BaseResponseWithListData<MessageDTO> openDirectChat(int userA, int userB) throws RemoteException;
-    BaseResponse<Void> sendMessage(MessageDTO message) throws RemoteException;
+    BaseResponse<Void> sendMessage(MessageDTO message, boolean isGroup) throws RemoteException;
 }

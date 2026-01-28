@@ -21,7 +21,6 @@ public class ViewManager {
     private static final String LOGIN_FXML = "/fxml/login-view.fxml";
     private static final String REGISTER_FXML = "/fxml/register-view.fxml";
     private static final String CHAT_FXML = "/fxml/chat-view.fxml";
-    private static final String GROUP_CHAT_FXML = "/fxml/create-group-chat-view";
 
     // CSS path
     private static final String STYLESHEET = "/styles/styles.css";
@@ -63,10 +62,6 @@ public class ViewManager {
 
     public void showChat() throws Exception {
         loadScene(CHAT_FXML, "ChatApp - Chat Room");
-    }
-
-    public void showCreateGroup() throws Exception {
-        loadScene(GROUP_CHAT_FXML, "Create Group Chat");
     }
 
     private void loadScene(String fxml, String title) throws Exception {

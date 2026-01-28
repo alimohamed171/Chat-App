@@ -41,7 +41,7 @@ public final class ServerDependencyContainer {
         contactBusinessService = new ContactBusinessService(contactDAO, userDAO);
         adminBusinessService = new AdminBusinessService(adminDAO);
         chatBusinessService = new ChatBusinessService(chatDAO);
-        groupChatBusinessService = new GroupChatBusinessService(groupChatDAO, chatDAO);
+        groupChatBusinessService = new GroupChatBusinessService(groupChatDAO, chatDAO, userDAO);
 
         // RMI
         rmiConfig = new RmiConfig(

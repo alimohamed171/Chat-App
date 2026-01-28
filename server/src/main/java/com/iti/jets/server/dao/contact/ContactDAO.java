@@ -204,7 +204,7 @@ public class ContactDAO implements IContactDAO {
             WHERE c.owner_id = ?
               AND c.invitation_status = 'ACCEPTED'
               AND c.is_blocked = FALSE
-            ORDER BY lm.sent_at 
+            ORDER BY lm.sent_at DESC
             """;
 
 

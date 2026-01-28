@@ -132,12 +132,12 @@ public class ClientManager {
     /**
      * Notify single user that a message was received
      * */
-    public void notifyMessageReceived(int receiverId, MessageDTO message){
+    public void notifyMessageReceived(int receiverId, MessageDTO message, boolean isGroup){
         IClientCallback callback = clientCallbacks.get(receiverId);
 
         if(callback != null){
             try {
-                callback.onMessageReceived(message);
+                callback.onMessageReceived(message, isGroup);
             } catch (RemoteException e) {
                 unregisterClient(receiverId);
             }

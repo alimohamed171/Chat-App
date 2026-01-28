@@ -507,6 +507,7 @@ public class ChatController {
         message.setContent(text);
         message.setMessageType(MessageType.TEXT);
         message.setSentAt(LocalDateTime.now());
+        message.setSender(SessionManager.getCurrentUser());
 
         if (isGroupChat && selectedGroup != null) {
             // Send group message

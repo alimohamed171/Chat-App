@@ -1,6 +1,7 @@
 package com.iti.jets.client.network;
 
 import com.iti.jets.client.controller.ChatController;
+import com.iti.jets.client.service.GroupMessageService;
 import com.iti.jets.client.service.MessageService;
 import com.iti.jets.client.service.UpdateStatusService;
 import com.iti.jets.client.util.AlertFactory;
@@ -99,11 +100,17 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
     }
 
     @Override
-    public void onMessageReceived(MessageDTO message) throws RemoteException {
+    public void onMessageReceived(MessageDTO message, boolean isGroup) throws RemoteException {
         if (message != null) {
+            System.out.println(message);
             Platform.runLater(() -> {
-                MessageService messageService = new MessageService(chatController.messageList, chatController.messageScrollPane);
-                messageService.addMessage(message, false);
+                if(isGroup){
+                    GroupMessageService groupMessageService = new GroupMessageService(chatController.messageList, chatController.messageScrollPane);
+                    groupMessageService.addGroupMessage(message, false);
+                }else{
+                    MessageService messageService = new MessageService(chatController.messageList, chatController.messageScrollPane);
+                    messageService.addMessage(message, false);
+                }
             });
         }
     }

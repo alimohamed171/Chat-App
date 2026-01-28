@@ -127,7 +127,7 @@ public class MessageDTO implements Serializable {
 
     @Override
     public String toString() {
-        return "MessageDto{" +
+        return "MessageDTO{" +
                 "messageId=" + messageId +
                 ", chatId=" + chatId +
                 ", senderId=" + senderId +
@@ -136,7 +136,8 @@ public class MessageDTO implements Serializable {
                 ", filePath='" + filePath + '\'' +
                 ", seen=" + seen +
                 ", sentAt=" + sentAt +
-                ", messageFormat='" + messageFormat + '\'' +
+                ", messageFormat=" + messageFormat +
+                ", sender=" + sender +
                 '}';
     }
 }

@@ -79,7 +79,7 @@ public final class RmiConfig {
         UserService userService = new UserService(userBusinessService);
         ContactService contactService = new ContactService(contactBusinessService);
         ChatService chatService = new ChatService(chatBusinessService);
-        GroupChatService groupChatService = new GroupChatService(groupChatBusinessService);
+        GroupChatService groupChatService = new GroupChatService(groupChatBusinessService, chatService);
 
         // Bind
         registry.rebind(USER_SERVICE_NAME, userService);

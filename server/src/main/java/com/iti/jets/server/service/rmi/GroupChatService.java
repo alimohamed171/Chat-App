@@ -2,6 +2,7 @@ package com.iti.jets.server.service.rmi;
 
 import com.iti.jets.common.dto.model.GroupChatDTO;
 import com.iti.jets.common.dto.model.MessageDTO;
+import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
@@ -15,9 +16,11 @@ import java.util.List;
 public class GroupChatService extends UnicastRemoteObject implements IGroupChatService {
 
     private final GroupChatBusinessService groupChatBusinessService;
+    private final ChatService chatService;
 
-    public GroupChatService(GroupChatBusinessService groupChatBusinessService) throws RemoteException {
+    public GroupChatService(GroupChatBusinessService groupChatBusinessService, ChatService chatService) throws RemoteException {
         this.groupChatBusinessService = groupChatBusinessService;
+        this.chatService = chatService;
     }
 
     @Override
@@ -44,7 +47,8 @@ public class GroupChatService extends UnicastRemoteObject implements IGroupChatS
 
     @Override
     public BaseResponse<Void> sendGroupMessage(MessageDTO message) throws RemoteException {
-        return groupChatBusinessService.handleSendGroupMessage(message);
+
+        return chatService.sendMessage(message, true);
     }
 
     @Override
@@ -68,7 +72,7 @@ public class GroupChatService extends UnicastRemoteObject implements IGroupChatS
     }
 
     @Override
-    public BaseResponseWithListData<Integer> getGroupMembers(int chatId, int requesterId) throws RemoteException {
+    public BaseResponseWithListData<UserDTO> getGroupMembers(int chatId, int requesterId) throws RemoteException {
         return groupChatBusinessService.handleGetGroupMembers(chatId, requesterId);
     }
 }
