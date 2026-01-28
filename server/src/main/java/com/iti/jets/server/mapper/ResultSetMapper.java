@@ -114,4 +114,19 @@ public class ResultSetMapper {
 
         return admin;
     }
+    public static UserEntity toUserEntityForMessage(ResultSet rs) throws SQLException {
+        UserEntity user = new UserEntity();
+        user.setUserId(rs.getInt("user_id"));
+        user.setPhoneNumber(rs.getString("phone_number"));
+        user.setUserName(rs.getString("user_name"));
+        user.setEmail(rs.getString("email"));
+        user.setGender(Gender.valueOf(rs.getString("gender").toUpperCase()));
+        user.setCountry(Countries.valueOf(rs.getString("country").toUpperCase()));
+        user.setDateOfBirth(rs.getDate("date_of_birth").toLocalDate());
+        user.setBio(rs.getString("bio"));
+        user.setProfilePicturePath(rs.getString("profile_picture"));
+        user.setUserStatus(UserStatus.valueOf(rs.getString("user_status").toUpperCase()));
+
+        return user;
+    }
 }
