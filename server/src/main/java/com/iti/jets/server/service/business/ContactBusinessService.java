@@ -302,4 +302,13 @@ public class ContactBusinessService {
                 "Contact list loaded successfully"
         );
     }
+
+    public int getUserIdByPhone(String phoneNumber){
+       Optional<UserEntity> oUser = userDao.findByPhoneNumber(phoneNumber);
+       if(oUser.isEmpty()){
+           return -1;
+       }else{
+           return oUser.get().getUserId();
+       }
+    }
 }

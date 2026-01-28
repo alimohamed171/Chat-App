@@ -9,6 +9,7 @@ import com.iti.jets.client.util.ViewManager;
 import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.request.LoginRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
+import com.iti.jets.common.enums.UserStatus;
 
 import java.rmi.RemoteException;
 
@@ -54,9 +55,7 @@ public class LoginService {
             UserDTO user = response.getData();
             if (user != null) {
 
-                if(rememberMe){
-                    SessionManager.setCurrentUser(user);
-                }
+                SessionManager.setCurrentUser(user);
 
                 // Register client callback with server
                 try {
@@ -74,6 +73,10 @@ public class LoginService {
                 }
 
                 AlertFactory.showSuccess("Welcome " + user.getUserName());
+                // Update the user statues
+                UpdateStatusService updateStatusService = new UpdateStatusService();
+                updateStatusService.updateStatus(UserStatus.AVAILABLE);
+
                 // Switching to chat room scene
                 try {
                     ViewManager.getInstance().showChat();

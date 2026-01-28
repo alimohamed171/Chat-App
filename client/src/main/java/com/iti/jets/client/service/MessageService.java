@@ -1,6 +1,5 @@
 package com.iti.jets.client.service;
 
-import com.iti.jets.client.controller.ChatController;
 import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.SessionManager;
@@ -79,6 +78,9 @@ public class MessageService {
     }
 
     public void addMessage(MessageDTO message, boolean sentByMe) {
+        // Hide the empty state if exists
+        EmptyStates.hideEmptyConversationState(messageList);
+
         VBox bubble = new VBox(4);
         bubble.setMaxWidth(500);
         bubble.setAlignment(sentByMe ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);

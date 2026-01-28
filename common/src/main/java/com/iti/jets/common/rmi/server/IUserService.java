@@ -16,6 +16,7 @@ public interface IUserService extends Remote {
     BaseResponse<UserDTO> login(LoginRequestDTO request) throws RemoteException;
     BaseResponse<Void> updateStatus(UpdateStatusRequestDTO request) throws RemoteException;
     BaseResponse<Void> updateUserData(UpdateUserDataRequestDTO request) throws RemoteException;
+    BaseResponse<UserDTO> findUserById(int userId) throws RemoteException;
     BaseResponse<String> registerClientCallback(int userId, IClientCallback callback) throws RemoteException;
     BaseResponse<String> unregisterClientCallback(int userId) throws RemoteException;
 }

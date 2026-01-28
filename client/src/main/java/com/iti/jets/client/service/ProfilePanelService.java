@@ -1,6 +1,7 @@
 package com.iti.jets.client.service;
 
 import com.iti.jets.client.util.ui.ChatStatusUtil;
+import com.iti.jets.client.util.ui.ProfilePicUtil;
 import com.iti.jets.common.dto.response.ChatContactDTO;
 import javafx.animation.TranslateTransition;
 import javafx.scene.control.Label;
@@ -48,9 +49,10 @@ public class ProfilePanelService {
     public void populateProfileInfo() {
         var user = selectedContact.getUser();
 
-        profileAvatar.setText(
-                user.getUserName().substring(0, 1).toUpperCase()
-        );
+        profileAvatar.setGraphic(ProfilePicUtil.createAvatar(
+                user.getUserName(),
+                user.getProfilePicturePath(),80
+        ));
 
         profileName.setText(user.getUserName());
         ChatStatusUtil.updateChatHeaderStatus(profileStatus, user);

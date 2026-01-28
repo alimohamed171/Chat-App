@@ -67,7 +67,23 @@ public class UserService extends UnicastRemoteObject implements IUserService {
     @Override
     public BaseResponse<Void> updateUserData(UpdateUserDataRequestDTO request) throws RemoteException{
         try{
-            return userBusinessService.updateUserDataLogic(request);
+            BaseResponse<Void> response = userBusinessService.updateUserDataLogic(request);
+            if (response.isSuccess()) {
+                List<Integer> friendIds = userBusinessService.getFriendIds(request.getUserId());
+                clientManager.notifyUserDataChanged(friendIds, request);
+            }
+            return response;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseFactory.failureResponse("Server Internal Error");
+        }
+    }
+
+    @Override
+    public BaseResponse<UserDTO> findUserById(int userId) throws RemoteException {
+        try{
+            return userBusinessService.findUserByIdLogic(userId);
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseFactory.failureResponse("Server Internal Error");

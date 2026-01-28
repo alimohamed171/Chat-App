@@ -127,17 +127,6 @@
                         styleClass="tab-inactive" text="Friend Requests" textAlignment="CENTER"/>
             </HBox>
 
-            <!--            <VBox fx:id="groupsHeader" spacing="8" visible="false" managed="false">-->
-            <!--                <padding>-->
-            <!--                    <Insets left="16" right="16" top="8" bottom="8"/>-->
-            <!--                </padding>-->
-
-            <!--                <Button fx:id="createGroupButton"-->
-            <!--                        text="+  Create Group"-->
-            <!--                        onAction="#handleCreateGroup"-->
-            <!--                        styleClass="primary-button"-->
-            <!--                        prefHeight="32"/>-->
-            <!--            </VBox>-->
 
             <!-- Contact List -->
             <ScrollPane fitToWidth="true" prefHeight="502.0" prefWidth="320.0" styleClass="contact-scroll"
@@ -213,6 +202,13 @@
                         </HBox.margin>
                     </TextArea>
 
+                    <!-- Format/Emoji Button -->
+                    <Button onAction="#handleFormatOptions" styleClass="formate-btn" text="😊">
+                        <HBox.margin>
+                            <Insets />
+                        </HBox.margin>
+                    </Button>
+
                     <!-- Send Button -->
                     <Button fx:id="sendMessageButton" onAction="#handleSendMessage" styleClass="send-btn" text="➤">
                         <HBox.margin>
@@ -232,7 +228,7 @@
                 <Insets bottom="20" left="20" right="20" top="20"/>
             </padding>
 
-            <Label fx:id="profileAvatar" styleClass="avatar-large" text="A"/>
+            <Label fx:id="profileAvatar" styleClass="avatar-large" />
 
             <Label fx:id="profileName" styleClass="profile-name"/>
 
