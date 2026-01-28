@@ -76,8 +76,6 @@ public class LoginController {
 
         // Attempt login
         loginService.performLogin(phone, password, true);
-        UpdateStatusService updateStatusService = new UpdateStatusService();
-        updateStatusService.updateStatus(UserStatus.AVAILABLE);
     }
 
     /**
