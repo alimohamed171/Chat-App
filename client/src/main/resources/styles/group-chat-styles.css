@@ -1,0 +1,100 @@
+/* Add these styles to your existing CSS file */
+
+/* Group sender name in messages */
+.group-sender-name {
+    -fx-font-size: 11px;
+    -fx-text-fill: #666;
+    -fx-font-weight: bold;
+}
+
+/* Group chat header */
+.group-chat-header {
+    -fx-background-color: #4CAF50;
+    -fx-padding: 12px 16px;
+}
+
+/* Create group button */
+.create-group-button {
+    -fx-background-color: #4CAF50;
+    -fx-text-fill: white;
+    -fx-padding: 10px 20px;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.create-group-button:hover {
+    -fx-background-color: #45a049;
+}
+
+/* Tab buttons for contacts/groups/requests */
+.tab-active {
+    -fx-text-fill: #0ea5a4;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16;
+    -fx-border-color: #0ea5a4;
+    -fx-border-width: 0 0 2 0;
+    -fx-cursor: hand;
+}
+
+.tab-inactive {
+    -fx-text-fill: #6b7280;
+    -fx-font-size: 14px;
+    -fx-padding: 8 16;
+    -fx-cursor: hand;
+}
+
+.tab-inactive:hover {
+    -fx-text-fill: #0ea5a4;
+}
+
+/* Form elements in popup */
+.popup-container {
+    -fx-background-color: white;
+    -fx-background-radius: 12px;
+}
+
+.popup-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #333;
+}
+
+.form-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #555;
+}
+
+.form-input {
+    -fx-background-color: #f5f5f5;
+    -fx-background-radius: 8px;
+    -fx-padding: 10px;
+    -fx-border-color: transparent;
+    -fx-border-radius: 8px;
+}
+
+.form-input:focused {
+    -fx-border-color: #4CAF50;
+    -fx-border-width: 2px;
+    -fx-background-color: white;
+}
+
+/* Primary and secondary buttons */
+.btn-primary {
+    -fx-background-color: #0ea5a4;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 12 24;
+    -fx-background-radius: 3;
+    -fx-cursor: hand;
+}
+
+/* Empty state styling */
+.empty-state-label {
+    -fx-font-size: 14px;
+    -fx-text-fill: #999;
+    -fx-padding: 20px;
+    -fx-text-alignment: center;
+}

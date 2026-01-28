@@ -46,6 +46,38 @@ public final class EmptyStates {
         return emptyState;
     }
 
+    public static void showEmptyGroupsState(VBox contactList, VBox messageList, HBox chatHeader, HBox chatBottom, Label chatHeaderName,
+                                            Label chatHeaderStatus, EventHandler<ActionEvent> onCreateGroup) {
+        contactList.getChildren().clear();
+
+        VBox emptyState = new VBox(16);
+        emptyState.setAlignment(Pos.CENTER);
+        emptyState.setPadding(new Insets(40));
+
+        Label icon = new Label("👥");
+        icon.getStyleClass().add("friend-icon");
+
+        Label title = new Label("No Groups Yet");
+        title.getStyleClass().add("title");
+
+
+        Label subtitle = new Label("Create a group to start chatting with multiple friends");
+        subtitle.getStyleClass().add("sub-title");
+
+        Button createBtn = new Button("Create Group");
+        createBtn.getStyleClass().add("primary-button");
+        createBtn.setOnAction(onCreateGroup);
+
+        emptyState.getChildren().addAll(icon, title, subtitle, createBtn);
+        contactList.getChildren().add(emptyState);
+
+        chatHeader.setVisible(false);
+        chatHeader.setManaged(false);
+        chatBottom.setVisible(false);
+        chatBottom.setManaged(false);
+        messageList.getChildren().clear();
+    }
+
     public static VBox createEmptyChatState() {
         VBox emptyState = new VBox(20);
         emptyState.setAlignment(Pos.CENTER);
@@ -151,6 +183,30 @@ public final class EmptyStates {
 
         emptyConversationState.getChildren()
                 .addAll(avatar, name, status, message);
+
+        messageList.getChildren().add(emptyConversationState);
+    }
+
+    public static void showEmptyGroupConversationState(String groupName, VBox messageList) {
+        hideEmptyConversationState(messageList);
+
+        emptyConversationState = new VBox(16);
+        emptyConversationState.setAlignment(Pos.CENTER);
+        emptyConversationState.setPadding(new Insets(80, 40, 80, 40));
+
+        // Name
+        Label title = new Label("Start the conversation!");
+        title.getStyleClass().add("empty-chat-title");
+
+
+        // Message
+        Label message = new Label("Be the first to send a message in " + groupName);
+        message.getStyleClass().add("empty-message");
+        message.setWrapText(true);
+        message.setMaxWidth(250);
+
+        emptyConversationState.getChildren()
+                .addAll(title, message);
 
         messageList.getChildren().add(emptyConversationState);
     }

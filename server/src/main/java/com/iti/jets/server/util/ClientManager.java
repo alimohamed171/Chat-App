@@ -1,5 +1,7 @@
 package com.iti.jets.server.util;
 
+import com.iti.jets.common.dto.model.MessageDTO;
+import com.iti.jets.common.dto.request.UpdateUserDataRequestDTO;
 import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.rmi.client.IClientCallback;
 
@@ -109,6 +111,56 @@ public class ClientManager {
                 } catch (RemoteException e) {
                     unregisterClient(friendId);
                 }
+            }
+        }
+    }
+
+    public void notifyUserDataChanged(List<Integer> friendIds, UpdateUserDataRequestDTO request){
+        for (Integer friendId : friendIds) {
+            IClientCallback callback = clientCallbacks.get(friendId);
+
+            if (callback != null) {
+                try {
+                    callback.onUserDataUpdate(request);
+                } catch (RemoteException e) {
+                    unregisterClient(friendId);
+                }
+            }
+        }
+    }
+
+    /**
+     * Notify single user that a message was received
+     * */
+    public void notifyMessageReceived(int receiverId, MessageDTO message){
+        IClientCallback callback = clientCallbacks.get(receiverId);
+
+        if(callback != null){
+            try {
+                callback.onMessageReceived(message);
+            } catch (RemoteException e) {
+                unregisterClient(receiverId);
+            }
+        }
+    }
+
+    public void notifyOnAcceptedRequest(int senderId, int receiverId){
+        IClientCallback senderCallback = clientCallbacks.get(senderId);
+        IClientCallback receiverCallback = clientCallbacks.get(receiverId);
+
+        if(senderCallback != null){
+            try {
+                senderCallback.onFriendAdded(receiverId);
+            } catch (RemoteException e) {
+                unregisterClient(senderId);
+            }
+        }
+
+        if(receiverCallback != null){
+            try {
+                receiverCallback.onFriendAdded(senderId);
+            } catch (RemoteException e) {
+                unregisterClient(receiverId);
             }
         }
     }

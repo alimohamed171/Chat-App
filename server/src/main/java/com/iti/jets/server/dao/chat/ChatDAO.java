@@ -160,4 +160,34 @@ public class ChatDAO implements IChatDAO {
         }
         return false;
     }
+
+    @Override
+    public List<Integer> getChatUsers(int senderId, int chatId) {
+        List<Integer> receivers = new ArrayList<>();
+
+        String sql = """
+                    SELECT cu.user_id
+                    FROM chat_users cu
+                    WHERE cu.chat_id = ?
+                      AND cu.user_id <> ?
+                """;
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement stmt = con.prepareStatement(sql)) {
+
+            stmt.setInt(1, chatId);
+            stmt.setInt(2, senderId);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    receivers.add(rs.getInt("user_id"));
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return receivers;
+    }
 }

@@ -8,9 +8,11 @@ import com.iti.jets.server.dao.user.IUserDAO;
 import com.iti.jets.server.dao.user.UserDAO;
 import com.iti.jets.server.service.business.ChatBusinessService;
 import com.iti.jets.server.service.business.ContactBusinessService;
+import com.iti.jets.server.service.business.GroupChatBusinessService;
 import com.iti.jets.server.service.business.UserBusinessService;
 import com.iti.jets.server.service.rmi.ChatService;
 import com.iti.jets.server.service.rmi.ContactService;
+import com.iti.jets.server.service.rmi.GroupChatService;
 import com.iti.jets.server.service.rmi.UserService;
 
 import java.rmi.registry.LocateRegistry;
@@ -24,18 +26,23 @@ public final class RmiConfig {
     public static final String USER_SERVICE_NAME = "UserService";
     public static final String CONTACT_SERVICE_NAME = "ContactService";
     public static final String CHAT_SERVICE_NAME = "ChatService";
+    public static final String GROUP_CHAT_SERVICE_NAME = "GroupChatService";
 
     private Registry registry;
 
     private final UserBusinessService userBusinessService;
     private final ContactBusinessService contactBusinessService;
     private final ChatBusinessService chatBusinessService;
+    private final GroupChatBusinessService groupChatBusinessService;
 
     public RmiConfig(UserBusinessService userBusinessService,
-                     ContactBusinessService contactBusinessService, ChatBusinessService chatBusinessService) {
+                     ContactBusinessService contactBusinessService, ChatBusinessService chatBusinessService,
+                     GroupChatBusinessService groupChatBusinessService) {
         this.chatBusinessService = chatBusinessService;
         this.userBusinessService = userBusinessService;
         this.contactBusinessService = contactBusinessService;
+        this.groupChatBusinessService = groupChatBusinessService;
+
     }
 
     /**
@@ -72,10 +79,12 @@ public final class RmiConfig {
         UserService userService = new UserService(userBusinessService);
         ContactService contactService = new ContactService(contactBusinessService);
         ChatService chatService = new ChatService(chatBusinessService);
+        GroupChatService groupChatService = new GroupChatService(groupChatBusinessService);
 
         // Bind
         registry.rebind(USER_SERVICE_NAME, userService);
         registry.rebind(CONTACT_SERVICE_NAME, contactService);
         registry.rebind(CHAT_SERVICE_NAME, chatService);
+        registry.rebind(GROUP_CHAT_SERVICE_NAME, groupChatService);
     }
 }

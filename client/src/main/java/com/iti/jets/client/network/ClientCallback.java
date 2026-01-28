@@ -1,9 +1,14 @@
 package com.iti.jets.client.network;
 
 import com.iti.jets.client.controller.ChatController;
+import com.iti.jets.client.service.MessageService;
 import com.iti.jets.client.service.UpdateStatusService;
 import com.iti.jets.client.util.AlertFactory;
-import com.iti.jets.client.util.ViewManager;
+import com.iti.jets.common.dto.model.MessageDTO;
+import com.iti.jets.common.dto.model.UserDTO;
+import com.iti.jets.common.dto.request.UpdateUserDataRequestDTO;
+import com.iti.jets.common.dto.response.BaseResponse;
+import com.iti.jets.common.dto.response.ChatContactDTO;
 import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.rmi.client.IClientCallback;
 import javafx.application.Platform;
@@ -58,7 +63,7 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                     message + "\n\nThe application will now close."
             );
 
-            new Thread(() -> {
+            Thread t = new Thread(() -> {
                 try {
                     Thread.sleep(2000);
                     Platform.runLater(() -> {
@@ -80,7 +85,9 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                         System.exit(0);
                     });
                 }
-            }).start();
+            });
+            t.setDaemon(true); // makes the thread not block JVM exit
+            t.start();
         });
     }
 
@@ -88,6 +95,37 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
     public void onStatusUpdate(int userId, UserStatus newStatus) throws RemoteException {
         if (chatController != null) {
             Platform.runLater(() -> chatController.updateUserStatusUI(userId, newStatus));
+        }
+    }
+
+    @Override
+    public void onMessageReceived(MessageDTO message) throws RemoteException {
+        if (message != null) {
+            Platform.runLater(() -> {
+                MessageService messageService = new MessageService(chatController.messageList, chatController.messageScrollPane);
+                messageService.addMessage(message, false);
+            });
+        }
+    }
+
+    @Override
+    public void onUserDataUpdate(UpdateUserDataRequestDTO request) throws RemoteException {
+        Platform.runLater(() -> chatController.updateUserData(request));
+    }
+
+    @Override
+    public void onFriendAdded(int friendId) throws RemoteException {
+
+        BaseResponse<UserDTO> res = RmiManager.getInstance()
+                .getUserService().findUserById(friendId);
+
+        if (res.isSuccess()) {
+            UserDTO user = res.getData();
+            ChatContactDTO newContact = new ChatContactDTO(user, null);
+
+            Platform.runLater(() -> {
+                chatController.addNewContact(newContact);
+            });
         }
     }
 }

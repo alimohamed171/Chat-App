@@ -218,7 +218,20 @@ public class UserBusinessService {
         }
         return ResponseFactory.successResponse(null,"Data updated successfully");
     }
+
     public List<Integer> getFriendIds(int userId) {
         return userDAO.getFriendsIdsById(userId);
     }
+
+    public BaseResponse<UserDTO> findUserByIdLogic(int userId){
+        Optional<UserEntity> oUser = userDAO.findById(userId);
+
+        if(oUser.isEmpty()){
+            return ResponseFactory.failureResponse("User does not exist");
+        }
+
+        return ResponseFactory.successResponse(UserMapper.INSTANCE.toUserDTO(oUser.get()),
+                "Return the user successfully");
+    }
+
 }

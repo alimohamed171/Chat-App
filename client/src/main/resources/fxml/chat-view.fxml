@@ -44,30 +44,42 @@
                         </graphic>
                         <items>
                             <MenuItem mnemonicParsing="false" styleClass="available-item" text="Available">
-                                <graphic><Circle fill="green" radius="4.0" /></graphic>
+                                <graphic>
+                                    <Circle fill="green" radius="4.0" />
+                                </graphic>
                             </MenuItem>
                             <MenuItem mnemonicParsing="false" styleClass="busy-item" text="Busy">
-                                <graphic><Circle fill="red" radius="4.0" /></graphic>
+                                <graphic>
+                                    <Circle fill="red" radius="4.0" />
+                                </graphic>
                             </MenuItem>
                             <MenuItem mnemonicParsing="false" styleClass="away-item" text="Away">
-                                <graphic><Circle fill="orange" radius="4.0" /></graphic>
+                                <graphic>
+                                    <Circle fill="orange" radius="4.0" />
+                                </graphic>
                             </MenuItem>
                             <MenuItem mnemonicParsing="false" styleClass="appear-offline-item" text="Appear Offline">
-                                <graphic><Circle fill="grey" radius="4.0" /></graphic>
+                                <graphic>
+                                    <Circle fill="grey" radius="4.0" />
+                                </graphic>
                             </MenuItem>
                             <SeparatorMenuItem />
                             <MenuItem mnemonicParsing="false" styleClass="settings-item" text="Settings">
-                                <graphic><Label style="-fx-font-size: 13px;" text="⚙" /></graphic>
+                                <graphic>
+                                    <Label style="-fx-font-size: 13px;" text="⚙" />
+                                </graphic>
                             </MenuItem>
                             <MenuItem mnemonicParsing="false" styleClass="signout-item" text="Sign Out">
-                                <graphic><Label style="-fx-font-size: 13px;" text="⇥" /></graphic>
+                                <graphic>
+                                    <Label style="-fx-font-size: 13px;" text="⇥" />
+                                </graphic>
                             </MenuItem>
                         </items>
                     </MenuButton>
                 </VBox>
-            <VBox.margin>
-               <Insets bottom="5.0" left="15.0" right="15.0" top="20.0" />
-            </VBox.margin>
+                <VBox.margin>
+                    <Insets bottom="5.0" left="15.0" right="15.0" top="20.0" />
+                </VBox.margin>
             </HBox>
             <!-- Search -->
             <VBox prefHeight="143.0" prefWidth="320.0" spacing="10.0" styleClass="search-container">
@@ -85,20 +97,22 @@
                                 <Font size="14.0" />
                             </font>
                         </Button>
-                  <Button fx:id="addNewGroupButton" mnemonicParsing="false" prefHeight="30.0" prefWidth="158.0" styleClass="add-contacts-button" text="👥   New Group">
-                     <font>
-                        <Font size="14.0" />
-                     </font>
-                     <HBox.margin>
-                        <Insets top="10.0" />
-                     </HBox.margin>
-                  </Button>
+                        <Button fx:id="addNewGroupButton" mnemonicParsing="false" onAction="#handleCreateGroup" prefHeight="30.0" prefWidth="158.0" styleClass="add-contacts-button" text="👥   New Group">
+                            <font>
+                                <Font size="14.0" />
+                            </font>
+                            <HBox.margin>
+                                <Insets top="10.0" />
+                            </HBox.margin>
+                        </Button>
                     </children>
                 </HBox>
             </VBox>
             <!-- Tabs: Contacts/Friend Requests -->
             <HBox alignment="CENTER" prefHeight="56.0" prefWidth="320.0" styleClass="tabs-container">
                 <Button fx:id="contactsTabButton" onAction="#showContacts" prefHeight="26.0" prefWidth="162.0" styleClass="tab-active" text="Contacts" textAlignment="CENTER" />
+
+                <Button fx:id="groupsTabButton" onAction="#showGroups" prefHeight="26.0" prefWidth="162.0" styleClass="tab-active" text="Groups" textAlignment="CENTER" />
 
                 <Button fx:id="requestsTabButton" onAction="#showFriendRequests" prefHeight="26.0" prefWidth="182.0" styleClass="tab-inactive" text="Friend Requests" textAlignment="CENTER" />
             </HBox>
@@ -132,7 +146,7 @@
                 <Button styleClass="icon-btn" text="📷" />
                 <Button onAction="#handleSelectedProfileInfo" prefHeight="30.0" prefWidth="29.0" styleClass="icon-btn" text="i" />
             </HBox>
-         <Separator prefWidth="200.0" />
+            <Separator prefWidth="200.0" />
 
             <!-- Messages -->
             <ScrollPane fx:id="messageScrollPane" fitToWidth="true" prefHeight="550.0" prefWidth="816.0" styleClass="message-scroll" VBox.vgrow="ALWAYS">
@@ -160,19 +174,19 @@
                         </HBox.margin>
                     </Button>
 
-                    <!-- Format/Emoji Button -->
-                    <Button onAction="#handleFormatOptions" styleClass="formate-btn" text="😊">
-                        <HBox.margin>
-                            <Insets />
-                        </HBox.margin>
-                    </Button>
-
                     <!-- Text Input Area -->
                     <TextArea fx:id="messageInput" prefHeight="48.0" prefRowCount="1" promptText="Type a message..." styleClass="message-input" wrapText="true" HBox.hgrow="ALWAYS">
                         <HBox.margin>
                             <Insets />
                         </HBox.margin>
                     </TextArea>
+
+                    <!-- Format/Emoji Button -->
+                    <Button onAction="#handleFormatOptions" styleClass="formate-btn" text="😊">
+                        <HBox.margin>
+                            <Insets />
+                        </HBox.margin>
+                    </Button>
 
                     <!-- Send Button -->
                     <Button fx:id="sendMessageButton" onAction="#handleSendMessage" styleClass="send-btn" text="➤">
@@ -192,7 +206,7 @@
                 <Insets bottom="20" left="20" right="20" top="20" />
             </padding>
 
-            <Label fx:id="profileAvatar" styleClass="avatar-large" text="A" />
+            <Label fx:id="profileAvatar" styleClass="avatar-large" />
 
             <Label fx:id="profileName" styleClass="profile-name" />
 
@@ -201,21 +215,22 @@
             <Separator />
 
             <Label styleClass="profile-label" text="Phone">
-            <font>
-               <Font size="13.0" />
-            </font></Label>
+                <font>
+                    <Font size="13.0" />
+                </font>
+            </Label>
             <Label fx:id="profilePhone" styleClass="profile-value" />
-         <Label styleClass="profile-label" text="Email" />
-         <Label fx:id="profileEmail" styleClass="profile-value" />
+            <Label styleClass="profile-label" text="Email" />
+            <Label fx:id="profileEmail" styleClass="profile-value" />
 
             <Label styleClass="profile-label" text="About" />
             <Label fx:id="profileAbout" styleClass="profile-value" />
-         <Label styleClass="profile-label" text="Gender" />
-         <Label fx:id="profileGender" styleClass="profile-value" />
-         <Label styleClass="profile-label" text="Country" />
-         <Label fx:id="profileCountry" styleClass="profile-value" />
-         <Label styleClass="profile-label" text="Date of Birth" />
-         <Label fx:id="profileDateOfBirth" styleClass="profile-value" />
+            <Label styleClass="profile-label" text="Gender" />
+            <Label fx:id="profileGender" styleClass="profile-value" />
+            <Label styleClass="profile-label" text="Country" />
+            <Label fx:id="profileCountry" styleClass="profile-value" />
+            <Label styleClass="profile-label" text="Date of Birth" />
+            <Label fx:id="profileDateOfBirth" styleClass="profile-value" />
 
             <Region VBox.vgrow="ALWAYS" />
 

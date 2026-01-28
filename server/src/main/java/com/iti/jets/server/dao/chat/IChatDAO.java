@@ -13,4 +13,6 @@ public interface IChatDAO {
     List<MessageEntity> getMessages(int chatId);
 
     boolean sendMessage(MessageEntity message);
+
+    List<Integer> getChatUsers(int senderId, int chatId);
 }

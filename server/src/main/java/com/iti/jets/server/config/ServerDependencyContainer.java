@@ -6,12 +6,11 @@ import com.iti.jets.server.dao.chat.ChatDAO;
 import com.iti.jets.server.dao.chat.IChatDAO;
 import com.iti.jets.server.dao.contact.ContactDAO;
 import com.iti.jets.server.dao.contact.IContactDAO;
+import com.iti.jets.server.dao.group.GroupChatDAO;
+import com.iti.jets.server.dao.group.IGroupChatDAO;
 import com.iti.jets.server.dao.user.IUserDAO;
 import com.iti.jets.server.dao.user.UserDAO;
-import com.iti.jets.server.service.business.AdminBusinessService;
-import com.iti.jets.server.service.business.ChatBusinessService;
-import com.iti.jets.server.service.business.ContactBusinessService;
-import com.iti.jets.server.service.business.UserBusinessService;
+import com.iti.jets.server.service.business.*;
 
 public final class ServerDependencyContainer {
 
@@ -19,11 +18,13 @@ public final class ServerDependencyContainer {
     private final IContactDAO contactDAO;
     private final IAdminDAO adminDAO;
     private final IChatDAO chatDAO;
+    private final IGroupChatDAO groupChatDAO;
 
     private final UserBusinessService userBusinessService;
     private final ContactBusinessService contactBusinessService;
     private final AdminBusinessService adminBusinessService;
     private final ChatBusinessService chatBusinessService;
+    private final GroupChatBusinessService groupChatBusinessService;
 
     private final RmiConfig rmiConfig;
 
@@ -33,18 +34,21 @@ public final class ServerDependencyContainer {
         contactDAO = new ContactDAO();
         adminDAO = new AdminDAO();
         chatDAO = new ChatDAO();
+        groupChatDAO = new GroupChatDAO();
 
         // Business
         userBusinessService = new UserBusinessService(userDAO);
-        contactBusinessService = new ContactBusinessService(contactDAO,userDAO);
+        contactBusinessService = new ContactBusinessService(contactDAO, userDAO);
         adminBusinessService = new AdminBusinessService(adminDAO);
         chatBusinessService = new ChatBusinessService(chatDAO);
+        groupChatBusinessService = new GroupChatBusinessService(groupChatDAO, chatDAO);
 
         // RMI
         rmiConfig = new RmiConfig(
                 userBusinessService,
                 contactBusinessService,
-                chatBusinessService
+                chatBusinessService,
+                groupChatBusinessService
         );
     }
 

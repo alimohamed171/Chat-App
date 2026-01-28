@@ -1,9 +1,11 @@
 package com.iti.jets.server;
 
+import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.server.config.DBConnection;
 import com.iti.jets.server.config.ServerDependencyContainer;
 import com.iti.jets.server.controller.AdminLoginController;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -14,6 +16,14 @@ public class ServerMain extends Application {
     @Override
     public void start(Stage primaryStage) throws Exception {
         showLoginScreen(primaryStage);
+
+        // Handle window close event to unregister client
+        primaryStage.setOnCloseRequest(event -> {
+            DBConnection.shutdown();
+            // exit JavaFX and JVM
+            Platform.exit();
+            System.exit(0);
+        });
     }
 
     private void showLoginScreen(Stage primaryStage) {
@@ -40,7 +50,9 @@ public class ServerMain extends Application {
     @Override
     public void stop() throws Exception {
         DBConnection.shutdown();
-        super.stop();
+        // exit JavaFX and JVM
+        Platform.exit();
+        System.exit(0);
     }
 
     public static void main(String[] args) {

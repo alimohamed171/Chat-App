@@ -31,21 +31,22 @@ public class ChatBusinessService {
                 "Messages loaded successfully");
     }
 
-    public BaseResponse<Void> handleSendDirectMessage(MessageDTO message) {
+    public BaseResponseWithListData<Integer> handleSendMessage(MessageDTO message) {
         if(message == null){
-            return ResponseFactory.failureResponse("Empty message");
+            return ResponseFactory.failureResponseWithListData("Empty message");
         }
 
         if(message.getContent() == null){
-            return ResponseFactory.failureResponse("Empty message content");
+            return ResponseFactory.failureResponseWithListData("Empty message content");
         }
 
         boolean isSaved = chatDao.sendMessage(MessageMapper.INSTANCE.toMessageEntity(message));
+        List<Integer> receivers = chatDao.getChatUsers(message.getSenderId(), message.getChatId());
 
         if(isSaved){
-            return ResponseFactory.successResponse(null,"Message sent successfully");
+            return ResponseFactory.successResponseWithListData(receivers,"Message sent successfully");
         }else{
-            return ResponseFactory.failureResponse("Can't sent message");
+            return ResponseFactory.failureResponseWithListData("Can't sent message");
         }
     }
 }

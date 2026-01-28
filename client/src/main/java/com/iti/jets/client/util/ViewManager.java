@@ -21,11 +21,13 @@ public class ViewManager {
     private static final String LOGIN_FXML = "/fxml/login-view.fxml";
     private static final String REGISTER_FXML = "/fxml/register-view.fxml";
     private static final String CHAT_FXML = "/fxml/chat-view.fxml";
+    private static final String GROUP_CHAT_FXML = "/fxml/create-group-chat-view";
 
     // CSS path
     private static final String STYLESHEET = "/styles/styles.css";
     private static final String EMPTY_STATE_STYLESHEET = "/styles/empty-state-styles.css";
     private static final String SETTINGS_STYLESHEET = "/styles/settings-style.css";
+    private static final String GROUP_CHAT_STYLESHEET="/styles/group-chat-styles.css";
 
     // Single-tone
     private ViewManager() {
@@ -63,6 +65,10 @@ public class ViewManager {
         loadScene(CHAT_FXML, "ChatApp - Chat Room");
     }
 
+    public void showCreateGroup() throws Exception {
+        loadScene(GROUP_CHAT_FXML, "Create Group Chat");
+    }
+
     private void loadScene(String fxml, String title) throws Exception {
         Parent root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource(fxml)));
         Scene scene = new Scene(root, DEFAULT_WIDTH, DEFAULT_HEIGHT);
@@ -75,6 +81,9 @@ public class ViewManager {
                         .toExternalForm(),
                 Objects.requireNonNull(getClass()
                                 .getResource(SETTINGS_STYLESHEET))
+                        .toExternalForm(),
+                Objects.requireNonNull(getClass()
+                                .getResource(GROUP_CHAT_STYLESHEET))
                         .toExternalForm()
         );
 
