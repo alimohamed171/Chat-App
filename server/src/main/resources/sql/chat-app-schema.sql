@@ -76,16 +76,14 @@ CREATE TABLE messages
     FOREIGN KEY (sender_id) REFERENCES users (user_id)
 );
 
-CREATE TABLE user_sessions
-(
-    session_id    INT AUTO_INCREMENT PRIMARY KEY,
-    user_id       INT UNSIGNED NOT NULL,
-    mac_address   VARCHAR(45) NOT NULL,
-    login_time    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    last_activity TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    is_online     BOOLEAN   DEFAULT TRUE,
-    FOREIGN KEY (user_id) REFERENCES users (user_id),
-    UNIQUE KEY uq_user_device (user_id, mac_address)
+CREATE TABLE user_sessions (
+    session_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    mac_address VARCHAR(45) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    expires_at TIMESTAMP NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(user_id),
+	UNIQUE KEY uq_user_device (user_id, mac_address)
 );
 
 CREATE TABLE admins
