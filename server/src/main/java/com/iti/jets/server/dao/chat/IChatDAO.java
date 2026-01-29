@@ -1,5 +1,6 @@
 package com.iti.jets.server.dao.chat;
 
+import com.iti.jets.common.enums.ChatType;
 import com.iti.jets.server.model.entity.MessageEntity;
 
 import java.util.List;
@@ -15,4 +16,6 @@ public interface IChatDAO {
     boolean sendMessage(MessageEntity message);
 
     List<Integer> getChatUsers(int senderId, int chatId);
+
+    Optional<ChatType> getChatType(int chatId);
 }

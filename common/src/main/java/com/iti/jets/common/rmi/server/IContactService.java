@@ -3,7 +3,6 @@ package com.iti.jets.common.rmi.server;
 import com.iti.jets.common.dto.request.AddContactRequestDTO;
 import com.iti.jets.common.dto.response.*;
 
-
 import java.rmi.Remote;
 import java.rmi.RemoteException;
 

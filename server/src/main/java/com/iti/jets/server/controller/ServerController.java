@@ -1,5 +1,9 @@
 package com.iti.jets.server.controller;
 
+import com.iti.jets.common.dto.response.BaseResponse;
+import com.iti.jets.common.enums.Countries;
+import com.iti.jets.common.enums.Gender;
+import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.server.config.RmiConfig;
 import com.iti.jets.server.config.ServerDependencyContainer;
 import com.iti.jets.server.model.dtos.AdminDTO;
@@ -7,10 +11,6 @@ import com.iti.jets.server.model.dtos.AdminRegisterRequestDTO;
 import com.iti.jets.server.model.entity.UserEntity;
 import com.iti.jets.server.service.business.AdminBusinessService;
 import com.iti.jets.server.util.ClientManager;
-import com.iti.jets.common.dto.response.BaseResponse;
-import com.iti.jets.common.enums.Countries;
-import com.iti.jets.common.enums.Gender;
-import com.iti.jets.common.enums.UserStatus;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;

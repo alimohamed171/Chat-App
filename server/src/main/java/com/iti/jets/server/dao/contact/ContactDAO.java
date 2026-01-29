@@ -1,13 +1,9 @@
 package com.iti.jets.server.dao.contact;
 
-import com.iti.jets.common.enums.Countries;
-import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.enums.InvitationStatus;
-import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.server.config.DBConnection;
 import com.iti.jets.server.mapper.ResultSetMapper;
 import com.iti.jets.server.model.entity.ContactEntity;
-import com.iti.jets.server.model.entity.UserEntity;
 import com.iti.jets.server.model.joins.ChatContact;
 
 import java.sql.Connection;
@@ -204,7 +200,7 @@ public class ContactDAO implements IContactDAO {
             WHERE c.owner_id = ?
               AND c.invitation_status = 'ACCEPTED'
               AND c.is_blocked = FALSE
-            ORDER BY lm.sent_at 
+            ORDER BY lm.sent_at DESC
             """;
 
 

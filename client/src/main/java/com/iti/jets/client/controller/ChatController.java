@@ -1,6 +1,7 @@
 package com.iti.jets.client.controller;
 
 import com.iti.jets.client.network.ClientCallback;
+import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.client.service.*;
 import com.iti.jets.client.util.*;
 import com.iti.jets.client.util.ui.*;
@@ -12,7 +13,7 @@ import com.iti.jets.common.dto.response.ChatContactDTO;
 import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
 import com.iti.jets.common.enums.MessageType;
 import com.iti.jets.common.enums.UserStatus;
-
+import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -23,11 +24,16 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
-import javafx.scene.control.Button;
+import javafx.stage.FileChooser;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.rmi.RemoteException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class ChatController {
@@ -507,6 +513,7 @@ public class ChatController {
         message.setContent(text);
         message.setMessageType(MessageType.TEXT);
         message.setSentAt(LocalDateTime.now());
+        message.setSender(SessionManager.getCurrentUser());
 
         if (isGroupChat && selectedGroup != null) {
             // Send group message
@@ -638,8 +645,47 @@ public class ChatController {
 
     @FXML
     private void handleAttachFile() {
-        // TODO: Implement file picker and upload logic
-        System.out.println("Attach file clicked");
+
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Select File to Send");
+        File selectedFile = fileChooser.showOpenDialog(null);
+
+        if (selectedFile != null) {
+            new Thread(() -> {
+                try (InputStream is = new FileInputStream(selectedFile)) {
+                    byte[] buffer = new byte[1024 * 1024]; // 1MB chunk size
+                    int bytesRead;
+
+                    while ((bytesRead = is.read(buffer)) != -1) {
+                        //to handle if the last chunk is smaller than 1MB
+                        byte[] actualChunk = (bytesRead == buffer.length) ? buffer : Arrays.copyOf(buffer, bytesRead);
+                        //how many bytes remain
+                        boolean isLast = (is.available() == 0);
+
+                        RmiManager.getInstance().getChatService().sendFileChunk(selectedChatId, SessionManager.getCurrentUser() ,selectedFile.getName(), actualChunk, isLast,false);
+                    }
+
+                    //update UI after all chunks are sent
+                    Platform.runLater(() -> {
+                        MessageDTO fileMessage = new MessageDTO();
+                        fileMessage.setChatId(selectedChatId);
+                        fileMessage.setSenderId(SessionManager.getCurrentUser().getUserId());
+                        fileMessage.setMessageType(MessageType.FILE);
+                        fileMessage.setContent(selectedFile.getName());
+                        fileMessage.setSentAt(LocalDateTime.now());
+                        fileMessage.setSender(SessionManager.getCurrentUser());
+
+                        MessageService messageService = new MessageService(messageList, messageScrollPane);
+                        messageService.addFileMessage(fileMessage, true);
+                        //scroll to bottom
+                        messageScrollPane.setVvalue(1);
+                    });
+
+                } catch (IOException e) {
+                    AlertFactory.showError("Failed to open/send file: " + e.getMessage());
+                }
+            }).start();
+        }
     }
 
     /* ===================== PROFILE VIEW ===================== */

@@ -5,7 +5,6 @@ import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.SessionManager;
 import com.iti.jets.common.dto.request.AddContactRequestDTO;
 import com.iti.jets.common.dto.response.AddContactResponseDTO;
-import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;

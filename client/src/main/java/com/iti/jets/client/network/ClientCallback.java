@@ -1,6 +1,7 @@
 package com.iti.jets.client.network;
 
 import com.iti.jets.client.controller.ChatController;
+import com.iti.jets.client.service.GroupMessageService;
 import com.iti.jets.client.service.MessageService;
 import com.iti.jets.client.service.UpdateStatusService;
 import com.iti.jets.client.util.AlertFactory;
@@ -9,6 +10,8 @@ import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.request.UpdateUserDataRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.ChatContactDTO;
+import com.iti.jets.common.enums.ChatType;
+import com.iti.jets.common.enums.MessageType;
 import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.rmi.client.IClientCallback;
 import javafx.application.Platform;
@@ -103,7 +106,28 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
         if (message != null) {
             Platform.runLater(() -> {
                 MessageService messageService = new MessageService(chatController.messageList, chatController.messageScrollPane);
-                messageService.addMessage(message, false);
+                try {
+                    ChatType chatType = messageService.getChatType(message.getChatId());
+                    if (chatType == ChatType.DIRECT) {
+
+                        if (message.getMessageType() == MessageType.FILE) {
+                            messageService.addFileMessage(message, false);
+                        } else {
+                            messageService.addMessage(message, false);
+                        }
+
+                    } else {
+                        GroupMessageService groupMessageService = new GroupMessageService(chatController.messageList, chatController.messageScrollPane);
+                        if (message.getMessageType() == MessageType.FILE) {
+                            groupMessageService.addGroupFileMessage(message, false);
+                        } else {
+                            groupMessageService.addGroupMessage(message, false);
+                        }
+                    }
+
+                } catch (RuntimeException e) {
+                    AlertFactory.showError(e.getMessage());
+                }
             });
         }
     }

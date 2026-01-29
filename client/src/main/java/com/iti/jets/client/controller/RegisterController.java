@@ -1,13 +1,8 @@
 package com.iti.jets.client.controller;
 
-import com.iti.jets.client.network.RmiManager;
-import com.iti.jets.client.service.LoginService;
 import com.iti.jets.client.service.RegisterService;
-import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.ViewManager;
-import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.request.RegisterRequestDTO;
-import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.util.ValidationUtility;
@@ -19,7 +14,6 @@ import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 
 import java.io.File;
-import java.rmi.RemoteException;
 
 public class RegisterController {
 

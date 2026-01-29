@@ -1,11 +1,9 @@
 package com.iti.jets.client.controller;
 
 import com.iti.jets.client.service.LoginService;
-import com.iti.jets.client.service.UpdateStatusService;
 import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.SessionManager;
 import com.iti.jets.client.util.ViewManager;
-import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.util.ValidationUtility;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
