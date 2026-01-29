@@ -11,19 +11,15 @@ import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.util.ValidationUtility;
 import com.iti.jets.server.dao.user.IUserDAO;
-import com.iti.jets.server.model.entity.UserEntity;
 import com.iti.jets.server.mapper.UserMapper;
+import com.iti.jets.server.model.entity.UserEntity;
 import com.iti.jets.server.util.PasswordHasher;
 import com.iti.jets.server.util.PictureHelper;
 import com.iti.jets.server.util.ResponseFactory;
 
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.InputStream;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 public class UserBusinessService {
 

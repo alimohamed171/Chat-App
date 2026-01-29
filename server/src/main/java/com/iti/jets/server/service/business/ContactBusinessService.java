@@ -1,11 +1,9 @@
 package com.iti.jets.server.service.business;
 
-import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.request.AddContactRequestDTO;
 import com.iti.jets.common.dto.response.*;
 import com.iti.jets.common.enums.AddContactStatus;
 import com.iti.jets.common.enums.InvitationStatus;
-import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.util.ValidationUtility;
 import com.iti.jets.server.dao.contact.IContactDAO;
 import com.iti.jets.server.dao.user.IUserDAO;

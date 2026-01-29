@@ -1,6 +1,5 @@
 package com.iti.jets.server;
 
-import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.server.config.DBConnection;
 import com.iti.jets.server.config.ServerDependencyContainer;
 import com.iti.jets.server.controller.AdminLoginController;

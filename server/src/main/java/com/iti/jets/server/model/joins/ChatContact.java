@@ -3,7 +3,6 @@ package com.iti.jets.server.model.joins;
 
 import com.iti.jets.server.model.entity.UserEntity;
 
-import java.security.Timestamp;
 import java.time.LocalDateTime;
 
 public class ChatContact {

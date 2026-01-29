@@ -2,8 +2,8 @@ package com.iti.jets.server.dao.user;
 
 import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.server.config.DBConnection;
-import com.iti.jets.server.model.entity.UserEntity;
 import com.iti.jets.server.mapper.ResultSetMapper;
+import com.iti.jets.server.model.entity.UserEntity;
 
 import java.sql.*;
 import java.util.ArrayList;

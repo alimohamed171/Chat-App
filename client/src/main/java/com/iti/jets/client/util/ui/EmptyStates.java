@@ -3,7 +3,6 @@ package com.iti.jets.client.util.ui;
 import com.iti.jets.common.dto.response.ChatContactDTO;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
-import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;

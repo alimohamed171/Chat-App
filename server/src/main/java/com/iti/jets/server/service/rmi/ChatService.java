@@ -3,7 +3,6 @@ package com.iti.jets.server.service.rmi;
 
 import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.dto.model.UserDTO;
-import com.iti.jets.common.dto.request.UpdateStatusRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.common.enums.ChatType;
@@ -17,7 +16,6 @@ import java.io.*;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.time.LocalDateTime;
-import java.util.List;
 
 public class ChatService extends UnicastRemoteObject implements IChatService {
 

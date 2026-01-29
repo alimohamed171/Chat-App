@@ -4,7 +4,6 @@ import com.iti.jets.common.dto.model.GroupChatDTO;
 import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
-import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.common.rmi.server.IGroupChatService;
 import com.iti.jets.server.service.business.GroupChatBusinessService;

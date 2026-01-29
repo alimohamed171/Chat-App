@@ -1,6 +1,5 @@
 package com.iti.jets.server.dao.chat;
 
-import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.enums.ChatType;
 import com.iti.jets.server.config.DBConnection;
 import com.iti.jets.server.mapper.ResultSetMapper;

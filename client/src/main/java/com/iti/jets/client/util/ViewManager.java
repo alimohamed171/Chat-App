@@ -1,6 +1,5 @@
 package com.iti.jets.client.util;
 
-import com.iti.jets.client.ClientMain;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;

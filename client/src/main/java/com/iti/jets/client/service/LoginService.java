@@ -1,6 +1,5 @@
 package com.iti.jets.client.service;
 
-import com.iti.jets.client.ClientMain;
 import com.iti.jets.client.network.ClientCallback;
 import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.client.util.AlertFactory;

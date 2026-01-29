@@ -1,11 +1,6 @@
 package com.iti.jets.server.mapper;
 
 import com.iti.jets.common.enums.*;
-import com.iti.jets.common.enums.Countries;
-import com.iti.jets.common.enums.Gender;
-import com.iti.jets.common.enums.InvitationStatus;
-import com.iti.jets.common.enums.UserStatus;
-import com.iti.jets.server.model.dtos.AdminDTO;
 import com.iti.jets.server.model.entity.AdminEntity;
 import com.iti.jets.server.model.entity.ContactEntity;
 import com.iti.jets.server.model.entity.MessageEntity;

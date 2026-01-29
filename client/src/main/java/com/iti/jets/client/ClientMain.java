@@ -1,14 +1,11 @@
 package com.iti.jets.client;
 
-import com.iti.jets.client.util.ClientCleanup;
 import com.iti.jets.client.service.UpdateStatusService;
+import com.iti.jets.client.util.ClientCleanup;
 import com.iti.jets.client.util.ViewManager;
 import com.iti.jets.common.enums.UserStatus;
 import javafx.application.Application;
 import javafx.application.Platform;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 public class ClientMain extends Application {

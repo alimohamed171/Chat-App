@@ -6,7 +6,6 @@ import com.iti.jets.common.dto.request.RegisterRequestDTO;
 import com.iti.jets.common.dto.request.UpdateStatusRequestDTO;
 import com.iti.jets.common.dto.request.UpdateUserDataRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
-import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.rmi.client.IClientCallback;
 import com.iti.jets.common.rmi.server.IUserService;
 import com.iti.jets.server.service.business.UserBusinessService;

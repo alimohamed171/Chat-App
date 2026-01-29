@@ -22,7 +22,6 @@
             <plugin>
                 <groupId>org.openjfx</groupId>
                 <artifactId>javafx-maven-plugin</artifactId>
-                <version>0.0.6</version>
                 <configuration>
                     <mainClass>com.iti.jets.client/com.iti.jets.client.ClientMain</mainClass>
                 </configuration>
@@ -35,18 +34,6 @@
         <dependency>
             <groupId>com.iti.jets</groupId>
             <artifactId>common</artifactId>
-        </dependency>
-
-        <!-- JavaFX dependencies -->
-        <dependency>
-            <groupId>org.openjfx</groupId>
-            <artifactId>javafx-controls</artifactId>
-            <version>${javafx.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.openjfx</groupId>
-            <artifactId>javafx-fxml</artifactId>
-            <version>${javafx.version}</version>
         </dependency>
     </dependencies>
 </project>

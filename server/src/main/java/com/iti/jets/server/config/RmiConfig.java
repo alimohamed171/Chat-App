@@ -1,11 +1,5 @@
 package com.iti.jets.server.config;
 
-import com.iti.jets.server.dao.chat.ChatDAO;
-import com.iti.jets.server.dao.chat.IChatDAO;
-import com.iti.jets.server.dao.contact.ContactDAO;
-import com.iti.jets.server.dao.contact.IContactDAO;
-import com.iti.jets.server.dao.user.IUserDAO;
-import com.iti.jets.server.dao.user.UserDAO;
 import com.iti.jets.server.service.business.ChatBusinessService;
 import com.iti.jets.server.service.business.ContactBusinessService;
 import com.iti.jets.server.service.business.GroupChatBusinessService;

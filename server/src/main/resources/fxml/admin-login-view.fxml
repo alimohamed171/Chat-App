@@ -3,7 +3,6 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-
 <BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="com.iti.jets.server.controller.AdminLoginController" stylesheets="@../styles/styles.css">
    <center>
       <HBox alignment="CENTER" spacing="0">
