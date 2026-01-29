@@ -3,6 +3,7 @@ package com.iti.jets.server.service.business;
 import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
+import com.iti.jets.common.enums.ChatType;
 import com.iti.jets.server.dao.chat.IChatDAO;
 import com.iti.jets.server.mapper.MessageMapper;
 import com.iti.jets.server.model.entity.MessageEntity;
@@ -48,5 +49,13 @@ public class ChatBusinessService {
         }else{
             return ResponseFactory.failureResponseWithListData("Can't sent message");
         }
+    }
+
+    public BaseResponse<ChatType> getChatTypeLogic(int chatId) {
+        Optional<ChatType> oChatType = chatDao.getChatType(chatId);
+        if(oChatType.isEmpty()){
+            return ResponseFactory.failureResponse("Chat ID not found");
+        }
+        return ResponseFactory.successResponse(oChatType.get(), "Chat type is retrieved successfully");
     }
 }

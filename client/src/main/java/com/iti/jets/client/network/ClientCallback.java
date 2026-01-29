@@ -10,6 +10,7 @@ import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.request.UpdateUserDataRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.ChatContactDTO;
+import com.iti.jets.common.enums.ChatType;
 import com.iti.jets.common.enums.MessageType;
 import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.rmi.client.IClientCallback;
@@ -101,24 +102,32 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
     }
 
     @Override
-    public void onMessageReceived(MessageDTO message, boolean isGroup) throws RemoteException {
+    public void onMessageReceived(MessageDTO message) throws RemoteException {
         if (message != null) {
             Platform.runLater(() -> {
-                if(isGroup){
-                    GroupMessageService groupMessageService = new GroupMessageService(chatController.messageList, chatController.messageScrollPane);
-                    groupMessageService.addGroupMessage(message, false);
-                    /*if (message.getMessageType() == MessageType.FILE) {
-                        messageService.addFileMessage(message, false);
+                MessageService messageService = new MessageService(chatController.messageList, chatController.messageScrollPane);
+                try {
+                    ChatType chatType = messageService.getChatType(message.getChatId());
+                    if (chatType == ChatType.DIRECT) {
+
+                        if (message.getMessageType() == MessageType.FILE) {
+                            messageService.addFileMessage(message, false);
+                        } else {
+                            messageService.addMessage(message, false);
+                        }
+
                     } else {
-                        messageService.addMessage(message, false);
-                    }*/
-                }else{
-                    MessageService messageService = new MessageService(chatController.messageList, chatController.messageScrollPane);
-                    if (message.getMessageType() == MessageType.FILE) {
-                        messageService.addFileMessage(message, false);
-                    } else {
-                        messageService.addMessage(message, false);
-                    }                }
+                        GroupMessageService groupMessageService = new GroupMessageService(chatController.messageList, chatController.messageScrollPane);
+                        if (message.getMessageType() == MessageType.FILE) {
+                            groupMessageService.addGroupFileMessage(message, false);
+                        } else {
+                            groupMessageService.addGroupMessage(message, false);
+                        }
+                    }
+
+                } catch (RuntimeException e) {
+                    AlertFactory.showError(e.getMessage());
+                }
             });
         }
     }

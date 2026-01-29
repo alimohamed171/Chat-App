@@ -4,11 +4,13 @@ import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.SessionManager;
 import com.iti.jets.client.util.ui.EmptyStates;
+import com.iti.jets.client.util.ui.FileDownloadUtil;
 import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.dto.model.MessageFormatDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.common.dto.response.ChatContactDTO;
+import com.iti.jets.common.enums.ChatType;
 import com.iti.jets.common.enums.MessageType;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -154,6 +156,7 @@ public class MessageService {
 
         messageList.getChildren().add(wrapper);
     }
+
     public void addFileMessage(MessageDTO message, boolean sentByMe) {
         EmptyStates.hideEmptyConversationState(messageList);
 
@@ -174,7 +177,8 @@ public class MessageService {
         fileNameLabel.setWrapText(true);
         fileNameLabel.setStyle("-fx-font-weight: bold; -fx-underline: true; -fx-cursor: hand;");
 
-        fileNameLabel.setOnMouseClicked(event -> {handleFileDownload(message);});
+        fileNameLabel.setOnMouseClicked(event -> {
+            FileDownloadUtil.handleFileDownload(message);});
 
         fileContent.getChildren().addAll(fileIcon, fileNameLabel);
 
@@ -191,41 +195,6 @@ public class MessageService {
 
         messageScrollPane.setVvalue(1.0);
     }
-    private void handleFileDownload(MessageDTO message) {
-        //where to save the file
-        FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Download File");
-        fileChooser.setInitialFileName(message.getContent());
-        File saveFile = fileChooser.showSaveDialog(null);
-
-        if (saveFile != null) {
-            new Thread(() -> {
-                try (RandomAccessFile raf = new RandomAccessFile(saveFile, "rw")) {
-                    long offset = 0;
-                    int chunkSize = 1024 * 1024;
-                    byte[] chunk;
-
-                    do {
-                        chunk = RmiManager.getInstance()
-                                .getChatService()
-                                .downloadFileChunk(message.getFilePath(), offset, chunkSize);
-
-                        if (chunk != null) {
-                            raf.write(chunk);
-                            offset += chunk.length;
-                        }
-                    } while (chunk != null && chunk.length == chunkSize);
-
-                    Platform.runLater(() -> AlertFactory.showSuccess("Download finished: " + saveFile.getName()));
-
-                } catch (Exception e) {
-                    e.printStackTrace();
-                    Platform.runLater(() -> AlertFactory.showError("Download failed: " + e.getMessage()));
-                }
-            }).start();
-        }
-    }
-
 
     private String formatTime(LocalDateTime time) {
         if (time == null) return "";
@@ -236,13 +205,31 @@ public class MessageService {
         try {
             BaseResponse<Void> response = RmiManager.getInstance()
                     .getChatService()
-                    .sendMessage(message, false);
+                    .sendMessage(message);
 
             if (!response.isSuccess()) {
                 AlertFactory.showError("Failed to send message: " + response.getMessage());
             }
         } catch (RemoteException e) {
             AlertFactory.showError("Connection error: Cannot reach server");
+        }
+    }
+
+    public ChatType getChatType(int chatId) {
+        BaseResponse<ChatType> response = null;
+        try {
+            response = RmiManager.getInstance()
+                    .getChatService()
+                    .getChatType(chatId);
+        } catch (RemoteException e) {
+            throw new RuntimeException(e);
+        }
+
+        if(response.isSuccess())
+            return response.getData();
+        else{
+            AlertFactory.showError("Connection error: Cannot reach server");
+            throw new RuntimeException("Invalid chat type");
         }
     }
 }

@@ -48,7 +48,7 @@ public class GroupChatService extends UnicastRemoteObject implements IGroupChatS
     @Override
     public BaseResponse<Void> sendGroupMessage(MessageDTO message) throws RemoteException {
 
-        return chatService.sendMessage(message, true);
+        return chatService.sendMessage(message);
     }
 
     @Override

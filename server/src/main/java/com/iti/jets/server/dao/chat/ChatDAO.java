@@ -1,6 +1,7 @@
 package com.iti.jets.server.dao.chat;
 
 import com.iti.jets.common.dto.model.MessageDTO;
+import com.iti.jets.common.enums.ChatType;
 import com.iti.jets.server.config.DBConnection;
 import com.iti.jets.server.mapper.ResultSetMapper;
 import com.iti.jets.server.model.entity.MessageEntity;
@@ -202,5 +203,30 @@ public class ChatDAO implements IChatDAO {
         }
 
         return receivers;
+    }
+
+    @Override
+    public Optional<ChatType> getChatType(int chatId) {
+        String sql = """
+                    SELECT chat_type
+                    FROM chat_rooms
+                    WHERE chat_id = ?
+                """;
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement stmt = con.prepareStatement(sql)) {
+
+            stmt.setInt(1, chatId);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                  return Optional.of(ChatType.valueOf(rs.getString("chat_type").toUpperCase()));
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return Optional.empty();
     }
 }

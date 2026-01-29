@@ -4,12 +4,15 @@ import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.SessionManager;
 import com.iti.jets.client.util.ui.EmptyStates;
+import com.iti.jets.client.util.ui.FileDownloadUtil;
 import com.iti.jets.client.util.ui.ProfilePicUtil;
 import com.iti.jets.common.dto.model.GroupChatDTO;
 import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.dto.model.MessageFormatDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
+import com.iti.jets.common.enums.MessageType;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -18,7 +21,10 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.stage.FileChooser;
 
+import java.io.File;
+import java.io.RandomAccessFile;
 import java.rmi.RemoteException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -49,7 +55,7 @@ public class GroupMessageService {
                             );
 
             if (!response.isSuccess() || response.getData() == null) {
-                EmptyStates.showEmptyGroupConversationState(group.getGroupName(),messageList);
+                EmptyStates.showEmptyGroupConversationState(group.getGroupName(), messageList);
                 return -1;
             }
 
@@ -66,11 +72,15 @@ public class GroupMessageService {
                 }
 
                 boolean sentByMe = message.getSenderId() == currentUserId;
-                addGroupMessage(message, sentByMe);
+                if (message.getMessageType() == MessageType.TEXT) {
+                    addGroupMessage(message, sentByMe);
+                }else{
+                    addGroupFileMessage(message, sentByMe);
+                }
             }
 
             if (!hasMessages) {
-                EmptyStates.showEmptyGroupConversationState(group.getGroupName(),messageList);
+                EmptyStates.showEmptyGroupConversationState(group.getGroupName(), messageList);
             }
 
             // scroll to bottom after loading all messages
@@ -133,6 +143,63 @@ public class GroupMessageService {
         wrapper.setPadding(new Insets(4, 16, 4, 16));
 
         messageList.getChildren().add(wrapper);
+    }
+
+    public void addGroupFileMessage(MessageDTO message, boolean sentByMe) {
+
+        EmptyStates.hideEmptyConversationState(messageList);
+
+        VBox messageContainer = new VBox(2);
+        messageContainer.setMaxWidth(550);
+        messageContainer.setAlignment(sentByMe ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
+
+        // Sender info (ONLY for received messages)
+        if (!sentByMe) {
+            HBox senderInfo = createSenderInfo(message);
+            messageContainer.getChildren().add(senderInfo);
+        }
+
+        // Message bubble
+        VBox bubble = new VBox(6);
+        bubble.setMaxWidth(500);
+        bubble.setAlignment(sentByMe ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
+        bubble.getStyleClass().add(
+                sentByMe ? "message-container-sent" : "message-container-received"
+        );
+
+        // File content
+        HBox fileContent = new HBox(10);
+        fileContent.setAlignment(Pos.CENTER_LEFT);
+        fileContent.setPadding(new Insets(10));
+        fileContent.getStyleClass().add("file-content-wrapper");
+
+        Label fileIcon = new Label("📁");
+        fileIcon.setStyle("-fx-font-size: 24px;");
+
+        Label fileNameLabel = new Label(message.getContent());
+        fileNameLabel.setWrapText(true);
+        fileNameLabel.setStyle(
+                "-fx-font-weight: bold; -fx-underline: true; -fx-cursor: hand;"
+        );
+
+        fileNameLabel.setOnMouseClicked(e -> FileDownloadUtil.handleFileDownload(message));
+
+        fileContent.getChildren().addAll(fileIcon, fileNameLabel);
+
+        // Time
+        Label timeLabel = new Label(formatTime(message.getSentAt()));
+        timeLabel.getStyleClass().add("message-time");
+
+        bubble.getChildren().addAll(fileContent, timeLabel);
+        messageContainer.getChildren().add(bubble);
+
+        // Wrapper
+        HBox wrapper = new HBox(messageContainer);
+        wrapper.setAlignment(sentByMe ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
+        wrapper.setPadding(new Insets(4, 16, 4, 16));
+
+        messageList.getChildren().add(wrapper);
+        messageScrollPane.setVvalue(1.0);
     }
 
     /**

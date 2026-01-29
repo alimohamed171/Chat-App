@@ -2,9 +2,11 @@ package com.iti.jets.server.service.rmi;
 
 
 import com.iti.jets.common.dto.model.MessageDTO;
+import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.request.UpdateStatusRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
+import com.iti.jets.common.enums.ChatType;
 import com.iti.jets.common.enums.MessageType;
 import com.iti.jets.common.rmi.server.IChatService;
 import com.iti.jets.server.service.business.ChatBusinessService;
@@ -33,12 +35,17 @@ public class ChatService extends UnicastRemoteObject implements IChatService {
     }
 
     @Override
-    public BaseResponse<Void> sendMessage(MessageDTO message, boolean isGroup) throws RemoteException {
+    public BaseResponse<ChatType> getChatType(int chatId) throws RemoteException {
+        return chatBusinessService.getChatTypeLogic(chatId);
+    }
+
+    @Override
+    public BaseResponse<Void> sendMessage(MessageDTO message) throws RemoteException {
         BaseResponseWithListData<Integer> res = chatBusinessService.handleSendMessage(message);
 
         if(res.isSuccess()){
             for(Integer receiverId : res.getData()){
-                clientManager.notifyMessageReceived(receiverId, message, isGroup);
+                clientManager.notifyMessageReceived(receiverId, message);
             }
             return ResponseFactory.successResponse(null, res.getMessage());
         }else{
@@ -48,12 +55,12 @@ public class ChatService extends UnicastRemoteObject implements IChatService {
     private static final String UPLOAD_PATH = "server_storage/uploads/";
 
     @Override
-    public BaseResponse<Void> sendFileChunk(int chatId, int senderId, String fileName, byte[] chunk, boolean isLast,boolean isGroup) throws RemoteException {
+    public BaseResponse<Void> sendFileChunk(int chatId, UserDTO sender, String fileName, byte[] chunk, boolean isLast, boolean isGroup) throws RemoteException {
         File directory = new File(UPLOAD_PATH);
         if (!directory.exists())
             directory.mkdirs();
 
-        File serverFile = new File(UPLOAD_PATH + senderId + "_" + fileName);
+        File serverFile = new File(UPLOAD_PATH + sender.getUserId() + "_" + fileName);
 
         try (FileOutputStream fos = new FileOutputStream(serverFile, true)) {
             fos.write(chunk);
@@ -65,15 +72,17 @@ public class ChatService extends UnicastRemoteObject implements IChatService {
         if (isLast) {
             MessageDTO fileMsg = new MessageDTO();
             fileMsg.setChatId(chatId);
-            fileMsg.setSenderId(senderId);
+            fileMsg.setSenderId(sender.getUserId());
             fileMsg.setMessageType(MessageType.FILE);
             fileMsg.setContent(fileName);
             fileMsg.setFilePath(serverFile.getAbsolutePath());
             fileMsg.setSentAt(LocalDateTime.now());
-            sendMessage(fileMsg,isGroup);
+            fileMsg.setSender(sender);
+            sendMessage(fileMsg);
         }
         return ResponseFactory.successResponse(null, "Chunk received");
     }
+
     @Override
     public byte[] downloadFileChunk(String filePath, long offset, int length) throws RemoteException {
         File file = new File(filePath);

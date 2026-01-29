@@ -664,7 +664,7 @@ public class ChatController {
                         //how many bytes remain
                         boolean isLast = (is.available() == 0);
 
-                        RmiManager.getInstance().getChatService().sendFileChunk(selectedChatId, SessionManager.getCurrentUser().getUserId() ,selectedFile.getName(), actualChunk, isLast,false);
+                        RmiManager.getInstance().getChatService().sendFileChunk(selectedChatId, SessionManager.getCurrentUser() ,selectedFile.getName(), actualChunk, isLast,false);
                     }
 
                     //update UI after all chunks are sent
@@ -675,6 +675,7 @@ public class ChatController {
                         fileMessage.setMessageType(MessageType.FILE);
                         fileMessage.setContent(selectedFile.getName());
                         fileMessage.setSentAt(LocalDateTime.now());
+                        fileMessage.setSender(SessionManager.getCurrentUser());
 
                         MessageService messageService = new MessageService(messageList, messageScrollPane);
                         messageService.addFileMessage(fileMessage, true);

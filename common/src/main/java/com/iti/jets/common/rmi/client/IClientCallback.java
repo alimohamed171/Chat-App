@@ -28,7 +28,7 @@ public interface IClientCallback extends Remote {
 
     void onStatusUpdate(int userId, UserStatus newStatus) throws RemoteException;
 
-    void onMessageReceived(MessageDTO message, boolean isGroup) throws RemoteException;
+    void onMessageReceived(MessageDTO message) throws RemoteException;
 
     void onUserDataUpdate(UpdateUserDataRequestDTO request) throws RemoteException;
 
