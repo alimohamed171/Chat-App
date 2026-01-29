@@ -17,14 +17,19 @@ import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.stage.FileChooser;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -101,6 +106,10 @@ public class ChatController {
 
     @FXML
     private StackPane userAvatarContainer;
+
+    @FXML
+    private Button infoButton;
+
 
     private String currentView = "contacts"; // "contacts", "groups", "requests"
 
@@ -444,7 +453,9 @@ public class ChatController {
 
         chatHeaderAvatar.setGraphic(ProfilePicUtil.createAvatar(group.getGroupName(), group.getGroupPicture()));
         chatHeaderName.setText(group.getGroupName());
-        chatHeaderStatus.setText(group.getGroupDescription() != null ? group.getGroupDescription() : "Group chat");
+//        chatHeaderStatus.setText(group.getGroupDescription() != null ? group.getGroupDescription() : "Group chat");
+        chatHeaderStatus.setText("Group chat");
+
 
         GroupMessageService groupMessageService = new GroupMessageService(messageList, messageScrollPane);
         selectedChatId = groupMessageService.loadMessagesForGroup(group);
@@ -662,7 +673,7 @@ public class ChatController {
                         //how many bytes remain
                         boolean isLast = (is.available() == 0);
 
-                        RmiManager.getInstance().getChatService().sendFileChunk(selectedChatId, SessionManager.getCurrentUser() ,selectedFile.getName(), actualChunk, isLast,false);
+                        RmiManager.getInstance().getChatService().sendFileChunk(selectedChatId, SessionManager.getCurrentUser(), selectedFile.getName(), actualChunk, isLast, false);
                     }
 
                     //update UI after all chunks are sent
@@ -750,7 +761,7 @@ public class ChatController {
 
         // 3. If currently on Friend Requests tab
         if (currentView.equals("requests")) {
-            if(contactList.getChildren().isEmpty()){
+            if (contactList.getChildren().isEmpty()) {
                 EmptyStates.showEmptyFriendRequestsState(contactList);
             }
             return;
@@ -867,10 +878,32 @@ public class ChatController {
                 profileAvatar.setGraphic(
                         ProfilePicUtil.createAvatar(
                                 request.getDisplayName(),
-                                request.getProfilePicturePath(),80
+                                request.getProfilePicturePath(), 80
                         )
                 );
             }
         }
     }
+
+    @FXML
+    private void handleShowGroupInfo() {
+        if (selectedGroup ==null) return;
+
+        PopupWindowFactory.showPopUpWindow(
+                "Group Information",
+                "/fxml/group-info-view.fxml",
+                (GroupInfoController controller) ->
+                        controller.setGroupData(selectedGroup)
+        );
+    }
+
+    @FXML
+    private void handleInfoAction() {
+        if (isGroupChat && selectedGroup != null) {
+            handleShowGroupInfo();
+        } else if (!isGroupChat && selectedContact != null) {
+            handleSelectedProfileInfo();
+        }
+    }
+
 }

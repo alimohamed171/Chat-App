@@ -131,7 +131,7 @@
                 </VBox>
                 <Button styleClass="icon-btn" text="📞" />
                 <Button styleClass="icon-btn" text="📷" />
-                <Button onAction="#handleSelectedProfileInfo" prefHeight="30.0" prefWidth="29.0" styleClass="icon-btn" text="i" />
+                <Button  fx:id="infoButton"  onAction="#handleInfoAction" prefHeight="30.0" prefWidth="29.0" styleClass="icon-btn" text="i" />
             </HBox>
             <Separator prefWidth="200.0" />
 
