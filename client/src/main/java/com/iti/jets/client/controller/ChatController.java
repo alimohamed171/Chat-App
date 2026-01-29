@@ -559,6 +559,7 @@ public class ChatController {
     private void handleLogout() {
         try {
             updateStatusService.updateStatus(UserStatus.OFFLINE);
+            GlobalPreferences.clearSession();
             ViewManager.getInstance().showLogin();
             ClientCleanup.unregisterClient();
         } catch (Exception e) {
