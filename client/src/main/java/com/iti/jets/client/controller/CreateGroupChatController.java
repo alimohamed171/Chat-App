@@ -12,15 +12,24 @@ import com.iti.jets.common.dto.response.ChatContactDTO;
 import javafx.beans.binding.Bindings;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
+import java.io.File;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,17 +51,28 @@ public class CreateGroupChatController {
     @FXML
     private Button createButton;
 
+    @FXML
+    private StackPane groupImageContainer;
+
+    @FXML
+    private Label groupImagePlaceholder;
+
+    @FXML
+    private Button uploadImageButton;
+
     private final ContactClientService contactClientService = new ContactClientService();
     private final GroupChatClientService groupChatClientService = new GroupChatClientService();
 
     private final List<ChatContactDTO> contacts = new ArrayList<>();
-    private final ObservableList<Integer> selectedContactIds =
-            FXCollections.observableArrayList();
+    private final ObservableList<Integer> selectedContactIds = FXCollections.observableArrayList();
+
+    private String selectedImagePath = null;
 
     @FXML
     private void initialize() {
         loadContacts();
         setupValidation();
+        setupGroupImagePlaceholder();
     }
 
     private void setupValidation() {
@@ -61,6 +81,60 @@ public class CreateGroupChatController {
                         .or(Bindings.isEmpty(selectedContactIds))
         );
     }
+
+    private void setupGroupImagePlaceholder() {
+        groupImagePlaceholder.setText("📷");
+        groupImagePlaceholder.setStyle("-fx-font-size: 40px; -fx-text-fill: #0ea5a4;");
+
+        Circle clip = new Circle();
+        clip.radiusProperty().bind(groupImageContainer.widthProperty().divide(2));
+        clip.centerXProperty().bind(groupImageContainer.widthProperty().divide(2));
+        clip.centerYProperty().bind(groupImageContainer.heightProperty().divide(2));
+
+        groupImageContainer.setClip(clip);
+
+        groupImageContainer.getStyleClass().add("group-image-container");
+        groupImageContainer.setCursor(Cursor.HAND);
+
+        groupImageContainer.setOnMouseClicked(e -> handleUploadImage());
+    }
+
+    @FXML
+    private void handleUploadImage() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Select Group Image");
+        fileChooser.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg", "*.jpeg", "*.gif")
+        );
+
+        File selectedFile = fileChooser.showOpenDialog(groupImageContainer.getScene().getWindow());
+
+        if (selectedFile != null) {
+            selectedImagePath = selectedFile.getAbsolutePath();
+            displayGroupImage(selectedImagePath);
+        }
+    }
+
+    private void displayGroupImage(String imagePath) {
+        Image image = new Image(new File(imagePath).toURI().toString());
+
+        ImageView imageView = new ImageView(image);
+
+        // Keep aspect ratio
+        imageView.setPreserveRatio(true);
+
+        // Fit inside fixed size
+        imageView.setFitWidth(120);
+        imageView.setFitHeight(120);
+
+        // Circular clip
+        Circle clip = new Circle(60, 60, 60); // radius = half of container
+        imageView.setClip(clip);
+
+        groupImageContainer.getChildren().setAll(imageView);
+        uploadImageButton.setText("Change Image");
+    }
+
 
 
     private void loadContacts() {
@@ -93,34 +167,50 @@ public class CreateGroupChatController {
         }
 
         for (ChatContactDTO contact : contacts) {
-            contactListContainer.getChildren().add(createContactCheckboxItem(contact));
+            contactListContainer.getChildren().add(createEnhancedContactCheckboxItem(contact));
         }
     }
 
-    private HBox createContactCheckboxItem(ChatContactDTO contact) {
+    private HBox createEnhancedContactCheckboxItem(ChatContactDTO contact) {
         HBox row = new HBox(12);
-        row.setPadding(new Insets(10));
+        row.setPadding(new Insets(12, 16, 12, 16));
         row.setAlignment(Pos.CENTER_LEFT);
-        row.getStyleClass().add("contact-item");
+        row.getStyleClass().add("contact-checkbox-item");
 
         CheckBox checkBox = new CheckBox();
-        checkBox.setOnAction(e -> handleContactSelection(contact.getUser().getUserId(), checkBox.isSelected()));
+        checkBox.getStyleClass().add("modern-checkbox");
 
         Node avatar = ProfilePicUtil.createAvatar(
                 contact.getUser().getUserName(),
                 contact.getUser().getProfilePicturePath()
         );
 
-        VBox info = new VBox(2);
+        VBox info = new VBox(4);
         Label name = new Label(contact.getUser().getUserName());
         name.getStyleClass().add("contact-name");
+
         Label phone = new Label(contact.getUser().getPhoneNumber());
         phone.getStyleClass().add("contact-message");
-        info.getChildren().addAll(name, phone);
 
+        info.getChildren().addAll(name, phone);
         row.getChildren().addAll(checkBox, avatar, info);
+
+        // Checkbox action
+        checkBox.selectedProperty().addListener((obs, oldVal, selected) -> {
+            handleContactSelection(contact.getUser().getUserId(), selected);
+            row.pseudoClassStateChanged(PseudoClass.getPseudoClass("selected"), selected);
+        });
+
+        // Click anywhere on row
+        row.setOnMouseClicked(e -> {
+            if (!(e.getTarget() instanceof CheckBox)) {
+                checkBox.setSelected(!checkBox.isSelected());
+            }
+        });
+
         return row;
     }
+
 
     private void handleContactSelection(int userId, boolean selected) {
         if (selected) {
@@ -136,6 +226,11 @@ public class CreateGroupChatController {
 
     private void updateSelectedCount() {
         selectedCountLabel.setText(selectedContactIds.size() + " member(s) selected");
+        selectedCountLabel.setStyle(
+                selectedContactIds.isEmpty() ?
+                        "-fx-text-fill: #9ca3af;" :
+                        "-fx-text-fill: #0ea5a4; -fx-font-weight: bold;"
+        );
     }
 
     @FXML
@@ -159,7 +254,7 @@ public class CreateGroupChatController {
             BaseResponse<GroupChatDTO> response = groupChatClientService.createGroupChat(
                     groupName,
                     groupDescription.isEmpty() ? null : groupDescription,
-                    null, // Group picture can be added later
+                    selectedImagePath, // Pass the selected image path
                     SessionManager.getCurrentUser().getUserId(),
                     memberIds
             );
@@ -167,8 +262,6 @@ public class CreateGroupChatController {
             if (response.isSuccess()) {
                 AlertFactory.showSuccess("Group created successfully!");
                 closeWindow();
-
-
             } else {
                 AlertFactory.showError("Failed to create group: " + response.getMessage());
             }

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.iti.jets.client.controller.GroupInfoController"
+      prefWidth="450" prefHeight="650"
+      styleClass="group-info-panel">
+
+    <!-- Header Section -->
+    <VBox styleClass="group-info-header" spacing="16" alignment="CENTER">
+        <padding>
+            <Insets top="24" right="24" bottom="24" left="24"/>
+        </padding>
+
+        <!-- Group Avatar -->
+        <Label fx:id="groupAvatar"/>
+
+        <!-- Group Name -->
+        <Label fx:id="groupName" styleClass="group-name-label"/>
+
+        <!-- Group Description -->
+        <Label fx:id="groupDescription"
+               styleClass="group-description-label"
+               wrapText="true"
+               textAlignment="CENTER"
+               maxWidth="350"/>
+
+        <!-- Member Count -->
+        <Label fx:id="memberCountLabel" styleClass="member-count-label"/>
+    </VBox>
+
+    <!-- Action Buttons -->
+    <HBox spacing="12" alignment="CENTER" style="-fx-padding: 16;">
+        <Button fx:id="editGroupButton"
+                text="Edit Group"
+                styleClass="edit-group-btn"
+                onAction="#handleEditGroup"
+                prefWidth="130"/>
+
+        <Button text="Add Member"
+                styleClass="add-member-btn"
+                onAction="#handleAddMember"
+                prefWidth="130"/>
+
+        <Button fx:id="leaveGroupButton"
+                text="Leave Group"
+                styleClass="leave-group-btn"
+                onAction="#handleLeaveGroup"
+                prefWidth="130"/>
+    </HBox>
+
+    <!-- Members List Section -->
+    <VBox spacing="12" VBox.vgrow="ALWAYS">
+        <padding>
+            <Insets top="8" right="16" bottom="16" left="16"/>
+        </padding>
+
+        <Label text="Members"
+               style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #1a1a1a;"/>
+
+        <ScrollPane fx:id="memberScrollPane"
+                    fitToWidth="true"
+                    VBox.vgrow="ALWAYS"
+                    styleClass="member-list-scroll">
+            <VBox fx:id="memberListContainer" spacing="8"/>
+        </ScrollPane>
+    </VBox>
+
+    <!-- Close Button -->
+    <HBox alignment="CENTER" style="-fx-padding: 16;">
+        <Button fx:id="closeButton"
+                text="Close"
+                styleClass="btn-secondary"
+                onAction="#handleClose"
+                prefWidth="200"/>
+    </HBox>
+</VBox>
