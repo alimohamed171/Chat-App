@@ -37,10 +37,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.rmi.RemoteException;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class ChatController {
@@ -403,7 +400,9 @@ public class ChatController {
         categoryFilterMenu.setText(selectedItem.getText());
     }
     private void handleCreateCategory() {
-        System.out.println("handleCreateCategory");
+
+        PopupWindowFactory.showPopUpWindow("Create New Category",
+                "/fxml/create-category.fxml");
     }
 
     private void selectContact(ChatContactDTO contact) {
