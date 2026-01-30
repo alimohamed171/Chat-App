@@ -50,7 +50,6 @@
                             <HBox alignment="CENTER_LEFT" spacing="20" styleClass="user-info-container">
                                 <Label styleClass="user-emoji" text="👤" />
                                 <VBox spacing="6" HBox.hgrow="ALWAYS">
-                                    <Label styleClass="user-label" text="Continue as" />
                                     <Label fx:id="userNameLabel" styleClass="user-name" text="John Doe" />
                                 </VBox>
                             </HBox>
