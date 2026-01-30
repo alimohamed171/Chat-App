@@ -40,6 +40,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class ChatController {
 
@@ -109,6 +111,8 @@ public class ChatController {
 
     @FXML
     private Button infoButton;
+    @FXML
+    private MenuButton categoryFilterMenu;
 
 
     private String currentView = "contacts"; // "contacts", "groups", "requests"
@@ -316,7 +320,8 @@ public class ChatController {
                 EmptyStates.showEmptyState(contactList, messageList, chatHeader, chatBottom, chatHeaderName,
                         chatHeaderStatus, e -> handleAddContact());
             } else {
-                refreshContactListUI();
+                refreshContactListUI(contacts);
+                initializeCategoryDropdown();
                 selectContact(contacts.getFirst());
             }
 
@@ -325,9 +330,9 @@ public class ChatController {
         }
     }
 
-    private void refreshContactListUI() {
+    private void refreshContactListUI(List<ChatContactDTO>categoryList) {
         contactList.getChildren().clear();
-        contacts.forEach(c -> contactList.getChildren().add(createContactItem(c)));
+        categoryList.forEach(c -> contactList.getChildren().add(createContactItem(c)));
         chatHeader.setVisible(true);
         chatHeader.setManaged(true);
 
@@ -356,6 +361,49 @@ public class ChatController {
         root.setOnMouseClicked(e -> selectContact(contact));
 
         return root;
+    }
+    private void initializeCategoryDropdown() {
+        categoryFilterMenu.getItems().clear();
+
+        CheckMenuItem allItem = new CheckMenuItem("All Categories");
+        allItem.setSelected(true);
+        allItem.setOnAction(e -> {
+            resetDropdownSelection(allItem);
+            refreshContactListUI(contacts); // Show everything
+        });
+        categoryFilterMenu.getItems().add(allItem);
+
+        Set<String> uniqueCategories = contacts.stream()
+                .map(ChatContactDTO::getCategory)
+                .filter(cat -> cat != null && !cat.isBlank())
+                .collect(Collectors.toSet());
+
+        for (String category : uniqueCategories) {
+            CheckMenuItem categoryItem = new CheckMenuItem(category);
+            categoryItem.setOnAction(e -> {
+                resetDropdownSelection(categoryItem);
+                List<ChatContactDTO> filtered = contacts.stream()
+                        .filter(c -> category.equals(c.getCategory())).toList();
+                refreshContactListUI(filtered);
+            });
+            categoryFilterMenu.getItems().add(categoryItem);
+        }
+
+        categoryFilterMenu.getItems().add(new SeparatorMenuItem());
+        MenuItem createNew = new MenuItem("+ Create New Category");
+        createNew.setOnAction(e -> handleCreateCategory());
+        categoryFilterMenu.getItems().add(createNew);
+    }
+    private void resetDropdownSelection(CheckMenuItem selectedItem) {
+        categoryFilterMenu.getItems().forEach(item -> {
+            if (item instanceof CheckMenuItem && item != selectedItem) {
+                ((CheckMenuItem) item).setSelected(false);
+            }
+        });
+        categoryFilterMenu.setText(selectedItem.getText());
+    }
+    private void handleCreateCategory() {
+        System.out.println("handleCreateCategory");
     }
 
     private void selectContact(ChatContactDTO contact) {
