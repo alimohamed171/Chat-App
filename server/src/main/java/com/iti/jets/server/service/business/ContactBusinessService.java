@@ -11,6 +11,7 @@ import com.iti.jets.server.mapper.UserMapper;
 import com.iti.jets.server.model.entity.ContactEntity;
 import com.iti.jets.server.model.entity.UserEntity;
 import com.iti.jets.server.model.joins.ChatContact;
+import com.iti.jets.server.util.MailServiceUtil;
 import com.iti.jets.server.util.ResponseFactory;
 
 import java.util.ArrayList;
@@ -184,6 +185,11 @@ public class ContactBusinessService {
 
             boolean added = contactDao.addContact(newRequest);
 
+            if (added && request.isSendEmail()) {
+                // send async so main request is not blocked
+                new Thread(() -> MailServiceUtil.sendMailInvitation(owner, user)).start();
+            }
+
             results.add(new AddContactResponseDTO(
                     phone,
                     added
@@ -301,12 +307,12 @@ public class ContactBusinessService {
         );
     }
 
-    public int getUserIdByPhone(String phoneNumber){
-       Optional<UserEntity> oUser = userDao.findByPhoneNumber(phoneNumber);
-       if(oUser.isEmpty()){
-           return -1;
-       }else{
-           return oUser.get().getUserId();
-       }
+    public int getUserIdByPhone(String phoneNumber) {
+        Optional<UserEntity> oUser = userDao.findByPhoneNumber(phoneNumber);
+        if (oUser.isEmpty()) {
+            return -1;
+        } else {
+            return oUser.get().getUserId();
+        }
     }
 }

@@ -64,7 +64,7 @@ public final class EmptyStates {
         subtitle.getStyleClass().add("sub-title");
 
         Button createBtn = new Button("Create Group");
-        createBtn.getStyleClass().add("primary-button");
+        createBtn.getStyleClass().add("btn-primary");
         createBtn.setOnAction(onCreateGroup);
 
         emptyState.getChildren().addAll(icon, title, subtitle, createBtn);

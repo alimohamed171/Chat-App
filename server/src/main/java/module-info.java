@@ -8,6 +8,8 @@ module com.iti.jets.server {
     requires com.fasterxml.jackson.databind;
     requires javafx.controls;
     requires javafx.fxml;
+    requires com.google.protobuf;
+    requires jakarta.mail;
 
     opens com.iti.jets.server to javafx.fxml, javafx.graphics;
     opens com.iti.jets.server.controller to javafx.fxml;

@@ -1,15 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.shape.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.SeparatorMenuItem?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
 <?import javafx.scene.text.Font?>
+
 <BorderPane prefHeight="700" prefWidth="1200" styleClass="root" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.ChatController">
 
     <!-- Left Sidebar -->
     <left>
-        <VBox prefWidth="320" spacing="5.0" styleClass="sidebar">
+        <VBox prefHeight="700.0" prefWidth="353.0" spacing="5.0" styleClass="sidebar">
             <!-- User Header -->
             <HBox alignment="CENTER_LEFT" prefHeight="50.0" prefWidth="320.0" spacing="12" styleClass="sidebar-header">
                 <padding>
@@ -97,11 +110,11 @@
             </VBox>
             <!-- Tabs: Contacts/Friend Requests -->
             <HBox alignment="CENTER" prefHeight="56.0" prefWidth="320.0" styleClass="tabs-container">
-                <Button fx:id="contactsTabButton" onAction="#showContacts" prefHeight="26.0" prefWidth="162.0" styleClass="tab-active" text="Contacts" textAlignment="CENTER" />
+                <Button fx:id="contactsTabButton" onAction="#showContacts" prefHeight="26.0" prefWidth="137.0" styleClass="tab-active" text="Contacts" textAlignment="CENTER" />
 
-                <Button fx:id="groupsTabButton" onAction="#showGroups" prefHeight="26.0" prefWidth="162.0" styleClass="tab-active" text="Groups" textAlignment="CENTER" />
+                <Button fx:id="groupsTabButton" onAction="#showGroups" prefHeight="26.0" prefWidth="143.0" styleClass="tab-active" text="Groups" textAlignment="CENTER" />
 
-                <Button fx:id="requestsTabButton" onAction="#showFriendRequests" prefHeight="26.0" prefWidth="182.0" styleClass="tab-inactive" text="Friend Requests" textAlignment="CENTER" />
+                <Button fx:id="requestsTabButton" onAction="#showFriendRequests" prefHeight="26.0" prefWidth="174.0" styleClass="tab-inactive" text="Friend Requests" textAlignment="CENTER" />
             </HBox>
 
 
@@ -131,12 +144,12 @@
                 </VBox>
                 <Button styleClass="icon-btn" text="📞" />
                 <Button styleClass="icon-btn" text="📷" />
-                <Button  fx:id="infoButton"  onAction="#handleInfoAction" prefHeight="30.0" prefWidth="29.0" styleClass="icon-btn" text="i" />
+                <Button fx:id="infoButton" onAction="#handleInfoAction" prefHeight="30.0" prefWidth="29.0" styleClass="icon-btn" text="i" />
             </HBox>
             <Separator prefWidth="200.0" />
 
             <!-- Messages -->
-            <ScrollPane fx:id="messageScrollPane" fitToWidth="true" prefHeight="550.0" prefWidth="816.0" styleClass="message-scroll" VBox.vgrow="ALWAYS">
+            <ScrollPane fx:id="messageScrollPane" fitToWidth="true" prefHeight="538.0" prefWidth="857.0" styleClass="message-scroll" VBox.vgrow="ALWAYS">
                 <VBox fx:id="messageList" spacing="8" styleClass="message-list">
                     <padding>
                         <Insets topRightBottomLeft="16" />
@@ -152,7 +165,7 @@
                 </padding>
 
                 <!-- Main Input Row -->
-                <HBox fx:id="chatBottom" alignment="CENTER" spacing="8" styleClass="input-wrapper">
+                <HBox fx:id="chatBottom" alignment="CENTER" prefHeight="64.0" prefWidth="825.0" spacing="8" styleClass="input-wrapper">
 
                     <!-- Attachment Button -->
                     <Button onAction="#handleAttachFile" styleClass="attach-btn" text="📎">
