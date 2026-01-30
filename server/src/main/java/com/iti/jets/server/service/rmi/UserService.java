@@ -121,4 +121,14 @@ public class UserService extends UnicastRemoteObject implements IUserService {
             return ResponseFactory.failureResponse("Failed to unregister client: " + e.getMessage());
         }
     }
+
+    @Override
+    public BaseResponse<Boolean> destroySession(int sessionId) throws RemoteException {
+        try {
+            return userBusinessService.destroySessionLogic(sessionId);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseFactory.failureResponse("Failed to Destroy Session: " + e.getMessage());
+        }
+    }
 }

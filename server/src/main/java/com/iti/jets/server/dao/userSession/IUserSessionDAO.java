@@ -8,4 +8,5 @@ import java.util.Optional;
 public interface IUserSessionDAO {
     Optional<UserSessionEntity> findById(int sessionId);
     String createSessionId(CreateUserSessionDTO session);
+    boolean deleteById(int sessionId);
 }
