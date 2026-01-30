@@ -10,14 +10,14 @@ public class AddContactRequestDTO implements Serializable {
 
     private int ownerId;
     private List<String> contacts;
-    private String invitationMessage; // Optional
+    private boolean sendEmail;
 
     public AddContactRequestDTO() {}
 
-    public AddContactRequestDTO(int ownerId, List<String> contacts, String invitationMessage) {
+    public AddContactRequestDTO(int ownerId, List<String> contacts, boolean sendEmail) {
         this.ownerId = ownerId;
         this.contacts = contacts;
-        this.invitationMessage = invitationMessage;
+        this.sendEmail = sendEmail;
     }
 
     public AddContactRequestDTO(int ownerId, List<String> contacts) {
@@ -41,12 +41,12 @@ public class AddContactRequestDTO implements Serializable {
         this.contacts = contacts;
     }
 
-    public String getInvitationMessage() {
-        return invitationMessage;
+    public boolean isSendEmail() {
+        return sendEmail;
     }
 
-    public void setInvitationMessage(String invitationMessage) {
-        this.invitationMessage = invitationMessage;
+    public void setSendEmail(boolean sendEmail) {
+        this.sendEmail = sendEmail;
     }
 
     @Override
@@ -54,7 +54,7 @@ public class AddContactRequestDTO implements Serializable {
         return "AddContactRequestDTO{" +
                 "ownerId=" + ownerId +
                 ", contacts=" + contacts +
-                ", invitationMessage='" + invitationMessage + '\'' +
+                ", sendEmail=" + sendEmail +
                 '}';
     }
 }

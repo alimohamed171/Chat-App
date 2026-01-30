@@ -57,21 +57,26 @@ public class ContactItemUtil {
     public static VBox createAvatarWithStatus(ChatContactDTO contact) {
         VBox container = new VBox();
         container.setAlignment(Pos.CENTER);
-        container.setSpacing(0);
 
-        // Avatar
-        Node avatarNode = ProfilePicUtil.createAvatar(contact.getUser().getUserName(), contact.getUser().getProfilePicturePath());
+        VBox avatarContainer = new VBox();
+        avatarContainer.setId("avatar-container");
 
-        // Status indicator circle
+        Node avatarNode = ProfilePicUtil.createAvatar(
+                contact.getUser().getUserName(),
+                contact.getUser().getProfilePicturePath()
+        );
+
+        avatarContainer.getChildren().add(avatarNode);
+
         Circle statusIndicator = new Circle(6);
         statusIndicator.setStroke(Color.WHITE);
         statusIndicator.setStrokeWidth(2);
         statusIndicator.setFill(ChatStatusUtil.getStatusColor(contact.getUser()));
         statusIndicator.setTranslateX(14);
         statusIndicator.setTranslateY(-8);
+        statusIndicator.setId("status-circle");
 
-        container.getChildren().addAll(avatarNode, statusIndicator);
+        container.getChildren().addAll(avatarContainer, statusIndicator);
         return container;
     }
-
 }

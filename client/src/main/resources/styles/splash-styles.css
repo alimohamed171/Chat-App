@@ -1,0 +1,237 @@
+/* ============================================
+   Root Styling
+   ============================================ */
+
+.root {
+    -fx-font-family: "Segoe UI", "Roboto", sans-serif;
+}
+
+.root-border-pane {
+    -fx-background-color: #00000b;
+    -fx-background-size: cover;
+    -fx-background-repeat: no-repeat;
+}
+
+/* ============================================
+   Background & Overlay
+   ============================================ */
+
+.gradient-overlay {
+    -fx-background-color: linear-gradient(to bottom, rgb(14, 165, 164), rgba(8, 143, 143, 0.7));
+}
+
+/* ============================================
+   Main Content Layout
+   ============================================ */
+
+.main-content {
+    -fx-padding: 0;
+}
+
+.content-container {
+    -fx-padding: 0 40 0 40;
+}
+
+/* ============================================
+   Branding Section (Logo, Name, Tagline)
+   ============================================ */
+
+.branding-section {
+    -fx-spacing: 16;
+}
+
+.logo-background {
+    -fx-alignment: center;
+}
+
+.radial-gradient-bg {
+    -fx-background-color: radial-gradient(radius 100%, rgba(14, 165, 164, 0.15), rgba(14, 165, 164, 0));
+    -fx-min-width: 140;
+    -fx-min-height: 140;
+    -fx-padding: 0;
+}
+
+.logo-emoji {
+    -fx-font-size: 72px;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(4, 76, 90, 0.6), 20, 0, 0, 0);
+}
+
+.brand-name {
+    -fx-font-size: 56px;
+    -fx-font-weight: 700;
+    -fx-text-fill: white;
+    -fx-letter-spacing: 1;
+}
+
+.tagline {
+    -fx-font-size: 16px;
+    -fx-text-fill: rgba(255, 255, 255, 0.75);
+    -fx-font-weight: 300;
+    -fx-letter-spacing: 0.5;
+}
+
+/* ============================================
+   Buttons Section Layout
+   ============================================ */
+
+.buttons-section {
+    -fx-padding: 0 20 0 20;
+    -fx-max-width: 400;
+}
+
+/* ============================================
+   Continue Card Section
+   ============================================ */
+
+.continue-card {
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-background-radius: 16;
+    -fx-padding: 28 24 28 24;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 20, 0, 0, 8);
+}
+
+.user-info-container {
+    -fx-padding: 0 0 20 0;
+}
+
+.user-emoji {
+    -fx-font-size: 40px;
+}
+
+.user-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: #9ca3af;
+    -fx-font-weight: 500;
+    -fx-letter-spacing: 0.3;
+}
+
+.user-name {
+    -fx-font-size: 20px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #1f2937;
+}
+
+/* ============================================
+   Continue Button
+   ============================================ */
+
+.continue-button {
+    -fx-padding: 13 32;
+    -fx-background-color: linear-gradient(to right, #0ea5a4, #0d9a99);
+    -fx-text-fill: white;
+    -fx-font-size: 15px;
+    -fx-font-weight: 600;
+    -fx-background-radius: 10;
+    -fx-cursor: hand;
+    -fx-border-width: 0;
+    -fx-effect: dropshadow(gaussian, rgba(14, 165, 164, 0.4), 10, 0, 0, 2);
+}
+
+.continue-button:hover {
+    -fx-background-color: linear-gradient(to right, #0d9a99, #0a8b8a);
+    -fx-effect: dropshadow(gaussian, rgba(14, 165, 164, 0.6), 15, 0, 0, 4);
+}
+
+.continue-button:pressed {
+    -fx-scale-x: 0.98;
+    -fx-scale-y: 0.98;
+}
+
+.continue-button:focused {
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+/* ============================================
+   Divider Section
+   ============================================ */
+
+.divider-container {
+    -fx-padding: 8 0 8 0;
+}
+
+.divider-line {
+    -fx-background-color: rgba(255, 255, 255, 0.2);
+    -fx-border-width: 0;
+    -fx-pref-height: 0.5;
+}
+
+.divider-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: rgba(255, 255, 255, 0.6);
+    -fx-font-weight: 600;
+    -fx-letter-spacing: 0.5;
+}
+
+/* ============================================
+   Login New Button
+   ============================================ */
+
+.login-new-button {
+    -fx-padding: 13 32;
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+    -fx-text-fill: white;
+    -fx-font-size: 15px;
+    -fx-font-weight: 600;
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(255, 255, 255, 0.25);
+    -fx-border-radius: 10;
+    -fx-border-width: 1.5;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 8, 0, 0, 2);
+}
+
+.login-new-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.2);
+    -fx-border-color: rgba(255, 255, 255, 0.4);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 12, 0, 0, 3);
+}
+
+.login-new-button:pressed {
+    -fx-background-color: rgba(255, 255, 255, 0.15);
+    -fx-scale-x: 0.98;
+    -fx-scale-y: 0.98;
+}
+
+.login-new-button:focused {
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+/* ============================================
+   Footer Section
+   ============================================ */
+
+.footer-container {
+    -fx-padding: 0 0 32 0;
+}
+
+/* ============================================
+   General Label Styling
+   ============================================ */
+
+.label {
+    -fx-text-rendering: optimize-legibility;
+}
+
+/* ============================================
+   General Button Styling
+   ============================================ */
+
+.button {
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+/* ============================================
+   Button Transition Effects
+   ============================================ */
+
+.button:hover {
+    -fx-transition: all 0.3s ease;
+}
+
+.button:pressed {
+    -fx-transition: all 0.1s ease;
+}

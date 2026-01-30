@@ -1,11 +1,10 @@
 package com.iti.jets.server.service.business;
 
-import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.request.AddContactRequestDTO;
+import com.iti.jets.common.dto.request.CreateNewCategoryDTO;
 import com.iti.jets.common.dto.response.*;
 import com.iti.jets.common.enums.AddContactStatus;
 import com.iti.jets.common.enums.InvitationStatus;
-import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.util.ValidationUtility;
 import com.iti.jets.server.dao.contact.IContactDAO;
 import com.iti.jets.server.dao.user.IUserDAO;
@@ -13,6 +12,7 @@ import com.iti.jets.server.mapper.UserMapper;
 import com.iti.jets.server.model.entity.ContactEntity;
 import com.iti.jets.server.model.entity.UserEntity;
 import com.iti.jets.server.model.joins.ChatContact;
+import com.iti.jets.server.util.MailServiceUtil;
 import com.iti.jets.server.util.ResponseFactory;
 
 import java.util.ArrayList;
@@ -186,6 +186,11 @@ public class ContactBusinessService {
 
             boolean added = contactDao.addContact(newRequest);
 
+            if (added && request.isSendEmail()) {
+                // send async so main request is not blocked
+                new Thread(() -> MailServiceUtil.sendMailInvitation(owner, user)).start();
+            }
+
             results.add(new AddContactResponseDTO(
                     phone,
                     added
@@ -301,5 +306,38 @@ public class ContactBusinessService {
                 dtos,
                 "Contact list loaded successfully"
         );
+    }
+
+    public int getUserIdByPhone(String phoneNumber) {
+        Optional<UserEntity> oUser = userDao.findByPhoneNumber(phoneNumber);
+        if (oUser.isEmpty()) {
+            return -1;
+        } else {
+            return oUser.get().getUserId();
+        }
+    }
+
+    public BaseResponse<Void> createCategory(CreateNewCategoryDTO request){
+        if(request == null){
+            return ResponseFactory.failureResponse("Request is mandatory");
+        }
+        if (request.getCategoryName() == null){
+            return ResponseFactory.failureResponse("Category name is mandatory");
+        }
+        if(request.getMembersIds().isEmpty()){
+            return ResponseFactory.failureResponse("Must have at least one member");
+        }
+
+        Optional<UserEntity> oUser = userDao.findById(request.getOwnerId());
+        if (oUser.isEmpty()) {
+            return ResponseFactory.failureResponse("User does not exist");
+        }
+
+        boolean isValid = contactDao.createCategory(request.getOwnerId(), request.getMembersIds(), request.getCategoryName().trim().toUpperCase());
+
+        if(!isValid)
+            return ResponseFactory.failureResponse("Can not add this category for these contacts");
+
+        return ResponseFactory.successResponse(null, "Category created successfully");
     }
 }

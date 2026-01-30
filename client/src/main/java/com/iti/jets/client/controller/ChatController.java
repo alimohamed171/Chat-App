@@ -1,34 +1,39 @@
 package com.iti.jets.client.controller;
 
-import com.iti.jets.client.service.ContactClientService;
-import com.iti.jets.client.service.MessageService;
-import com.iti.jets.client.service.ProfilePanelService;
-import com.iti.jets.client.service.UpdateStatusService;
-import com.iti.jets.client.util.AlertFactory;
-import com.iti.jets.client.util.PopupWindowFactory;
-import com.iti.jets.client.util.SessionManager;
-import com.iti.jets.client.util.ViewManager;
+import com.iti.jets.client.network.ClientCallback;
+import com.iti.jets.client.network.RmiManager;
+import com.iti.jets.client.service.*;
+import com.iti.jets.client.util.*;
 import com.iti.jets.client.util.ui.*;
+import com.iti.jets.common.dto.model.GroupChatDTO;
 import com.iti.jets.common.dto.model.MessageDTO;
+import com.iti.jets.common.dto.request.UpdateUserDataRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.common.dto.response.ChatContactDTO;
 import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
 import com.iti.jets.common.enums.MessageType;
 import com.iti.jets.common.enums.UserStatus;
+import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.stage.FileChooser;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.rmi.RemoteException;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class ChatController {
 
@@ -39,7 +44,7 @@ public class ChatController {
     @FXML
     private VBox contactList;
     @FXML
-    private VBox messageList;
+    public VBox messageList;
     @FXML
     private VBox profilePanel;
 
@@ -49,7 +54,10 @@ public class ChatController {
     private HBox chatBottom;
 
     @FXML
-    private ScrollPane messageScrollPane;
+    private Button sendMessageButton;
+
+    @FXML
+    public ScrollPane messageScrollPane;
     @FXML
     private TextArea messageInput;
 
@@ -81,6 +89,8 @@ public class ChatController {
     @FXML
     private Button contactsTabButton;
     @FXML
+    private Button groupsTabButton;
+    @FXML
     private Button requestsTabButton;
     @FXML
     private Label userNameLabel;
@@ -91,25 +101,53 @@ public class ChatController {
     @FXML
     private StackPane userAvatarContainer;
 
-    private boolean showingRequests = false;
+    @FXML
+    private Button infoButton;
+    @FXML
+    private MenuButton categoryFilterMenu;
+
+
+    private String currentView = "contacts"; // "contacts", "groups", "requests"
 
     private final ContactClientService contactClientService = new ContactClientService();
-
+    private final GroupChatClientService groupChatClientService = new GroupChatClientService();
     private UpdateStatusService updateStatusService = new UpdateStatusService();
 
     private final List<ChatContactDTO> contacts = new ArrayList<>();
+    private final List<GroupChatDTO> groups = new ArrayList<>();
     private final List<ChatContactDTO> filteredContacts = new ArrayList<>();
+    private final List<GroupChatDTO> filteredGroups = new ArrayList<>();
 
     private ChatContactDTO selectedContact;
+    private GroupChatDTO selectedGroup;
     private int selectedChatId;
-    private VBox emptyConversationState;
+    private boolean isGroupChat = false;
 
     @FXML
     private void initialize() {
         configureStatusMenu();
         setupUserDataBinding();
         setupSearch();
+        setupSendButton();
+        setupMessageInputKeyHandling();
         showContacts();
+        try {
+            ClientCallback callback = ClientCallback.getInstance();
+            callback.setChatController(this);
+        } catch (RemoteException e) {
+            e.printStackTrace();
+        }
+    }
+
+    /* ===================== Setup Configurations ===================== */
+    private void configureStatusMenu() {
+        bindStatus("Available", Color.GREEN);
+        bindStatus("Busy", Color.RED);
+        bindStatus("Away", Color.ORANGE);
+        bindStatus("Appear Offline", Color.GRAY);
+
+        bindMenuAction("Settings", this::handleOpenSettings);
+        bindMenuAction("Sign Out", this::handleLogout);
     }
 
     private void setupUserDataBinding() {
@@ -122,6 +160,45 @@ public class ChatController {
 
         // Load initial data
         loadCurrentUserData();
+    }
+
+    private void setupSearch() {
+        searchBox.textProperty().addListener((obs, oldText, newText) -> {
+            if (currentView.equals("requests")) return;
+
+            if (currentView.equals("contacts")) {
+                filterContacts(newText);
+            } else if (currentView.equals("groups")) {
+                filterGroups(newText);
+            }
+        });
+    }
+
+    private void setupSendButton() {
+        sendMessageButton.disableProperty().bind(
+                Bindings.createBooleanBinding(
+                        () -> messageInput.getText().trim().isEmpty(),
+                        messageInput.textProperty()
+                )
+        );
+    }
+
+    private void setupMessageInputKeyHandling() {
+        messageInput.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
+
+            if (event.getCode() == javafx.scene.input.KeyCode.ENTER) {
+
+                if (event.isShiftDown()) {
+                    // SHIFT + ENTER → new line (default behavior)
+                    messageInput.appendText("\n");
+                    return;
+                }
+
+                // ENTER only → send message
+                event.consume(); // stop newline from being added
+                handleSendMessage();
+            }
+        });
     }
 
     private void loadCurrentUserData() {
@@ -141,34 +218,41 @@ public class ChatController {
         statusCircle.setFill(ChatStatusUtil.mapStatusToColor(status));
     }
 
-    // to switch between contacts and requests
+    /* ===================== TAB SWITCHING ===================== */
     @FXML
     private void showContacts() {
-        showingRequests = false;
+        currentView = "contacts";
+        isGroupChat = false;
 
         contactsTabButton.getStyleClass().setAll("tab-active");
+        groupsTabButton.getStyleClass().setAll("tab-inactive");
         requestsTabButton.getStyleClass().setAll("tab-inactive");
+
         loadContactsFromServer();
     }
 
     @FXML
-    private void showFriendRequests() {
-        showingRequests = true;
+    private void showGroups() {
+        currentView = "groups";
+        isGroupChat = true;
 
         contactsTabButton.getStyleClass().setAll("tab-inactive");
+        groupsTabButton.getStyleClass().setAll("tab-active");
+        requestsTabButton.getStyleClass().setAll("tab-inactive");
+
+        loadGroupsFromServer();
+    }
+
+    @FXML
+    private void showFriendRequests() {
+        currentView = "requests";
+        isGroupChat = false;
+
+        contactsTabButton.getStyleClass().setAll("tab-inactive");
+        groupsTabButton.getStyleClass().setAll("tab-inactive");
         requestsTabButton.getStyleClass().setAll("tab-active");
 
         loadFriendRequests();
-    }
-
-    private void configureStatusMenu() {
-        bindStatus("Available", Color.GREEN);
-        bindStatus("Busy", Color.RED);
-        bindStatus("Away", Color.ORANGE);
-        bindStatus("Appear Offline", Color.GRAY);
-
-        bindMenuAction("Settings", this::handleOpenSettings);
-        bindMenuAction("Sign Out", this::handleLogout);
     }
 
     private void handleOpenSettings() {
@@ -201,7 +285,6 @@ public class ChatController {
         };
     }
 
-
     private void bindMenuAction(String text, Runnable action) {
         statusMenuButton.getItems().stream()
                 .filter(item -> text.equals(item.getText()))
@@ -229,7 +312,8 @@ public class ChatController {
                 EmptyStates.showEmptyState(contactList, messageList, chatHeader, chatBottom, chatHeaderName,
                         chatHeaderStatus, e -> handleAddContact());
             } else {
-                refreshContactListUI();
+                refreshContactListUI(contacts);
+                initializeCategoryDropdown();
                 selectContact(contacts.getFirst());
             }
 
@@ -238,9 +322,9 @@ public class ChatController {
         }
     }
 
-    private void refreshContactListUI() {
+    private void refreshContactListUI(List<ChatContactDTO>categoryList) {
         contactList.getChildren().clear();
-        contacts.forEach(c -> contactList.getChildren().add(createContactItem(c)));
+        categoryList.forEach(c -> contactList.getChildren().add(createContactItem(c)));
         chatHeader.setVisible(true);
         chatHeader.setManaged(true);
 
@@ -253,6 +337,8 @@ public class ChatController {
         root.setAlignment(Pos.CENTER_LEFT);
         root.setPadding(new Insets(12));
         root.getStyleClass().add("contact-item");
+
+        root.setUserData(contact.getUser().getUserId());
 
         // Avatar with status indicator
         VBox avatarContainer = ContactItemUtil.createAvatarWithStatus(contact);
@@ -268,15 +354,66 @@ public class ChatController {
 
         return root;
     }
+    private void initializeCategoryDropdown() {
+        categoryFilterMenu.getItems().clear();
+
+        CheckMenuItem allItem = new CheckMenuItem("All Categories");
+        allItem.setSelected(true);
+        allItem.setOnAction(e -> {
+            resetDropdownSelection(allItem);
+            refreshContactListUI(contacts); // Show everything
+        });
+        categoryFilterMenu.getItems().add(allItem);
+
+        Set<String> uniqueCategories = contacts.stream()
+                .map(ChatContactDTO::getCategory)
+                .filter(cat -> cat != null && !cat.isBlank())
+                .collect(Collectors.toSet());
+
+        for (String category : uniqueCategories) {
+            CheckMenuItem categoryItem = new CheckMenuItem(category);
+            categoryItem.setOnAction(e -> {
+                resetDropdownSelection(categoryItem);
+                List<ChatContactDTO> filtered = contacts.stream()
+                        .filter(c -> category.equals(c.getCategory())).toList();
+                refreshContactListUI(filtered);
+            });
+            categoryFilterMenu.getItems().add(categoryItem);
+        }
+
+        categoryFilterMenu.getItems().add(new SeparatorMenuItem());
+        MenuItem createNew = new MenuItem("+ Create New Category");
+        createNew.setOnAction(e -> handleCreateCategory());
+        categoryFilterMenu.getItems().add(createNew);
+    }
+    private void resetDropdownSelection(CheckMenuItem selectedItem) {
+        categoryFilterMenu.getItems().forEach(item -> {
+            if (item instanceof CheckMenuItem && item != selectedItem) {
+                ((CheckMenuItem) item).setSelected(false);
+            }
+        });
+        categoryFilterMenu.setText(selectedItem.getText());
+    }
+    private void handleCreateCategory() {
+
+        PopupWindowFactory.showPopUpWindow("Create New Category",
+                "/fxml/create-category.fxml");
+    }
 
     private void selectContact(ChatContactDTO contact) {
         if (contact == null) {
             return;
         }
 
-        this.selectedContact = contact;
+        // Close any open tabs for the previous profile
+        handleCloseProfile();
 
-        chatHeaderAvatar.setGraphic(ProfilePicUtil.createAvatar(contact.getUser().getUserName(), contact.getUser().getProfilePicturePath()));
+        this.selectedContact = contact;
+        this.selectedGroup = null;
+        this.isGroupChat = false;
+
+        chatHeaderAvatar.setGraphic(ProfilePicUtil.createAvatar(contact.getUser().getUserName(),
+                contact.getUser().getProfilePicturePath()));
         chatHeaderName.setText(contact.getUser().getUserName());
 
         // Update chat header status with color and text
@@ -286,16 +423,88 @@ public class ChatController {
         selectedChatId = messageService.loadMessagesForContact(contact);
     }
 
+    /* ===================== GROUPS ===================== */
+    private void loadGroupsFromServer() {
+        groups.clear();
 
-    /* ========================= SEARCH BAR ============================*/
-    private void setupSearch() {
-        searchBox.textProperty().addListener((obs, oldText, newText) -> {
-            if (showingRequests) return; // disable search for friend requests
+        try {
+            BaseResponseWithListData<GroupChatDTO> response =
+                    groupChatClientService.getUserGroups(SessionManager.getCurrentUser().getUserId());
 
-            filterContacts(newText);
-        });
+            if (!response.isSuccess() || response.getData() == null) {
+                EmptyStates.showEmptyGroupsState(contactList, messageList, chatHeader, chatBottom, chatHeaderName,
+                        chatHeaderStatus, e -> handleCreateGroup());
+                return;
+            }
+
+            groups.addAll(response.getData());
+
+            if (groups.isEmpty()) {
+                EmptyStates.showEmptyGroupsState(contactList, messageList, chatHeader, chatBottom, chatHeaderName,
+                        chatHeaderStatus, e -> handleCreateGroup());
+            } else {
+                refreshGroupListUI();
+                selectGroup(groups.getFirst());
+            }
+
+        } catch (RemoteException e) {
+            e.printStackTrace();
+        }
     }
 
+    private void refreshGroupListUI() {
+        contactList.getChildren().clear();
+        groups.forEach(g -> contactList.getChildren().add(createGroupItem(g)));
+        chatHeader.setVisible(true);
+        chatHeader.setManaged(true);
+        chatBottom.setVisible(true);
+        chatBottom.setManaged(true);
+    }
+
+    private HBox createGroupItem(GroupChatDTO group) {
+        HBox root = new HBox(12);
+        root.setAlignment(Pos.CENTER_LEFT);
+        root.setPadding(new Insets(12));
+        root.getStyleClass().add("contact-item");
+
+        // Group avatar (use group picture or create from name)
+        Node avatar = ProfilePicUtil.createAvatar(group.getGroupName(), group.getGroupPicture());
+
+        VBox info = new VBox(2);
+        Label name = new Label(group.getGroupName());
+        name.getStyleClass().add("contact-name");
+
+        Label description = new Label(group.getGroupDescription() != null ?
+                group.getGroupDescription() : "Group chat");
+        description.getStyleClass().add("contact-message");
+
+        info.getChildren().addAll(name, description);
+
+        root.getChildren().addAll(avatar, info);
+        root.setOnMouseClicked(e -> selectGroup(group));
+
+        return root;
+    }
+
+    private void selectGroup(GroupChatDTO group) {
+        if (group == null) return;
+
+        this.selectedGroup = group;
+        this.selectedContact = null;
+        this.isGroupChat = true;
+
+        chatHeaderAvatar.setGraphic(ProfilePicUtil.createAvatar(group.getGroupName(), group.getGroupPicture()));
+        chatHeaderName.setText(group.getGroupName());
+//        chatHeaderStatus.setText(group.getGroupDescription() != null ? group.getGroupDescription() : "Group chat");
+        chatHeaderStatus.setText("Group chat");
+
+
+        GroupMessageService groupMessageService = new GroupMessageService(messageList, messageScrollPane);
+        selectedChatId = groupMessageService.loadMessagesForGroup(group);
+    }
+
+
+    /* ========================= SEARCH BAR ============================*/
     private void filterContacts(String keyword) {
         contactList.getChildren().clear();
 
@@ -308,51 +517,99 @@ public class ChatController {
         String lowerKeyword = keyword.toLowerCase();
 
         filteredContacts.clear();
+
         contacts.stream()
-                .filter(c ->
-                        c.getUser().getUserName() != null &&
-                                c.getUser().getUserName().toLowerCase().contains(lowerKeyword)
-                )
+                .filter(c -> c.getUser().getUserName() != null &&
+                        c.getUser().getUserName().toLowerCase().contains(lowerKeyword))
                 .forEach(filteredContacts::add);
 
         if (filteredContacts.isEmpty()) {
             EmptyStates.showEmptySearchState(contactList, keyword);
         } else {
-            filteredContacts.forEach(c ->
-                    contactList.getChildren().add(createContactItem(c))
-            );
+            filteredContacts.forEach(c -> contactList.getChildren().add(createContactItem(c)));
         }
     }
-    
+
+    private void filterGroups(String keyword) {
+        contactList.getChildren().clear();
+
+        if (keyword == null || keyword.trim().isEmpty()) {
+            groups.forEach(g -> contactList.getChildren().add(createGroupItem(g)));
+            return;
+        }
+
+        String lowerKeyword = keyword.toLowerCase();
+        filteredGroups.clear();
+
+        groups.stream()
+                .filter(g -> g.getGroupName() != null &&
+                        g.getGroupName().toLowerCase().contains(lowerKeyword))
+                .forEach(filteredGroups::add);
+
+        if (filteredGroups.isEmpty()) {
+            EmptyStates.showEmptySearchState(contactList, keyword);
+        } else {
+            filteredGroups.forEach(g -> contactList.getChildren().add(createGroupItem(g)));
+        }
+    }
+
     /* ===================== ACTIONS ===================== */
     @FXML
     private void handleSendMessage() {
         String text = messageInput.getText().trim();
-        if (text.isEmpty() || selectedContact == null) return;
+        if (text.isEmpty() || selectedChatId == -1) return;
 
-        // 1. Build MessageDTO
+        // Build MessageDTO
         MessageDTO message = new MessageDTO();
         message.setChatId(selectedChatId);
         message.setSenderId(SessionManager.getCurrentUser().getUserId());
         message.setContent(text);
         message.setMessageType(MessageType.TEXT);
         message.setSentAt(LocalDateTime.now());
+        message.setSender(SessionManager.getCurrentUser());
 
-        // 2. Optimistically add to UI
-        MessageService messageService = new MessageService(messageList, messageScrollPane);
-        EmptyStates.hideEmptyConversationState(messageList);
-        messageService.addMessage(message, true);
-        messageInput.clear();
+        if (isGroupChat && selectedGroup != null) {
+            // Send group message
+            GroupMessageService groupMessageService = new GroupMessageService(messageList, messageScrollPane);
+            EmptyStates.hideEmptyConversationState(messageList);
+            groupMessageService.addGroupMessage(message, true);
+            messageInput.clear();
+            groupMessageService.performSendingGroupMessage(message);
+        } else if (!isGroupChat && selectedContact != null) {
+            // Send direct message
+            MessageService messageService = new MessageService(messageList, messageScrollPane);
+            EmptyStates.hideEmptyConversationState(messageList);
+            messageService.addMessage(message, true);
+            messageInput.clear();
+            messageService.performSendingMessage(message);
+        }
+        messageScrollPane.setVvalue(messageScrollPane.getVmax());
+    }
 
-        // 3. Send to server via RMI
-        messageService.performSendingMessage(message);
+    @FXML
+    private void handleCreateGroup() {
+        try {
+            PopupWindowFactory.showPopUpWindow("Create Group Chat", "/fxml/create-group-chat-view.fxml");
+            // Refresh groups after popup closes
+            showGroups();
+        } catch (RuntimeException e) {
+            AlertFactory.showError("Failed to open Create Group window: " + e.getMessage());
+        }
     }
 
     @FXML
     private void handleLogout() {
         try {
             updateStatusService.updateStatus(UserStatus.OFFLINE);
+            try {
+                DestroySessionService.destroySession(Integer.parseInt(GlobalPreferences.getSession()));
+            } catch (NumberFormatException e) {
+                e.printStackTrace();
+            }
+            GlobalPreferences.clearSession();
+            GlobalPreferences.clearName();
             ViewManager.getInstance().showLogin();
+            ClientCleanup.unregisterClient();
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -365,6 +622,12 @@ public class ChatController {
         } catch (RuntimeException e) {
             System.out.println("Failed to load the add contacts pop-up window: " + e.getMessage());
         }
+    }
+
+    @FXML
+    private void handleFormatOptions(ActionEvent event) {
+        EmojiService emojiService = new EmojiService(messageInput);
+        emojiService.handleShowEmoji(event);
     }
 
     private void loadFriendRequests() {
@@ -390,7 +653,6 @@ public class ChatController {
             e.printStackTrace();
         }
     }
-
 
     private HBox createFriendRequestItem(IncomingFriendRequestDTO req) {
         HBox row = new HBox(12);
@@ -421,6 +683,7 @@ public class ChatController {
         row.getChildren().addAll(avatarNode, info, spacer, accept, reject);
         return row;
     }
+
     private void acceptRequest(IncomingFriendRequestDTO req) {
         try {
             contactClientService.acceptFriendRequest(req.getSenderId(), SessionManager.getCurrentUser().getUserId());
@@ -442,14 +705,47 @@ public class ChatController {
 
     @FXML
     private void handleAttachFile() {
-        // TODO: Implement file picker and upload logic
-        System.out.println("Attach file clicked");
-    }
 
-    @FXML
-    private void handleFormatOptions() {
-        // TODO: Implement format/emoji picker
-        System.out.println("Format options clicked");
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Select File to Send");
+        File selectedFile = fileChooser.showOpenDialog(null);
+
+        if (selectedFile != null) {
+            new Thread(() -> {
+                try (InputStream is = new FileInputStream(selectedFile)) {
+                    byte[] buffer = new byte[1024 * 1024]; // 1MB chunk size
+                    int bytesRead;
+
+                    while ((bytesRead = is.read(buffer)) != -1) {
+                        //to handle if the last chunk is smaller than 1MB
+                        byte[] actualChunk = (bytesRead == buffer.length) ? buffer : Arrays.copyOf(buffer, bytesRead);
+                        //how many bytes remain
+                        boolean isLast = (is.available() == 0);
+
+                        RmiManager.getInstance().getChatService().sendFileChunk(selectedChatId, SessionManager.getCurrentUser(), selectedFile.getName(), actualChunk, isLast, false);
+                    }
+
+                    //update UI after all chunks are sent
+                    Platform.runLater(() -> {
+                        MessageDTO fileMessage = new MessageDTO();
+                        fileMessage.setChatId(selectedChatId);
+                        fileMessage.setSenderId(SessionManager.getCurrentUser().getUserId());
+                        fileMessage.setMessageType(MessageType.FILE);
+                        fileMessage.setContent(selectedFile.getName());
+                        fileMessage.setSentAt(LocalDateTime.now());
+                        fileMessage.setSender(SessionManager.getCurrentUser());
+
+                        MessageService messageService = new MessageService(messageList, messageScrollPane);
+                        messageService.addFileMessage(fileMessage, true);
+                        //scroll to bottom
+                        messageScrollPane.setVvalue(1);
+                    });
+
+                } catch (IOException e) {
+                    AlertFactory.showError("Failed to open/send file: " + e.getMessage());
+                }
+            }).start();
+        }
     }
 
     /* ===================== PROFILE VIEW ===================== */
@@ -498,4 +794,165 @@ public class ChatController {
 
         profilePanelService.hideProfilePanel();
     }
+
+
+    /* ===================== CALLBACK UPDATES ===================== */
+    public void addNewContact(ChatContactDTO newContact) {
+
+        // 1. Prevent duplicates
+        boolean exists = contacts.stream()
+                .anyMatch(c -> c.getUser().getUserId() == newContact.getUser().getUserId());
+
+        if (exists) return;
+
+        // 2. Update data model
+        contacts.add(0, newContact);
+
+        // 3. If currently on Friend Requests tab
+        if (currentView.equals("requests")) {
+            if (contactList.getChildren().isEmpty()) {
+                EmptyStates.showEmptyFriendRequestsState(contactList);
+            }
+            return;
+        }
+
+        // 4. Add ONLY the new contact to UI
+        HBox contactItem = createContactItem(newContact);
+        contactList.getChildren().add(0, contactItem);
+
+        // 5. Hide empty state if visible
+        EmptyStates.hideEmptyConversationState(contactList);
+    }
+
+    public void updateUserStatusUI(int userId, UserStatus newStatus) {
+        // 1. Sync the data list
+        contacts.stream()
+                .filter(c -> c.getUser().getUserId() == userId)
+                .forEach(c -> c.getUser().setUserStatus(newStatus));
+
+        // 2. Find the HBox that has the matching phone number in its "UserData"
+        for (Node node : contactList.getChildren()) {
+            if (node instanceof HBox row) {
+                // Retrieve the "tag" we put in earlier
+                int retrievedUserId = (Integer) row.getUserData();
+
+                if (retrievedUserId == userId) {
+                    // We found the right house! Now find the circle inside.
+                    Circle circle = (Circle) row.lookup("#status-circle");
+                    if (circle != null) {
+                        circle.setFill(ChatStatusUtil.mapStatusToColor(newStatus));
+                    }
+
+                    // If this is the person the user is currently chatting with, update the header too
+                    if (selectedContact != null && selectedContact.getUser().getUserId() == userId) {
+                        ChatStatusUtil.updateChatHeaderStatus(chatHeaderStatus, selectedContact.getUser());
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    public void updateUserData(UpdateUserDataRequestDTO request) {
+
+        int userId = request.getUserId();
+
+        // Update CONTACT LIST DATA MODEL
+        contacts.stream()
+                .filter(c -> c.getUser().getUserId() == userId)
+                .forEach(c -> {
+                    if (request.getDisplayName() != null)
+                        c.getUser().setUserName(request.getDisplayName());
+
+                    if (request.getProfilePicturePath() != null)
+                        c.getUser().setProfilePicturePath(request.getProfilePicturePath());
+
+                    if (request.getBio() != null)
+                        c.getUser().setBio(request.getBio());
+                });
+
+        // UPDATE CONTACT LIST UI (status + name + avatar)
+        for (Node node : contactList.getChildren()) {
+            if (node instanceof HBox row) {
+                int rowUserId = (int) row.getUserData();
+                if (rowUserId == userId) {
+
+                    // Username label
+                    Label nameLabel = (Label) row.lookup(".contact-name");
+                    if (nameLabel != null && request.getDisplayName() != null) {
+                        nameLabel.setText(request.getDisplayName());
+                    }
+
+                    // Avatar
+                    VBox avatarBox = (VBox) row.lookup("#avatar-container");
+                    if (avatarBox != null && request.getProfilePicturePath() != null) {
+                        avatarBox.getChildren().setAll(
+                                ProfilePicUtil.createAvatar(
+                                        request.getDisplayName(),
+                                        request.getProfilePicturePath()
+                                )
+                        );
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        // UPDATE CHAT HEADER (if chatting with this user)
+        if (selectedContact != null && selectedContact.getUser().getUserId() == userId) {
+
+            if (request.getDisplayName() != null)
+                chatHeaderName.setText(request.getDisplayName());
+
+            if (request.getProfilePicturePath() != null) {
+                chatHeaderAvatar.setGraphic(
+                        ProfilePicUtil.createAvatar(
+                                request.getDisplayName(),
+                                request.getProfilePicturePath()
+                        )
+                );
+            }
+        }
+
+        // UPDATE PROFILE PANEL (if open)
+        if (profilePanel.isVisible()
+                && selectedContact != null
+                && selectedContact.getUser().getUserId() == userId) {
+
+            profileName.setText(request.getDisplayName());
+            profileAbout.setText(request.getBio());
+
+            if (request.getProfilePicturePath() != null) {
+                profileAvatar.setGraphic(
+                        ProfilePicUtil.createAvatar(
+                                request.getDisplayName(),
+                                request.getProfilePicturePath(), 80
+                        )
+                );
+            }
+        }
+    }
+
+    @FXML
+    private void handleShowGroupInfo() {
+        if (selectedGroup ==null) return;
+
+        PopupWindowFactory.showPopUpWindow(
+                "Group Information",
+                "/fxml/group-info-view.fxml",
+                (GroupInfoController controller) ->
+                        controller.setGroupData(selectedGroup)
+        );
+    }
+
+    @FXML
+    private void handleInfoAction() {
+        if (isGroupChat && selectedGroup != null) {
+            handleShowGroupInfo();
+        } else if (!isGroupChat && selectedContact != null) {
+            handleSelectedProfileInfo();
+        }
+    }
+
 }

@@ -1,8 +1,8 @@
 package com.iti.jets.server.mapper;
 
+import com.iti.jets.server.model.dtos.AdminDTO;
 import com.iti.jets.server.model.dtos.AdminRegisterRequestDTO;
 import com.iti.jets.server.model.entity.AdminEntity;
-import com.iti.jets.server.model.dtos.AdminDTO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;

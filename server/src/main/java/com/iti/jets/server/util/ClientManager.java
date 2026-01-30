@@ -1,8 +1,12 @@
 package com.iti.jets.server.util;
 
+import com.iti.jets.common.dto.model.MessageDTO;
+import com.iti.jets.common.dto.request.UpdateUserDataRequestDTO;
+import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.rmi.client.IClientCallback;
 
 import java.rmi.RemoteException;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -95,6 +99,70 @@ public class ClientManager {
     public void clearAll() {
         clientCallbacks.clear();
         allCallbacks.clear();
+    }
+
+    public void notifyStatusChange(List<Integer> friendIds, int updaterId, UserStatus newStatus) {
+        for (Integer friendId : friendIds) {
+            IClientCallback callback = clientCallbacks.get(friendId);
+
+            if (callback != null) {
+                try {
+                    callback.onStatusUpdate(updaterId, newStatus);
+                } catch (RemoteException e) {
+                    unregisterClient(friendId);
+                }
+            }
+        }
+    }
+
+    public void notifyUserDataChanged(List<Integer> friendIds, UpdateUserDataRequestDTO request){
+        for (Integer friendId : friendIds) {
+            IClientCallback callback = clientCallbacks.get(friendId);
+
+            if (callback != null) {
+                try {
+                    callback.onUserDataUpdate(request);
+                } catch (RemoteException e) {
+                    unregisterClient(friendId);
+                }
+            }
+        }
+    }
+
+    /**
+     * Notify single user that a message was received
+     * */
+    public void notifyMessageReceived(int receiverId, MessageDTO message){
+        IClientCallback callback = clientCallbacks.get(receiverId);
+
+        if(callback != null){
+            try {
+                callback.onMessageReceived(message);
+            } catch (RemoteException e) {
+                unregisterClient(receiverId);
+            }
+        }
+    }
+
+    public void notifyOnAcceptedRequest(int senderId, int receiverId){
+        IClientCallback senderCallback = clientCallbacks.get(senderId);
+        IClientCallback receiverCallback = clientCallbacks.get(receiverId);
+
+        if(senderCallback != null){
+            try {
+                senderCallback.onFriendAdded(receiverId);
+            } catch (RemoteException e) {
+                unregisterClient(senderId);
+            }
+        }
+
+        if(receiverCallback != null){
+            try {
+                receiverCallback.onFriendAdded(senderId);
+            } catch (RemoteException e) {
+                unregisterClient(receiverId);
+            }
+        }
     }
 }
 

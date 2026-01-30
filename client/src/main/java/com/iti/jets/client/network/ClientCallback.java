@@ -1,7 +1,18 @@
 package com.iti.jets.client.network;
 
+import com.iti.jets.client.controller.ChatController;
+import com.iti.jets.client.service.GroupMessageService;
+import com.iti.jets.client.service.MessageService;
+import com.iti.jets.client.service.UpdateStatusService;
 import com.iti.jets.client.util.AlertFactory;
-import com.iti.jets.client.util.ViewManager;
+import com.iti.jets.common.dto.model.MessageDTO;
+import com.iti.jets.common.dto.model.UserDTO;
+import com.iti.jets.common.dto.request.UpdateUserDataRequestDTO;
+import com.iti.jets.common.dto.response.BaseResponse;
+import com.iti.jets.common.dto.response.ChatContactDTO;
+import com.iti.jets.common.enums.ChatType;
+import com.iti.jets.common.enums.MessageType;
+import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.rmi.client.IClientCallback;
 import javafx.application.Platform;
 
@@ -16,9 +27,14 @@ import java.rmi.server.UnicastRemoteObject;
 public class ClientCallback extends UnicastRemoteObject implements IClientCallback {
 
     private static ClientCallback instance;
+    private ChatController chatController;
 
     private ClientCallback() throws RemoteException {
         super(0,new SslRMIClientSocketFactory(), new SslRMIServerSocketFactory());
+    }
+
+    public void setChatController(ChatController controller) {
+        this.chatController = controller;
     }
 
     public static ClientCallback getInstance() throws RemoteException {
@@ -32,14 +48,13 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
         return instance;
     }
 
-
     @Override
     public void onBroadcastMessage(String message) throws RemoteException {
         Platform.runLater(() -> {
             AlertFactory.showAlert(
-                javafx.scene.control.Alert.AlertType.INFORMATION,
-                "Server Broadcast",
-                message
+                    javafx.scene.control.Alert.AlertType.INFORMATION,
+                    "Server Broadcast",
+                    message
             );
         });
     }
@@ -48,16 +63,18 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
     public void onServerShutdown(String message) throws RemoteException {
         Platform.runLater(() -> {
             AlertFactory.showAlert(
-                javafx.scene.control.Alert.AlertType.WARNING,
-                "Server Shutdown",
-                message + "\n\nThe application will now close."
+                    javafx.scene.control.Alert.AlertType.WARNING,
+                    "Server Shutdown",
+                    message + "\n\nThe application will now close."
             );
 
-
-            new Thread(() -> {
+            Thread t = new Thread(() -> {
                 try {
                     Thread.sleep(2000);
                     Platform.runLater(() -> {
+                        UpdateStatusService updateStatusService = new UpdateStatusService();
+                        updateStatusService.updateStatus(UserStatus.OFFLINE);
+
                         javafx.stage.Stage stage =
                                 (javafx.stage.Stage) javafx.stage.Window.getWindows().get(0);
                         if (stage != null) {
@@ -73,8 +90,68 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                         System.exit(0);
                     });
                 }
-            }).start();
+            });
+            t.setDaemon(true); // makes the thread not block JVM exit
+            t.start();
         });
     }
-}
 
+    @Override
+    public void onStatusUpdate(int userId, UserStatus newStatus) throws RemoteException {
+        if (chatController != null) {
+            Platform.runLater(() -> chatController.updateUserStatusUI(userId, newStatus));
+        }
+    }
+
+    @Override
+    public void onMessageReceived(MessageDTO message) throws RemoteException {
+        if (message != null) {
+            Platform.runLater(() -> {
+                MessageService messageService = new MessageService(chatController.messageList, chatController.messageScrollPane);
+                try {
+                    ChatType chatType = messageService.getChatType(message.getChatId());
+                    if (chatType == ChatType.DIRECT) {
+
+                        if (message.getMessageType() == MessageType.FILE) {
+                            messageService.addFileMessage(message, false);
+                        } else {
+                            messageService.addMessage(message, false);
+                        }
+
+                    } else {
+                        GroupMessageService groupMessageService = new GroupMessageService(chatController.messageList, chatController.messageScrollPane);
+                        if (message.getMessageType() == MessageType.FILE) {
+                            groupMessageService.addGroupFileMessage(message, false);
+                        } else {
+                            groupMessageService.addGroupMessage(message, false);
+                        }
+                    }
+
+                } catch (RuntimeException e) {
+                    AlertFactory.showError(e.getMessage());
+                }
+            });
+        }
+    }
+
+    @Override
+    public void onUserDataUpdate(UpdateUserDataRequestDTO request) throws RemoteException {
+        Platform.runLater(() -> chatController.updateUserData(request));
+    }
+
+    @Override
+    public void onFriendAdded(int friendId) throws RemoteException {
+
+        BaseResponse<UserDTO> res = RmiManager.getInstance()
+                .getUserService().findUserById(friendId);
+
+        if (res.isSuccess()) {
+            UserDTO user = res.getData();
+            ChatContactDTO newContact = new ChatContactDTO(user, null);
+
+            Platform.runLater(() -> {
+                chatController.addNewContact(newContact);
+            });
+        }
+    }
+}

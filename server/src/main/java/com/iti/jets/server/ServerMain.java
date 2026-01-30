@@ -1,9 +1,10 @@
 package com.iti.jets.server;
 
+import com.iti.jets.server.config.DBConnection;
 import com.iti.jets.server.config.ServerDependencyContainer;
 import com.iti.jets.server.controller.AdminLoginController;
-import com.iti.jets.server.util.PasswordHasher;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -14,6 +15,14 @@ public class ServerMain extends Application {
     @Override
     public void start(Stage primaryStage) throws Exception {
         showLoginScreen(primaryStage);
+
+        // Handle window close event to unregister client
+        primaryStage.setOnCloseRequest(event -> {
+            DBConnection.shutdown();
+            // exit JavaFX and JVM
+            Platform.exit();
+            System.exit(0);
+        });
     }
 
     private void showLoginScreen(Stage primaryStage) {
@@ -29,12 +38,20 @@ public class ServerMain extends Application {
             Scene scene = new Scene(root, 900, 600);
             primaryStage.setTitle("Chat Server - Admin Login");
             primaryStage.setScene(scene);
-            primaryStage.setResizable(false);
+            primaryStage.setResizable(true);
             primaryStage.show();
         } catch (Exception e) {
             e.printStackTrace();
             System.err.println("Failed to load login screen: " + e.getMessage());
         }
+    }
+
+    @Override
+    public void stop() throws Exception {
+        DBConnection.shutdown();
+        // exit JavaFX and JVM
+        Platform.exit();
+        System.exit(0);
     }
 
     public static void main(String[] args) {

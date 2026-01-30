@@ -1,5 +1,9 @@
 package com.iti.jets.server.controller;
 
+import com.iti.jets.common.dto.response.BaseResponse;
+import com.iti.jets.common.enums.Countries;
+import com.iti.jets.common.enums.Gender;
+import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.server.config.RmiConfig;
 import com.iti.jets.server.config.ServerDependencyContainer;
 import com.iti.jets.server.model.dtos.AdminDTO;
@@ -7,10 +11,6 @@ import com.iti.jets.server.model.dtos.AdminRegisterRequestDTO;
 import com.iti.jets.server.model.entity.UserEntity;
 import com.iti.jets.server.service.business.AdminBusinessService;
 import com.iti.jets.server.util.ClientManager;
-import com.iti.jets.common.dto.response.BaseResponse;
-import com.iti.jets.common.enums.Countries;
-import com.iti.jets.common.enums.Gender;
-import com.iti.jets.common.enums.UserStatus;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -294,11 +294,6 @@ public class ServerController {
     }
 
     private void loadStatistics() {
-        if (!isServerRunning) {
-            log("Admin service not available. Cannot load statistics.");
-            return;
-        }
-
         try {
             // Load Gender Statistics
             BaseResponse<HashMap<Gender, Integer>> genderResponse = adminService.getGenderStats();
@@ -423,6 +418,7 @@ public class ServerController {
                     Registry registry = LocateRegistry.getRegistry("localhost", RmiConfig.RMI_PORT);
                     registry.unbind(RmiConfig.USER_SERVICE_NAME);
                     registry.unbind(RmiConfig.CONTACT_SERVICE_NAME);
+                    registry.unbind(RmiConfig.CHAT_SERVICE_NAME);
                     log("RMI services unbound successfully");
                 } catch (Exception e) {
                     log("Error unbinding services: " + e.getMessage());

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.iti.jets.client.controller.CreateGroupChatController"
+      prefWidth="500" prefHeight="700"
+      styleClass="popup-container"
+      spacing="20" alignment="TOP_CENTER">
+
+    <padding>
+        <Insets top="24" right="24" bottom="24" left="24"/>
+    </padding>
+
+    <!-- Header -->
+    <VBox alignment="CENTER" spacing="8">
+        <Label text="Create Group Chat" styleClass="popup-title"/>
+        <Label text="Add members and customize your group" style="-fx-text-fill: #6b7280; -fx-font-size: 13px;"/>
+    </VBox>
+
+    <!-- Group Image Upload -->
+    <VBox alignment="CENTER" spacing="12">
+        <StackPane fx:id="groupImageContainer"
+                   prefWidth="120" prefHeight="120"
+                   minWidth="120" minHeight="120"
+                   maxWidth="120" maxHeight="120"
+                   styleClass="group-image-container">
+            <Label fx:id="groupImagePlaceholder" text="📷"
+                   style="-fx-font-size: 40px; -fx-text-fill: #0ea5a4;"/>
+        </StackPane>
+
+        <Button fx:id="uploadImageButton"
+                text="Upload Image"
+                styleClass="upload-image-button"
+                onAction="#handleUploadImage"/>
+    </VBox>
+
+    <!-- Group Name -->
+    <VBox spacing="8">
+        <Label text="Group Name *" styleClass="form-label"/>
+        <TextField fx:id="groupNameField"
+                   promptText="Enter group name"
+                   styleClass="form-input"/>
+    </VBox>
+
+    <!-- Group Description -->
+    <VBox spacing="8">
+        <Label text="Description (Optional)" styleClass="form-label"/>
+        <TextArea fx:id="groupDescriptionField"
+                  promptText="What's this group about?"
+                  styleClass="form-input"
+                  wrapText="true"
+                  prefRowCount="2"/>
+    </VBox>
+
+    <!-- Members Section -->
+    <VBox spacing="12" VBox.vgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT" spacing="8">
+            <Label text="Select Members *" styleClass="form-label"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="selectedCountLabel"
+                   text="0 member(s) selected"
+                   styleClass="selected-count-label"
+                   style="-fx-text-fill: #9ca3af;"/>
+        </HBox>
+
+        <ScrollPane fitToWidth="true"
+                    VBox.vgrow="ALWAYS"
+                    style="-fx-background-color: transparent; -fx-border-color: #e5e7eb; -fx-border-width: 1; -fx-border-radius: 8; -fx-background-radius: 8;">
+            <VBox fx:id="contactListContainer" spacing="4">
+                <padding>
+                    <Insets top="8" right="8" bottom="8" left="8"/>
+                </padding>
+            </VBox>
+        </ScrollPane>
+    </VBox>
+
+    <!-- Action Buttons -->
+    <HBox spacing="12" alignment="CENTER">
+        <Button text="Cancel"
+                styleClass="btn-secondary"
+                onAction="#handleCancel"
+                prefWidth="150"/>
+        <Button fx:id="createButton"
+                text="Create Group"
+                styleClass="btn-primary"
+                onAction="#handleCreateGroup"
+                prefWidth="150"/>
+    </HBox>
+</VBox>

@@ -1,15 +1,7 @@
 package com.iti.jets.server.mapper;
 
 import com.iti.jets.common.enums.*;
-import com.iti.jets.common.enums.Countries;
-import com.iti.jets.common.enums.Gender;
-import com.iti.jets.common.enums.InvitationStatus;
-import com.iti.jets.common.enums.UserStatus;
-import com.iti.jets.server.model.dtos.AdminDTO;
-import com.iti.jets.server.model.entity.AdminEntity;
-import com.iti.jets.server.model.entity.ContactEntity;
-import com.iti.jets.server.model.entity.MessageEntity;
-import com.iti.jets.server.model.entity.UserEntity;
+import com.iti.jets.server.model.entity.*;
 import com.iti.jets.server.model.joins.ChatContact;
 
 import java.sql.ResultSet;
@@ -113,5 +105,24 @@ public class ResultSetMapper {
         admin.setFirst_time(rs.getBoolean("first_time"));
 
         return admin;
+    }
+    public static UserEntity toUserEntityForMessage(ResultSet rs) throws SQLException {
+        UserEntity user = new UserEntity();
+        user.setUserId(rs.getInt("user_id"));
+        user.setPhoneNumber(rs.getString("phone_number"));
+        user.setUserName(rs.getString("user_name"));
+        user.setEmail(rs.getString("email"));
+        user.setGender(Gender.valueOf(rs.getString("gender").toUpperCase()));
+        user.setCountry(Countries.valueOf(rs.getString("country").toUpperCase()));
+        user.setDateOfBirth(rs.getDate("date_of_birth").toLocalDate());
+        user.setBio(rs.getString("bio"));
+        user.setProfilePicturePath(rs.getString("profile_picture"));
+        user.setUserStatus(UserStatus.valueOf(rs.getString("user_status").toUpperCase()));
+
+        return user;
+    }
+    public static UserSessionEntity toUserSessionEntity(ResultSet rs) throws SQLException
+    {
+       return new UserSessionEntity(rs.getInt("session_id"), rs.getInt("user_id"), rs.getString("mac_address"), rs.getTimestamp("created_at").toLocalDateTime(), rs.getTimestamp("expires_at").toLocalDateTime());
     }
 }

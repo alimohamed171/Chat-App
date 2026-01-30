@@ -5,12 +5,14 @@ import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.server.config.ServerDependencyContainer;
 import com.iti.jets.server.model.dtos.AdminDTO;
 import com.iti.jets.server.service.business.AdminBusinessService;
-import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 public class AdminLoginController {
@@ -51,20 +53,31 @@ public class AdminLoginController {
 
     @FXML
     private void togglePasswordVisibility() {
-        boolean isPasswordVisible = passwordVisibleField.isVisible();
-        passwordField.setVisible(!isPasswordVisible);
-        passwordField.setManaged(!isPasswordVisible);
-        passwordVisibleField.setVisible(isPasswordVisible);
-        passwordVisibleField.setManaged(isPasswordVisible);
-        
-        if (isPasswordVisible) {
-            passwordField.setText(passwordVisibleField.getText());
-            passwordField.requestFocus();
-        } else {
+        boolean showPassword = !passwordVisibleField.isVisible();
+
+        if (showPassword) {
             passwordVisibleField.setText(passwordField.getText());
+            passwordVisibleField.setVisible(true);
+            passwordVisibleField.setManaged(true);
+
+            passwordField.setVisible(false);
+            passwordField.setManaged(false);
+
             passwordVisibleField.requestFocus();
+            passwordVisibleField.positionCaret(passwordVisibleField.getText().length());
+        } else {
+            passwordField.setText(passwordVisibleField.getText());
+            passwordField.setVisible(true);
+            passwordField.setManaged(true);
+
+            passwordVisibleField.setVisible(false);
+            passwordVisibleField.setManaged(false);
+
+            passwordField.requestFocus();
+            passwordField.positionCaret(passwordField.getText().length());
         }
     }
+
 
     @FXML
     private void handleLogin() {

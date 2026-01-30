@@ -1,35 +1,31 @@
 package com.iti.jets.common.dto.model;
 
-import java.io.Serial;
 import java.io.Serializable;
 
 public class GroupChatDTO implements Serializable {
-    @Serial
     private static final long serialVersionUID = 1L;
 
     private int groupId;
     private String groupName;
     private String groupPicture;
     private String groupDescription;
-    private UserDTO adminUser;
-    private int memberCount;
+    private int adminId;
+    private int chatId;
 
-    public GroupChatDTO() {}
+    public GroupChatDTO() {
+    }
 
-    public GroupChatDTO(int groupId,
-                        String groupName,
-                        String groupPicture,
-                        String groupDescription,
-                        UserDTO adminUser,
-                        int memberCount) {
+    public GroupChatDTO(int groupId, String groupName, String groupPicture,
+                        String groupDescription, int adminId, int chatId) {
         this.groupId = groupId;
         this.groupName = groupName;
         this.groupPicture = groupPicture;
         this.groupDescription = groupDescription;
-        this.adminUser = adminUser;
-        this.memberCount = memberCount;
+        this.adminId = adminId;
+        this.chatId = chatId;
     }
 
+    // Getters and Setters
     public int getGroupId() {
         return groupId;
     }
@@ -62,20 +58,20 @@ public class GroupChatDTO implements Serializable {
         this.groupDescription = groupDescription;
     }
 
-    public UserDTO getAdminUser() {
-        return adminUser;
+    public int getAdminId() {
+        return adminId;
     }
 
-    public void setAdminUser(UserDTO adminUser) {
-        this.adminUser = adminUser;
+    public void setAdminId(int adminId) {
+        this.adminId = adminId;
     }
 
-    public int getMemberCount() {
-        return memberCount;
+    public int getChatId() {
+        return chatId;
     }
 
-    public void setMemberCount(int memberCount) {
-        this.memberCount = memberCount;
+    public void setChatId(int chatId) {
+        this.chatId = chatId;
     }
 
     @Override
@@ -85,8 +81,8 @@ public class GroupChatDTO implements Serializable {
                 ", groupName='" + groupName + '\'' +
                 ", groupPicture='" + groupPicture + '\'' +
                 ", groupDescription='" + groupDescription + '\'' +
-                ", adminUser=" + adminUser +
-                ", memberCount=" + memberCount +
+                ", adminId=" + adminId +
+                ", chatId=" + chatId +
                 '}';
     }
 }

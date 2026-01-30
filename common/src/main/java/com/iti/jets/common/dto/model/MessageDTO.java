@@ -20,6 +20,15 @@ public class MessageDTO implements Serializable {
     private boolean seen;
     private LocalDateTime sentAt;
     private MessageFormatDTO messageFormat;
+    private UserDTO sender;
+
+    public UserDTO getSender() {
+        return sender;
+    }
+
+    public void setSender(UserDTO sender) {
+        this.sender = sender;
+    }
 
     public MessageDTO() {}
 
@@ -118,7 +127,7 @@ public class MessageDTO implements Serializable {
 
     @Override
     public String toString() {
-        return "MessageDto{" +
+        return "MessageDTO{" +
                 "messageId=" + messageId +
                 ", chatId=" + chatId +
                 ", senderId=" + senderId +
@@ -127,7 +136,8 @@ public class MessageDTO implements Serializable {
                 ", filePath='" + filePath + '\'' +
                 ", seen=" + seen +
                 ", sentAt=" + sentAt +
-                ", messageFormat='" + messageFormat + '\'' +
+                ", messageFormat=" + messageFormat +
+                ", sender=" + sender +
                 '}';
     }
 }

@@ -1,15 +1,17 @@
 package com.iti.jets.client.service;
 
-import com.iti.jets.client.controller.ChatController;
 import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.client.util.SessionManager;
 import com.iti.jets.client.util.ui.EmptyStates;
+import com.iti.jets.client.util.ui.FileDownloadUtil;
 import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.dto.model.MessageFormatDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.common.dto.response.ChatContactDTO;
+import com.iti.jets.common.enums.ChatType;
+import com.iti.jets.common.enums.MessageType;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -61,7 +63,11 @@ public class MessageService {
                     hasMessages = true;
                 }
                 boolean sentByMe = message.getSenderId() == currentUserId;
-                addMessage(message, sentByMe);
+                if (message.getMessageType() == MessageType.FILE) {
+                    addFileMessage(message, sentByMe);
+                } else {
+                    addMessage(message, sentByMe);
+                }
             }
 
             if (!hasMessages) {
@@ -79,6 +85,9 @@ public class MessageService {
     }
 
     public void addMessage(MessageDTO message, boolean sentByMe) {
+        // Hide the empty state if exists
+        EmptyStates.hideEmptyConversationState(messageList);
+
         VBox bubble = new VBox(4);
         bubble.setMaxWidth(500);
         bubble.setAlignment(sentByMe ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
@@ -144,6 +153,45 @@ public class MessageService {
         messageList.getChildren().add(wrapper);
     }
 
+    public void addFileMessage(MessageDTO message, boolean sentByMe) {
+        EmptyStates.hideEmptyConversationState(messageList);
+
+        VBox bubble = new VBox(4);
+        bubble.setMaxWidth(500);
+        bubble.setAlignment(sentByMe ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
+        bubble.getStyleClass().add(sentByMe ? "message-container-sent" : "message-container-received");
+
+        HBox fileContent = new HBox(10);
+        fileContent.setAlignment(Pos.CENTER_LEFT);
+        fileContent.setPadding(new Insets(10));
+        fileContent.getStyleClass().add("file-content-wrapper");
+
+        Label fileIcon = new Label("📁");
+        fileIcon.setStyle("-fx-font-size: 24px;");
+
+        Label fileNameLabel = new Label(message.getContent());
+        fileNameLabel.setWrapText(true);
+        fileNameLabel.setStyle("-fx-font-weight: bold; -fx-underline: true; -fx-cursor: hand;");
+
+        fileNameLabel.setOnMouseClicked(event -> {
+            FileDownloadUtil.handleFileDownload(message);});
+
+        fileContent.getChildren().addAll(fileIcon, fileNameLabel);
+
+        Label timeLabel = new Label(formatTime(message.getSentAt()));
+        timeLabel.getStyleClass().add("message-time");
+
+        bubble.getChildren().addAll(fileContent, timeLabel);
+
+        HBox wrapper = new HBox(bubble);
+        wrapper.setAlignment(sentByMe ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
+        wrapper.setPadding(new Insets(4, 16, 4, 16));
+
+        messageList.getChildren().add(wrapper);
+
+        messageScrollPane.setVvalue(1.0);
+    }
+
     private String formatTime(LocalDateTime time) {
         if (time == null) return "";
         return time.format(DateTimeFormatter.ofPattern("h:mm a"));
@@ -160,6 +208,24 @@ public class MessageService {
             }
         } catch (RemoteException e) {
             AlertFactory.showError("Connection error: Cannot reach server");
+        }
+    }
+
+    public ChatType getChatType(int chatId) {
+        BaseResponse<ChatType> response = null;
+        try {
+            response = RmiManager.getInstance()
+                    .getChatService()
+                    .getChatType(chatId);
+        } catch (RemoteException e) {
+            throw new RuntimeException(e);
+        }
+
+        if(response.isSuccess())
+            return response.getData();
+        else{
+            AlertFactory.showError("Connection error: Cannot reach server");
+            throw new RuntimeException("Invalid chat type");
         }
     }
 }

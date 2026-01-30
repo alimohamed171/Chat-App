@@ -1,22 +1,15 @@
 package com.iti.jets.server.dao.admin;
 
-import com.iti.jets.server.config.DBConnection;
-import com.iti.jets.server.mapper.ResultSetMapper;
-import com.iti.jets.server.model.entity.UserEntity;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
 import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.enums.UserStatus;
+import com.iti.jets.server.config.DBConnection;
+import com.iti.jets.server.mapper.ResultSetMapper;
 import com.iti.jets.server.model.entity.AdminEntity;
+import com.iti.jets.server.model.entity.UserEntity;
+
 import java.sql.*;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Optional;
+import java.util.*;
 
 public class AdminDAO implements IAdminDAO{
     @Override
