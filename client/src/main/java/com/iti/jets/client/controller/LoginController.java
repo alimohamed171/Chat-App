@@ -6,14 +6,13 @@ import com.iti.jets.client.util.SessionManager;
 import com.iti.jets.client.util.ViewManager;
 import com.iti.jets.common.util.ValidationUtility;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
-import javafx.scene.control.TextInputControl;
+import javafx.scene.control.*;
 
 public class LoginController {
 
     private static final String INPUT_ERROR_CLASS = "input-error";
+    @FXML
+    public CheckBox rememberMeCheckBox;
 
     @FXML
     private TextField phoneField;
@@ -73,7 +72,7 @@ public class LoginController {
         * */
 
         // Attempt login
-        loginService.performLogin(phone, password, true);
+        loginService.performLogin(phone, password, rememberMeCheckBox.isSelected());
     }
 
     /**

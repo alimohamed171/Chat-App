@@ -70,7 +70,7 @@ public class UserBusinessService {
         // TODO: Create a session for this user
         String sessionId = null;
         if(request.isRememberMe()){
-            if(!request.getMacAddress().isEmpty() && request.getMacAddress() != null) {
+            if(request.getMacAddress() != null && !request.getMacAddress().isEmpty()) {
                 LocalDateTime expiry = LocalDateTime.now().plusDays(30);
                 String id = sessionDAO.createSessionId(new CreateUserSessionDTO(userEntity.getUserId(),request.getMacAddress(), expiry));
                 if(!id.isEmpty())
@@ -267,6 +267,12 @@ public class UserBusinessService {
 
         return ResponseFactory.successResponse(UserMapper.INSTANCE.toUserDTO(oUser.get()),
                 "Return the user successfully");
+    }
+    public BaseResponse<Boolean> destroySessionLogic(int sessionId)
+    {
+        boolean isSuccess = sessionDAO.deleteById(sessionId);
+        return isSuccess? ResponseFactory.successResponse(true,
+                "Session deleted successfully") : ResponseFactory.failureResponse("User does not exist");
     }
 
 }

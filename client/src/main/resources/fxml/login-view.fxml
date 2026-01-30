@@ -71,6 +71,10 @@
                     <Button onAction="#togglePasswordVisibility" styleClass="eye-button" text="👁" StackPane.alignment="CENTER_RIGHT" />
                 </StackPane>
             </VBox>
+            <!-- Remember Me -->
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <CheckBox fx:id="rememberMeCheckBox" text="Remember me" />
+            </HBox>
 
             <!-- Login Button -->
             <Button fx:id="signInButton" maxWidth="Infinity" onAction="#handleLogin" styleClass="btn-primary" text="Sign In" />

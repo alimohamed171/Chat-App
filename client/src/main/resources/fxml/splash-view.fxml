@@ -1,59 +1,80 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
-<HBox prefHeight="600" prefWidth="900" styleClass="root"
-      xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.iti.jets.client.controller.SplashController">
+<BorderPane styleClass="root-border-pane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.SplashController">
 
-    <VBox alignment="CENTER" prefWidth="400" spacing="24" styleClass="login-brand-panel">
-        <padding>
-            <Insets bottom="40" left="40" right="40" top="40" />
-        </padding>
+    <center>
+        <StackPane>
+            <!-- Gradient overlay for depth -->
+            <VBox styleClass="gradient-overlay" />
 
-        <Label styleClass="brand-title" text="ChatApp" />
-        <Label maxWidth="280" styleClass="brand-subtitle" text="Connect with friends and colleagues" wrapText="true" />
+            <!-- Main content -->
+            <VBox alignment="CENTER" spacing="0" styleClass="main-content">
+                <!-- Top spacing -->
+                <VBox VBox.vgrow="ALWAYS" />
 
-        <Region prefHeight="24" />
+                <!-- Centered content container -->
+                <VBox alignment="CENTER" spacing="48" styleClass="content-container">
 
-        <VBox alignment="CENTER_LEFT" maxWidth="280" spacing="18" styleClass="features-list">
-            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="feature-item">
-                <Region styleClass="feature-dot" />
-                <Label styleClass="feature-text" text="Real-time messaging" />
-            </HBox>
-            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="feature-item">
-                <Region styleClass="feature-dot" />
-                <Label styleClass="feature-text" text="Group chats and channels" />
-            </HBox>
-            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="feature-item">
-                <Region styleClass="feature-dot" />
-                <Label styleClass="feature-text" text="File sharing made easy" />
-            </HBox>
-        </VBox>
-    </VBox>
+                    <!-- Logo and Branding Section -->
+                    <VBox alignment="CENTER" spacing="10.0" styleClass="branding-section">
+                        <!-- Animated logo background -->
+                        <StackPane styleClass="logo-background">
+                            <VBox styleClass="radial-gradient-bg" />
+                            <Label styleClass="logo-emoji" text="✈">
+                                <padding>
+                                    <Insets top="15.0" />
+                                </padding>
+                            </Label>
+                        </StackPane>
 
-    <VBox fx:id="savedUserPanel" alignment="CENTER" spacing="10" styleClass="login-form-panel" HBox.hgrow="ALWAYS">
-        <padding>
-            <Insets bottom="40" left="40" right="40" top="40" />
-        </padding>
+                        <!-- Brand name -->
+                        <Label styleClass="brand-name" text="JetChat" />
 
-        <Label styleClass="form-title" text="Welcome Back" />
-        <Label styleClass="form-subtitle" text="Continue as your saved account">
-            <VBox.margin>
-                <Insets bottom="30.0" />
-            </VBox.margin>
-        </Label>
+                        <!-- Tagline -->
+                        <Label styleClass="tagline" text="Modern Messaging Platform" />
+                    </VBox>
 
-        <Button fx:id="continueButton" maxWidth="280" styleClass="btn-primary"
-                text="Continue as John Doe" onAction="#handleContinueAsSavedUser"
-                prefHeight="50.0">
-        </Button>
+                    <!-- Action buttons section -->
+                    <VBox spacing="14" styleClass="buttons-section">
 
-        <Button fx:id="switchAccountButton" styleClass="btn-text"
-                text="Not you? Log in with a different account"
-                onAction="#handleSwitchAccount" />
+                        <!-- Primary button - Continue as User -->
+                        <VBox prefHeight="160.0" prefWidth="230.0" spacing="0" styleClass="continue-card">
+                            <HBox alignment="CENTER_LEFT" spacing="20" styleClass="user-info-container">
+                                <Label styleClass="user-emoji" text="👤" />
+                                <VBox spacing="6" HBox.hgrow="ALWAYS">
+                                    <Label styleClass="user-label" text="Continue as" />
+                                    <Label fx:id="userNameLabel" styleClass="user-name" text="John Doe" />
+                                </VBox>
+                            </HBox>
+                            <Button fx:id="continueButton" onAction="#handleContinueAsSavedUser" styleClass="continue-button" text="Continue" />
+                        </VBox>
 
-    </VBox>
-</HBox>
+                        <!-- Divider with text -->
+                        <HBox alignment="CENTER" spacing="12" styleClass="divider-container">
+                            <VBox styleClass="divider-line" HBox.hgrow="ALWAYS" />
+                            <Label styleClass="divider-text" text="OR" />
+                            <VBox styleClass="divider-line" HBox.hgrow="ALWAYS" />
+                        </HBox>
+
+                        <!-- Secondary button - Login New Account -->
+                        <Button fx:id="loginNewBtn" onAction="#handleSwitchAccount" styleClass="login-new-button" text="Login with New Account" />
+                    </VBox>
+                </VBox>
+
+                <!-- Bottom spacing -->
+                <VBox VBox.vgrow="ALWAYS" />
+
+                <!-- Footer info -->
+                <HBox alignment="BOTTOM_CENTER" styleClass="footer-container" />
+            </VBox>
+        </StackPane>
+    </center>
+</BorderPane>

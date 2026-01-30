@@ -49,11 +49,15 @@
                
                <VBox spacing="8">
                   <Label styleClass="input-label" text="Password" />
-                  <HBox spacing="0" alignment="CENTER_LEFT">
-                     <PasswordField fx:id="passwordField" styleClass="text-input" HBox.hgrow="ALWAYS" promptText="Enter your password" />
-                     <Button fx:id="togglePasswordButton" onAction="#togglePasswordVisibility" styleClass="eye-button" text="👁" />
+                  <HBox alignment="CENTER_LEFT">
+                      <StackPane HBox.hgrow="ALWAYS">
+                          <PasswordField fx:id="passwordField" styleClass="text-input" HBox.hgrow="ALWAYS" promptText="Enter your password" />
+
+                          <TextField fx:id="passwordVisibleField" promptText="Enter your password" styleClass="text-input" managed="false" visible="false" />
+
+                          <Button fx:id="togglePasswordButton" onAction="#togglePasswordVisibility" styleClass="eye-button" text="👁" StackPane.alignment="CENTER_RIGHT" />
+                      </StackPane>
                   </HBox>
-                  <TextField fx:id="passwordVisibleField" styleClass="text-input" visible="false" managed="false" promptText="Enter your password" />
                </VBox>
                
                <Label fx:id="errorLabel" styleClass="error-label" text="" />

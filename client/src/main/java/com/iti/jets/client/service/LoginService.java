@@ -12,11 +12,7 @@ import com.iti.jets.common.dto.request.LoginRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.LoginResponse;
 import com.iti.jets.common.enums.UserStatus;
-
-import java.net.InetAddress;
-import java.net.NetworkInterface;
 import java.rmi.RemoteException;
-import java.util.prefs.Preferences;
 
 import static com.iti.jets.client.util.MACAddressUtil.getMacAddress;
 
@@ -31,11 +27,11 @@ public class LoginService {
                 AlertFactory.showError("Connection Error: Failed to connect to server");
                 return;
             }
-            rememberMe = true;
+            String macAddress = getMacAddress();
             // Send login request
             BaseResponse<LoginResponse> response = RmiManager.getInstance()
                     .getUserService()
-                    .login(new LoginRequestDTO(phone, password, rememberMe, rememberMe? getMacAddress() : null));
+                    .login(new LoginRequestDTO(phone, password, rememberMe, rememberMe? macAddress : null));
             if (response == null) {
                 AlertFactory.showError("Invalid server response");
                 return;
@@ -45,8 +41,10 @@ public class LoginService {
                 AlertFactory.showError(response.getMessage());
                 return;
             }
+            GlobalPreferences.clearSession();
+            GlobalPreferences.clearName();
             // Handle response
-            handleLoginResponse(response.getData().getUser(), rememberMe, response.getData().getSessionId());
+            handleLoginResponse(response.getData().getUser(), rememberMe, response.getData().getSessionId(), macAddress);
 
         } catch (RemoteException e) {
             e.printStackTrace();
@@ -78,7 +76,7 @@ public class LoginService {
                 return false;
             }
             // Handle response
-            return handleLoginResponse(response.getData(), false, null);
+            return handleLoginResponse(response.getData(), false, null, null);
 
         } catch (RemoteException e) {
             e.printStackTrace();
@@ -94,10 +92,9 @@ public class LoginService {
     /**
      * Handles the login response from server
      */
-    public boolean handleLoginResponse(UserDTO user, boolean rememberMe, String sessionId) {
+    public boolean handleLoginResponse(UserDTO user, boolean rememberMe, String sessionId, String macAddress) {
 
         if (user != null) {
-
             SessionManager.setCurrentUser(user);
 
             // Register client callback with server
@@ -115,9 +112,10 @@ public class LoginService {
                 e.printStackTrace();
                 return false;
             }
-            if(rememberMe && sessionId != null && !sessionId.isEmpty())
+            if(rememberMe && sessionId != null && !sessionId.isEmpty() && macAddress != null && !macAddress.isEmpty())
             {
                 GlobalPreferences.saveSession(sessionId);
+                GlobalPreferences.saveName(user.getUserName());
             }
             AlertFactory.showSuccess("Welcome " + user.getUserName());
             // Update the user statues

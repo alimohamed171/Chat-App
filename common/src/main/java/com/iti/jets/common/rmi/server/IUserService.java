@@ -18,4 +18,5 @@ public interface IUserService extends Remote {
     BaseResponse<UserDTO> findUserById(int userId) throws RemoteException;
     BaseResponse<String> registerClientCallback(int userId, IClientCallback callback) throws RemoteException;
     BaseResponse<String> unregisterClientCallback(int userId) throws RemoteException;
+    BaseResponse<Boolean> destroySession(int sessionId) throws RemoteException;
 }

@@ -5,15 +5,29 @@ import com.iti.jets.client.util.GlobalPreferences;
 import com.iti.jets.client.util.MACAddressUtil;
 import com.iti.jets.client.util.ViewManager;
 import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
 public class SplashController {
-    public VBox savedUserPanel;
+
+    @FXML
     public Button continueButton;
+
+    @FXML
+    private Label userNameLabel;
+
     private final LoginService loginService = new LoginService();
 
-    public void handleContinueAsSavedUser() {
+    @FXML
+    private void initialize() {
+        String userName = GlobalPreferences.getName();
+        userNameLabel.setText("Continue as " + userName);
+    }
+
+    @FXML
+    private void handleContinueAsSavedUser() {
         String mac = MACAddressUtil.getMacAddress();
         if(GlobalPreferences.getSession() == null || GlobalPreferences.getSession().isEmpty() || mac == null || mac.isEmpty())
         {
@@ -37,7 +51,8 @@ public class SplashController {
 
     }
 
-    public void handleSwitchAccount() {
+    @FXML
+    private void handleSwitchAccount() {
         try {
             ViewManager.getInstance().showLogin();
         } catch (Exception e) {

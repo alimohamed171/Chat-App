@@ -70,4 +70,25 @@ public class UserSessionDAO implements IUserSessionDAO {
         }
         return "";
     }
+    @Override
+    public boolean deleteById(int sessionId)
+    {
+        if (sessionId < 0) {
+            return false;
+        }
+
+        String sql = "DELETE FROM user_sessions WHERE session_id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, sessionId);
+
+            int affectedRows = stmt.executeUpdate();
+            return affectedRows > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 }

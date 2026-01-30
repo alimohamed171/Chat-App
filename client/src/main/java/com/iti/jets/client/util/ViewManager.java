@@ -26,7 +26,8 @@ public class ViewManager {
     private static final String STYLESHEET = "/styles/styles.css";
     private static final String EMPTY_STATE_STYLESHEET = "/styles/empty-state-styles.css";
     private static final String SETTINGS_STYLESHEET = "/styles/settings-style.css";
-    private static final String GROUP_CHAT_STYLESHEET="/styles/group-chat-styles.css";
+    private static final String GROUP_CHAT_STYLESHEET = "/styles/group-chat-styles.css";
+    private static final String SPLASH_STYLESHEET = "/styles/splash-styles.css";
 
     // Single-tone
     private ViewManager() {
@@ -53,23 +54,32 @@ public class ViewManager {
     }
 
     public void showLogin() throws Exception {
-        loadScene(LOGIN_FXML, "ChatApp - Login");
+        loadScene(LOGIN_FXML, "JetChat - Login");
     }
 
     public void showRegister() throws Exception {
-        loadScene(REGISTER_FXML, "ChatApp - Register");
+        loadScene(REGISTER_FXML, "JetChat - Register");
     }
 
     public void showChat() throws Exception {
-        loadScene(CHAT_FXML, "ChatApp - Chat Room");
-    }
-    public void showSplash() throws Exception {
-        loadScene(SPLASH_FXML, "ChatApp - Welcome");
+        loadScene(CHAT_FXML, "JetChat - Chat Room");
     }
 
-    private void loadScene(String fxml, String title) throws Exception {
+    public void showSplash() throws Exception {
+        loadScene(SPLASH_FXML, "JetChat - Welcome", true);
+    }
+
+
+    private void loadScene(String fxml, String title, boolean isSplash) throws Exception {
         Parent root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource(fxml)));
-        Scene scene = new Scene(root, DEFAULT_WIDTH, DEFAULT_HEIGHT);
+
+        Scene scene = null;
+
+        if (isSplash) {
+            scene = new Scene(root, 600, 700);
+        } else {
+            scene = new Scene(root, DEFAULT_WIDTH, DEFAULT_HEIGHT);
+        }
 
         scene.getStylesheets().addAll(Objects.requireNonNull(getClass()
                                 .getResource(STYLESHEET))
@@ -82,14 +92,23 @@ public class ViewManager {
                         .toExternalForm(),
                 Objects.requireNonNull(getClass()
                                 .getResource(GROUP_CHAT_STYLESHEET))
+                        .toExternalForm(),
+                Objects.requireNonNull(getClass()
+                                .getResource(SPLASH_STYLESHEET))
                         .toExternalForm()
         );
 
         primaryStage.setTitle(title);
         primaryStage.setScene(scene);
+        primaryStage.setResizable(!isSplash);
+
 
         if (!primaryStage.isShowing()) {
             primaryStage.show();
         }
+    }
+
+    private void loadScene(String fxml, String title) throws Exception {
+        loadScene(fxml, title, false);
     }
 }
