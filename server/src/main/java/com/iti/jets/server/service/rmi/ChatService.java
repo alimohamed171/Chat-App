@@ -7,6 +7,8 @@ import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.common.rmi.server.IChatService;
 import com.iti.jets.server.service.business.ChatBusinessService;
 
+import javax.rmi.ssl.SslRMIClientSocketFactory;
+import javax.rmi.ssl.SslRMIServerSocketFactory;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 
@@ -15,6 +17,8 @@ public class ChatService extends UnicastRemoteObject implements IChatService {
     private final ChatBusinessService chatBusinessService;
 
     public ChatService(ChatBusinessService chatBusinessService) throws RemoteException {
+        super(0,new SslRMIClientSocketFactory(),
+                new SslRMIServerSocketFactory());
         this.chatBusinessService = chatBusinessService;
     }
 

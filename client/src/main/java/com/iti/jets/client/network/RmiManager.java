@@ -3,6 +3,8 @@ package com.iti.jets.client.network;
 import com.iti.jets.common.rmi.server.IChatService;
 import com.iti.jets.common.rmi.server.IContactService;
 import com.iti.jets.common.rmi.server.IUserService;
+
+import javax.rmi.ssl.SslRMIClientSocketFactory;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 
@@ -14,7 +16,11 @@ public class RmiManager {
 
     private RmiManager() {
         try {
-            Registry registry = LocateRegistry.getRegistry("localhost", 1099);
+
+            System.setProperty("javax.net.ssl.trustStore", "rmi-ssl/clienttruststore.jks");
+            System.setProperty("javax.net.ssl.trustStorePassword", "password");
+
+            Registry registry = LocateRegistry.getRegistry("localhost", 1099, new SslRMIClientSocketFactory());
             userService = (IUserService) registry.lookup("UserService");
             contactService = (IContactService) registry.lookup("ContactService");
             chatService = (IChatService) registry.lookup("ChatService");

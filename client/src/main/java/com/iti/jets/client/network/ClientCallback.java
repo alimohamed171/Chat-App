@@ -5,6 +5,8 @@ import com.iti.jets.client.util.ViewManager;
 import com.iti.jets.common.rmi.client.IClientCallback;
 import javafx.application.Platform;
 
+import javax.rmi.ssl.SslRMIClientSocketFactory;
+import javax.rmi.ssl.SslRMIServerSocketFactory;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 
@@ -16,7 +18,7 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
     private static ClientCallback instance;
 
     private ClientCallback() throws RemoteException {
-        super();
+        super(0,new SslRMIClientSocketFactory(), new SslRMIServerSocketFactory());
     }
 
     public static ClientCallback getInstance() throws RemoteException {

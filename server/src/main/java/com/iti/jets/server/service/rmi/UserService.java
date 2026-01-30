@@ -13,6 +13,8 @@ import com.iti.jets.server.service.business.UserBusinessService;
 import com.iti.jets.server.util.ClientManager;
 import com.iti.jets.server.util.ResponseFactory;
 
+import javax.rmi.ssl.SslRMIClientSocketFactory;
+import javax.rmi.ssl.SslRMIServerSocketFactory;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 
@@ -22,6 +24,8 @@ public class UserService extends UnicastRemoteObject implements IUserService {
     private final ClientManager clientManager;
 
     public UserService(UserBusinessService userBusinessService) throws RemoteException {
+        super(0,new SslRMIClientSocketFactory(),
+                new SslRMIServerSocketFactory());
         this.userBusinessService = userBusinessService;
         this.clientManager = ClientManager.getInstance();
     }

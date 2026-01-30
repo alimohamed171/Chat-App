@@ -13,6 +13,8 @@ import com.iti.jets.server.service.rmi.ChatService;
 import com.iti.jets.server.service.rmi.ContactService;
 import com.iti.jets.server.service.rmi.UserService;
 
+import javax.rmi.ssl.SslRMIClientSocketFactory;
+import javax.rmi.ssl.SslRMIServerSocketFactory;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.ExportException;
@@ -57,7 +59,12 @@ public final class RmiConfig {
      */
     private Registry createOrGetRegistry() throws Exception {
         try {
-            return LocateRegistry.createRegistry(RMI_PORT);
+            System.setProperty("javax.net.ssl.keyStore", "rmi-ssl/serverkeystore.jks");
+            System.setProperty("javax.net.ssl.keyStorePassword", "password");
+            System.setProperty("javax.net.ssl.trustStore", "rmi-ssl/serverkeystore.jks");
+            System.setProperty("javax.net.ssl.trustStorePassword", "password");
+
+            return LocateRegistry.createRegistry(RMI_PORT, new SslRMIClientSocketFactory(), new SslRMIServerSocketFactory());
         } catch (ExportException e) {
             return LocateRegistry.getRegistry(RMI_PORT);
         }

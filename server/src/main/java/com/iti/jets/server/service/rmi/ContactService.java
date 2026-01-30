@@ -6,6 +6,8 @@ import com.iti.jets.common.rmi.server.IContactService;
 import com.iti.jets.server.service.business.ContactBusinessService;
 import com.iti.jets.server.util.ResponseFactory;
 
+import javax.rmi.ssl.SslRMIClientSocketFactory;
+import javax.rmi.ssl.SslRMIServerSocketFactory;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 
@@ -14,6 +16,8 @@ public class ContactService extends UnicastRemoteObject implements IContactServi
     private final ContactBusinessService contactBusinessService;
 
     public ContactService(ContactBusinessService contactBusinessService) throws RemoteException {
+        super(0,new SslRMIClientSocketFactory(),
+                new SslRMIServerSocketFactory());
         this.contactBusinessService = contactBusinessService;
     }
 
