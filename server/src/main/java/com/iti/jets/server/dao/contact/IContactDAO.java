@@ -18,4 +18,5 @@ public interface IContactDAO {
 
     List<ChatContact> findChatContacts(int ownerId);
 
+    boolean createCategory(int ownerId, List<Integer> membersIds, String categoryName);
 }

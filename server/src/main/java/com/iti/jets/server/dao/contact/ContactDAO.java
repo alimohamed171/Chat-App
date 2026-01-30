@@ -13,6 +13,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class ContactDAO implements IContactDAO {
 
@@ -225,5 +226,49 @@ public class ContactDAO implements IContactDAO {
         return contacts;
     }
 
+    @Override
+    public boolean createCategory(int ownerId, List<Integer> membersIds, String categoryName) {
 
+        if (membersIds == null || membersIds.isEmpty()) {
+            return false;
+        }
+
+        // Build (?, ?, ?, ...)
+        String placeholders = membersIds.stream()
+                .map(id -> "?")
+                .collect(Collectors.joining(","));
+
+        String sql = """
+            UPDATE contacts
+            SET category = ?
+            WHERE owner_id = ?
+              AND category IS NULL
+              AND invitation_status = 'ACCEPTED'
+              AND contact_user_id IN (%s)
+            """.formatted(placeholders);
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement stmt = con.prepareStatement(sql)) {
+
+            int index = 1;
+
+            // category name
+            stmt.setString(index++, categoryName);
+
+            // owner id
+            stmt.setInt(index++, ownerId);
+
+            // members ids
+            for (Integer memberId : membersIds) {
+                stmt.setInt(index++, memberId);
+            }
+
+            int updatedRows = stmt.executeUpdate();
+            return updatedRows > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 }

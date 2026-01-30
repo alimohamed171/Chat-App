@@ -1,6 +1,7 @@
 package com.iti.jets.common.rmi.server;
 
 import com.iti.jets.common.dto.request.AddContactRequestDTO;
+import com.iti.jets.common.dto.request.CreateNewCategoryDTO;
 import com.iti.jets.common.dto.response.*;
 
 import java.rmi.Remote;
@@ -17,4 +18,5 @@ public interface IContactService extends Remote {
 
     BaseResponseWithListData<ChatContactDTO> getContactList(int ownerId) throws RemoteException;
 
+    BaseResponse<Void> createCategory(CreateNewCategoryDTO request) throws RemoteException;
 }
