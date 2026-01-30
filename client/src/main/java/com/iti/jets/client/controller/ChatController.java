@@ -17,19 +17,14 @@ import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.stage.FileChooser;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -559,7 +554,13 @@ public class ChatController {
     private void handleLogout() {
         try {
             updateStatusService.updateStatus(UserStatus.OFFLINE);
+            try {
+                DestroySessionService.destroySession(Integer.parseInt(GlobalPreferences.getSession()));
+            } catch (NumberFormatException e) {
+                e.printStackTrace();
+            }
             GlobalPreferences.clearSession();
+            GlobalPreferences.clearName();
             ViewManager.getInstance().showLogin();
             ClientCleanup.unregisterClient();
         } catch (Exception e) {
