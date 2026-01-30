@@ -1,8 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
 <HBox prefHeight="600" prefWidth="900" styleClass="root" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.LoginController">
 
     <!-- ================= LEFT BRAND PANEL ================= -->
@@ -73,7 +82,10 @@
             </VBox>
             <!-- Remember Me -->
             <HBox alignment="CENTER_LEFT" spacing="8">
-                <CheckBox fx:id="rememberMeCheckBox" text="Remember me" />
+                <CheckBox fx:id="rememberMeCheckBox" styleClass="modern-checkbox" text="Remember me">
+               <font>
+                  <Font size="14.0" />
+               </font></CheckBox>
             </HBox>
 
             <!-- Login Button -->
