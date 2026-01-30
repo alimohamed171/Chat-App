@@ -5,14 +5,22 @@ import com.iti.jets.client.util.GlobalPreferences;
 import com.iti.jets.client.util.MACAddressUtil;
 import com.iti.jets.client.util.ViewManager;
 import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
 
 public class SplashController {
+    @FXML
     public VBox savedUserPanel;
+    @FXML
     public Button continueButton;
     private final LoginService loginService = new LoginService();
 
+    @FXML
+    private void initialize() {
+        String userName = GlobalPreferences.getName();
+        continueButton.setText("Continue as " + userName);
+    }
     public void handleContinueAsSavedUser() {
         String mac = MACAddressUtil.getMacAddress();
         if(GlobalPreferences.getSession() == null || GlobalPreferences.getSession().isEmpty() || mac == null || mac.isEmpty())

@@ -47,7 +47,7 @@
         </Label>
 
         <Button fx:id="continueButton" maxWidth="280" styleClass="btn-primary"
-                text="Continue as John Doe" onAction="#handleContinueAsSavedUser"
+                text="Continue as " onAction="#handleContinueAsSavedUser"
                 prefHeight="50.0">
         </Button>
 
