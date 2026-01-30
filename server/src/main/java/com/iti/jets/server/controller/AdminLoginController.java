@@ -53,20 +53,31 @@ public class AdminLoginController {
 
     @FXML
     private void togglePasswordVisibility() {
-        boolean isPasswordVisible = passwordVisibleField.isVisible();
-        passwordField.setVisible(!isPasswordVisible);
-        passwordField.setManaged(!isPasswordVisible);
-        passwordVisibleField.setVisible(isPasswordVisible);
-        passwordVisibleField.setManaged(isPasswordVisible);
-        
-        if (isPasswordVisible) {
-            passwordField.setText(passwordVisibleField.getText());
-            passwordField.requestFocus();
-        } else {
+        boolean showPassword = !passwordVisibleField.isVisible();
+
+        if (showPassword) {
             passwordVisibleField.setText(passwordField.getText());
+            passwordVisibleField.setVisible(true);
+            passwordVisibleField.setManaged(true);
+
+            passwordField.setVisible(false);
+            passwordField.setManaged(false);
+
             passwordVisibleField.requestFocus();
+            passwordVisibleField.positionCaret(passwordVisibleField.getText().length());
+        } else {
+            passwordField.setText(passwordVisibleField.getText());
+            passwordField.setVisible(true);
+            passwordField.setManaged(true);
+
+            passwordVisibleField.setVisible(false);
+            passwordVisibleField.setManaged(false);
+
+            passwordField.requestFocus();
+            passwordField.positionCaret(passwordField.getText().length());
         }
     }
+
 
     @FXML
     private void handleLogin() {
