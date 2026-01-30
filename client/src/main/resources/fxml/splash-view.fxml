@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox prefHeight="600" prefWidth="900" styleClass="root"
+      xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.iti.jets.client.controller.SplashController">
+
+    <VBox alignment="CENTER" prefWidth="400" spacing="24" styleClass="login-brand-panel">
+        <padding>
+            <Insets bottom="40" left="40" right="40" top="40" />
+        </padding>
+
+        <Label styleClass="brand-title" text="ChatApp" />
+        <Label maxWidth="280" styleClass="brand-subtitle" text="Connect with friends and colleagues" wrapText="true" />
+
+        <Region prefHeight="24" />
+
+        <VBox alignment="CENTER_LEFT" maxWidth="280" spacing="18" styleClass="features-list">
+            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="feature-item">
+                <Region styleClass="feature-dot" />
+                <Label styleClass="feature-text" text="Real-time messaging" />
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="feature-item">
+                <Region styleClass="feature-dot" />
+                <Label styleClass="feature-text" text="Group chats and channels" />
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="feature-item">
+                <Region styleClass="feature-dot" />
+                <Label styleClass="feature-text" text="File sharing made easy" />
+            </HBox>
+        </VBox>
+    </VBox>
+
+    <VBox fx:id="savedUserPanel" alignment="CENTER" spacing="10" styleClass="login-form-panel" HBox.hgrow="ALWAYS">
+        <padding>
+            <Insets bottom="40" left="40" right="40" top="40" />
+        </padding>
+
+        <Label styleClass="form-title" text="Welcome Back" />
+        <Label styleClass="form-subtitle" text="Continue as your saved account">
+            <VBox.margin>
+                <Insets bottom="30.0" />
+            </VBox.margin>
+        </Label>
+
+        <Button fx:id="continueButton" maxWidth="280" styleClass="btn-primary"
+                text="Continue as John Doe" onAction="#handleContinueAsSavedUser"
+                prefHeight="50.0">
+        </Button>
+
+        <Button fx:id="switchAccountButton" styleClass="btn-text"
+                text="Not you? Log in with a different account"
+                onAction="#handleSwitchAccount" />
+
+    </VBox>
+</HBox>

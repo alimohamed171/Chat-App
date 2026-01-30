@@ -1,10 +1,7 @@
 package com.iti.jets.server.mapper;
 
 import com.iti.jets.common.enums.*;
-import com.iti.jets.server.model.entity.AdminEntity;
-import com.iti.jets.server.model.entity.ContactEntity;
-import com.iti.jets.server.model.entity.MessageEntity;
-import com.iti.jets.server.model.entity.UserEntity;
+import com.iti.jets.server.model.entity.*;
 import com.iti.jets.server.model.joins.ChatContact;
 
 import java.sql.ResultSet;
@@ -123,5 +120,9 @@ public class ResultSetMapper {
         user.setUserStatus(UserStatus.valueOf(rs.getString("user_status").toUpperCase()));
 
         return user;
+    }
+    public static UserSessionEntity toUserSessionEntity(ResultSet rs) throws SQLException
+    {
+       return new UserSessionEntity(rs.getInt("session_id"), rs.getInt("user_id"), rs.getString("mac_address"), rs.getTimestamp("created_at").toLocalDateTime(), rs.getTimestamp("expires_at").toLocalDateTime());
     }
 }

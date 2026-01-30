@@ -1,40 +1,45 @@
 package com.iti.jets.server.service.business;
 
 import com.iti.jets.common.dto.model.UserDTO;
-import com.iti.jets.common.dto.request.LoginRequestDTO;
-import com.iti.jets.common.dto.request.RegisterRequestDTO;
-import com.iti.jets.common.dto.request.UpdateStatusRequestDTO;
-import com.iti.jets.common.dto.request.UpdateUserDataRequestDTO;
+import com.iti.jets.common.dto.request.*;
 import com.iti.jets.common.dto.response.BaseResponse;
+import com.iti.jets.common.dto.response.LoginResponse;
 import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.util.ValidationUtility;
 import com.iti.jets.server.dao.user.IUserDAO;
+import com.iti.jets.server.dao.userSession.IUserSessionDAO;
 import com.iti.jets.server.mapper.UserMapper;
+import com.iti.jets.server.model.dtos.CreateUserSessionDTO;
 import com.iti.jets.server.model.entity.UserEntity;
+import com.iti.jets.server.model.entity.UserSessionEntity;
 import com.iti.jets.server.util.PasswordHasher;
 import com.iti.jets.server.util.PictureHelper;
 import com.iti.jets.server.util.ResponseFactory;
 
 import java.io.File;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 public class UserBusinessService {
 
     private final IUserDAO userDAO;
+    private final IUserSessionDAO sessionDAO;
+
     private static final String UPLOAD_DIR = "server/src/main/resources/uploads/profile_pics";
 
-    public UserBusinessService(IUserDAO userDAO) {
+    public UserBusinessService(IUserDAO userDAO, IUserSessionDAO sessionDAO) {
         this.userDAO = userDAO;
+        this.sessionDAO = sessionDAO;
         File dir = new File(UPLOAD_DIR);
         if (!dir.exists()) {
             dir.mkdirs();
         }
     }
 
-    public BaseResponse<UserDTO> loginUserLogic(LoginRequestDTO request) {
+    public BaseResponse<LoginResponse> loginUserLogic(LoginRequestDTO request) {
 
         if (request == null ||
                 request.getPhoneNumber() == null ||
@@ -62,14 +67,48 @@ public class UserBusinessService {
         if(!PasswordHasher.verify(request.getPassword(), userEntity.getPasswordHash())){
             return ResponseFactory.failureResponse("Wrong Password");
         }
-
-        /* TODO: Create a session for this user
+        // TODO: Create a session for this user
+        String sessionId = null;
         if(request.isRememberMe()){
-
+            if(!request.getMacAddress().isEmpty() && request.getMacAddress() != null) {
+                LocalDateTime expiry = LocalDateTime.now().plusDays(30);
+                String id = sessionDAO.createSessionId(new CreateUserSessionDTO(userEntity.getUserId(),request.getMacAddress(), expiry));
+                if(!id.isEmpty())
+                    sessionId = id;
+            }
         }
-        */
 
         // Update user status to ONLINE/AVAILABLE
+        if(userEntity.getUserStatus() == UserStatus.OFFLINE){
+            userEntity.setUserStatus(UserStatus.AVAILABLE);
+            userDAO.updateUserStatus(userEntity.getUserId(), UserStatus.AVAILABLE);
+        }
+
+        UserDTO userDto = UserMapper.INSTANCE.toUserDTO(userEntity);
+        return ResponseFactory.successResponse(new LoginResponse(userDto, sessionId), "Login successful");
+    }
+
+    public BaseResponse<UserDTO> loginWithTokenLogic(AutoLoginRequestDTO request) {
+
+        if (request == null ||
+                request.getMac_address() == null ||
+                 request.getSessionId() == null) {
+            return ResponseFactory.failureResponse("SessionId and MacAddress are required");
+        }
+        Optional<UserSessionEntity> session = sessionDAO.findById(request.getSessionId());
+
+        if (session.isEmpty() || !session.get().getExpiresAt().isAfter(LocalDateTime.now()) || !session.get().getMacAddress().equals(request.getMac_address())) {
+            return ResponseFactory.failureResponse("Invalid sessionId or mac address");
+        }
+
+        Optional<UserEntity> userOptional = userDAO.findById(session.get().getUserId());
+
+        if(userOptional.isEmpty()){
+            return ResponseFactory.failureResponse("user id does not exists");
+        }
+
+        UserEntity userEntity = userOptional.get();
+
         if(userEntity.getUserStatus() == UserStatus.OFFLINE){
             userEntity.setUserStatus(UserStatus.AVAILABLE);
             userDAO.updateUserStatus(userEntity.getUserId(), UserStatus.AVAILABLE);

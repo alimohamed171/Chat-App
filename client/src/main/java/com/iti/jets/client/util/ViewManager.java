@@ -20,6 +20,7 @@ public class ViewManager {
     private static final String LOGIN_FXML = "/fxml/login-view.fxml";
     private static final String REGISTER_FXML = "/fxml/register-view.fxml";
     private static final String CHAT_FXML = "/fxml/chat-view.fxml";
+    private static final String SPLASH_FXML = "/fxml/splash-view.fxml";
 
     // CSS path
     private static final String STYLESHEET = "/styles/styles.css";
@@ -61,6 +62,9 @@ public class ViewManager {
 
     public void showChat() throws Exception {
         loadScene(CHAT_FXML, "ChatApp - Chat Room");
+    }
+    public void showSplash() throws Exception {
+        loadScene(SPLASH_FXML, "ChatApp - Welcome");
     }
 
     private void loadScene(String fxml, String title) throws Exception {

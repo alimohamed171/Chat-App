@@ -10,6 +10,8 @@ import com.iti.jets.server.dao.group.GroupChatDAO;
 import com.iti.jets.server.dao.group.IGroupChatDAO;
 import com.iti.jets.server.dao.user.IUserDAO;
 import com.iti.jets.server.dao.user.UserDAO;
+import com.iti.jets.server.dao.userSession.IUserSessionDAO;
+import com.iti.jets.server.dao.userSession.UserSessionDAO;
 import com.iti.jets.server.service.business.*;
 
 public final class ServerDependencyContainer {
@@ -19,7 +21,7 @@ public final class ServerDependencyContainer {
     private final IAdminDAO adminDAO;
     private final IChatDAO chatDAO;
     private final IGroupChatDAO groupChatDAO;
-
+    private final IUserSessionDAO userSessionDAO;
     private final UserBusinessService userBusinessService;
     private final ContactBusinessService contactBusinessService;
     private final AdminBusinessService adminBusinessService;
@@ -35,9 +37,9 @@ public final class ServerDependencyContainer {
         adminDAO = new AdminDAO();
         chatDAO = new ChatDAO();
         groupChatDAO = new GroupChatDAO();
-
+        userSessionDAO = new UserSessionDAO();
         // Business
-        userBusinessService = new UserBusinessService(userDAO);
+        userBusinessService = new UserBusinessService(userDAO, userSessionDAO);
         contactBusinessService = new ContactBusinessService(contactDAO, userDAO);
         adminBusinessService = new AdminBusinessService(adminDAO);
         chatBusinessService = new ChatBusinessService(chatDAO);
