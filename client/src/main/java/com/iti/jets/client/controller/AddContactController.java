@@ -7,6 +7,7 @@ import com.iti.jets.common.dto.request.AddContactRequestDTO;
 import com.iti.jets.common.dto.response.AddContactResponseDTO;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import javafx.fxml.FXML;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.AnchorPane;
@@ -35,6 +36,9 @@ public class AddContactController {
     /** AnchorPane that contains all dynamic phone number rows.*/
     @FXML
     private AnchorPane anchorPane;
+
+    @FXML
+    private CheckBox mailCheckBox;
 
     /** Y-coordinate for the next phone number row.*/
     private double nextY = 0;
@@ -136,7 +140,8 @@ public class AddContactController {
         try {
             AddContactRequestDTO request = new AddContactRequestDTO(
                     SessionManager.getCurrentUser().getUserId(),
-                    phoneNumbers
+                    phoneNumbers,
+                    mailCheckBox.isSelected()
             );
 
             BaseResponseWithListData<AddContactResponseDTO> response = RmiManager.getInstance()
