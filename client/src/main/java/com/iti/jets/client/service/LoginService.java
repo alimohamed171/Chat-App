@@ -41,6 +41,8 @@ public class LoginService {
                 AlertFactory.showError(response.getMessage());
                 return;
             }
+            GlobalPreferences.clearSession();
+            GlobalPreferences.clearName();
             // Handle response
             handleLoginResponse(response.getData().getUser(), rememberMe, response.getData().getSessionId(), macAddress);
 
