@@ -2,6 +2,7 @@
 /workspace.xml
 **/target/
 **/db.properties/
+**/smtp_config.properties/
 .idea/
 *.iml
 *.iws
