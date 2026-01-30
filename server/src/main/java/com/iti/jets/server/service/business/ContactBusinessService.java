@@ -1,6 +1,7 @@
 package com.iti.jets.server.service.business;
 
 import com.iti.jets.common.dto.request.AddContactRequestDTO;
+import com.iti.jets.common.dto.request.CreateNewCategoryDTO;
 import com.iti.jets.common.dto.response.*;
 import com.iti.jets.common.enums.AddContactStatus;
 import com.iti.jets.common.enums.InvitationStatus;
@@ -314,5 +315,29 @@ public class ContactBusinessService {
         } else {
             return oUser.get().getUserId();
         }
+    }
+
+    public BaseResponse<Void> createCategory(CreateNewCategoryDTO request){
+        if(request == null){
+            return ResponseFactory.failureResponse("Request is mandatory");
+        }
+        if (request.getCategoryName() == null){
+            return ResponseFactory.failureResponse("Category name is mandatory");
+        }
+        if(request.getMembersIds().isEmpty()){
+            return ResponseFactory.failureResponse("Must have at least one member");
+        }
+
+        Optional<UserEntity> oUser = userDao.findById(request.getOwnerId());
+        if (oUser.isEmpty()) {
+            return ResponseFactory.failureResponse("User does not exist");
+        }
+
+        boolean isValid = contactDao.createCategory(request.getOwnerId(), request.getMembersIds(), request.getCategoryName().trim().toUpperCase());
+
+        if(!isValid)
+            return ResponseFactory.failureResponse("Can not add this category for these contacts");
+
+        return ResponseFactory.successResponse(null, "Category created successfully");
     }
 }

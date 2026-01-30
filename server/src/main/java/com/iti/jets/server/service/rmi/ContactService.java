@@ -1,6 +1,7 @@
 package com.iti.jets.server.service.rmi;
 
 import com.iti.jets.common.dto.request.AddContactRequestDTO;
+import com.iti.jets.common.dto.request.CreateNewCategoryDTO;
 import com.iti.jets.common.dto.response.*;
 import com.iti.jets.common.enums.AddContactStatus;
 import com.iti.jets.common.rmi.server.IContactService;
@@ -86,6 +87,16 @@ public class ContactService extends UnicastRemoteObject implements IContactServi
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseFactory.failureResponseWithListData("Server internal error");
+        }
+    }
+
+    @Override
+    public BaseResponse<Void> createCategory(CreateNewCategoryDTO request) throws RemoteException {
+        try {
+            return contactBusinessService.createCategory(request);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseFactory.failureResponse("Server internal error");
         }
     }
 }
