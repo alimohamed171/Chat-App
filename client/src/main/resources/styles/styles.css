@@ -764,3 +764,23 @@
     -fx-border-radius: 8;
     -fx-background-radius: 8;
 }
+
+.requirement-label {
+    -fx-text-fill: grey;
+    -fx-font-size: 11px;
+}
+.requirement-met {
+    -fx-text-fill: #2ecc71;
+    -fx-font-weight: bold;
+}
+.input-error {
+    -fx-border-color: #e74c3c;
+}
+.success-text {
+    -fx-text-fill: #2ecc71 !important;
+    -fx-font-weight: bold;
+}
+
+.error-border {
+    -fx-border-color: #e74c3c !important;
+}

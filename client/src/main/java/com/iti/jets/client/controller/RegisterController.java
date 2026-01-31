@@ -11,6 +11,9 @@ import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.ImagePattern;
+import javafx.scene.shape.Circle;
 import javafx.stage.FileChooser;
 
 import java.io.File;
@@ -39,8 +42,7 @@ public class RegisterController {
     private TextField usernameField;
     @FXML
     private TextField emailField;
-    @FXML
-    private ComboBox<Gender> genderCombo;
+
     @FXML
     private ComboBox<Countries> countryCombo;
     @FXML
@@ -48,10 +50,19 @@ public class RegisterController {
     @FXML
     private TextArea bioArea;
     @FXML
-    private ImageView profileImageView;
-    @FXML
     private Label pictureNameLabel;
-
+    @FXML
+    private Circle profileCircle;
+    @FXML
+    private RadioButton maleRadio;
+    @FXML
+    private RadioButton femaleRadio;
+    @FXML
+    private ToggleGroup genderGroup;
+    @FXML
+    private Label lengthLabel;
+    @FXML
+    private Label letterLabel;
     private final RegisterService registerService = new RegisterService();
 
     private File selectedProfilePicture;
@@ -60,11 +71,44 @@ public class RegisterController {
 
     @FXML
     public void initialize() {
-        genderCombo.getItems().setAll(Gender.values());
         countryCombo.getItems().addAll(Countries.values());
+        setupPasswordListeners();
         showStep(1);
     }
 
+    private void setupPasswordListeners() {
+        passwordField.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal.length() >= 8) {
+                if (!lengthLabel.getStyleClass().contains("success-text")) {
+                    lengthLabel.getStyleClass().add("success-text");
+                }
+                lengthLabel.setText("✔ At least 8 characters");
+            } else {
+                lengthLabel.getStyleClass().remove("success-text");
+                lengthLabel.setText("● At least 8 characters");
+            }
+
+            if (newVal.matches(".*[A-Za-z].*")) {
+                if (!letterLabel.getStyleClass().contains("success-text")) {
+                    letterLabel.getStyleClass().add("success-text");
+                }
+                letterLabel.setText("✔ Contains at least one letter");
+            } else {
+                letterLabel.getStyleClass().remove("success-text");
+                letterLabel.setText("● Contains at least one letter");
+            }
+        });
+
+        confirmPasswordField.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (!newVal.isEmpty() && !newVal.equals(passwordField.getText())) {
+                if (!confirmPasswordField.getStyleClass().contains("error-border")) {
+                    confirmPasswordField.getStyleClass().add("error-border");
+                }
+            } else {
+                confirmPasswordField.getStyleClass().remove("error-border");
+            }
+        });
+    }
     private boolean validateStep1() {
         String phone = phoneField.getText().trim();
         String password = passwordField.getText();
@@ -117,7 +161,7 @@ public class RegisterController {
             return false;
         }
 
-        if(genderCombo.getValue() == null) {
+        if (genderGroup.getSelectedToggle() == null) {
             showError("Gender is required");
             return false;
         }
@@ -158,12 +202,13 @@ public class RegisterController {
             }
         } else {
             if (validateStep3()) {
+                Gender selectedGender = maleRadio.isSelected() ? Gender.MALE : Gender.FEMALE;
                 RegisterRequestDTO request = new RegisterRequestDTO(
                         phoneField.getText(),
                         usernameField.getText(),
                         passwordField.getText(),
                         emailField.getText(),
-                        genderCombo.getValue(),
+                        selectedGender,
                         countryCombo.getValue(),
                         birthDatePicker.getValue(),
                         bioArea.getText(),
@@ -229,22 +274,13 @@ public class RegisterController {
 
     @FXML
     private void handleChoosePicture() {
-
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Choose Profile Picture");
 
-        chooser.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter(
-                        "Image Files", "*.png", "*.jpg", "*.jpeg"
-                )
-        );
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg", "*.jpeg"));
 
-        File file = chooser.showOpenDialog(
-                profileImageView.getScene().getWindow()
-        );
-
+        File file = chooser.showOpenDialog(pictureNameLabel.getScene().getWindow());
         if (file != null) {
-
             if (!isValidImageFile(file)) {
                 showError("Image must be JPG or PNG and less than 2MB");
                 return;
@@ -254,7 +290,7 @@ public class RegisterController {
             pictureNameLabel.setText(file.getName());
 
             Image image = new Image(file.toURI().toString());
-            profileImageView.setImage(image);
+            profileCircle.setFill(new ImagePattern(image));
         }
     }
 }
