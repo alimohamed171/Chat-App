@@ -118,22 +118,8 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
 
                 MessageService messageService = new MessageService(chatController.messageList, chatController.messageScrollPane);
                 try {
-
                     ChatType chatType = messageService.getChatType(message.getChatId());
                     if (chatType == ChatType.DIRECT) {
-
-                        chatController.updateLastMessageUI(
-                                message.getSenderId(),
-                                message.getContent(),
-                                message.getSentAt(),
-                                false
-                        );
-
-                        chatController.incrementUnread(message);
-
-                        if(chatController.selectedContact.getUser().getUserId() != message.getSenderId()){
-                            return;
-                        }
 
                         if (message.getMessageType() == MessageType.FILE) {
                             messageService.addFileMessage(message, false);
@@ -142,11 +128,6 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                         }
 
                     } else {
-
-                        if(chatController.selectedGroup.getChatId() != message.getChatId()){
-                            return;
-                        }
-
                         GroupMessageService groupMessageService = new GroupMessageService(chatController.messageList, chatController.messageScrollPane);
                         if (message.getMessageType() == MessageType.FILE) {
                             groupMessageService.addGroupFileMessage(message, false);
@@ -154,6 +135,14 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                             groupMessageService.addGroupMessage(message, false);
                         }
                     }
+
+                    chatController.updateLastMessageUI(
+                            message.getSenderId(),
+                            message.getContent(),
+                            message.getSentAt(),
+                            false
+                    );
+
                 } catch (RuntimeException e) {
                     AlertFactory.showError(e.getMessage());
                 }

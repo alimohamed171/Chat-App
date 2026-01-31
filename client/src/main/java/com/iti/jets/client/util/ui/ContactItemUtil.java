@@ -79,13 +79,4 @@ public class ContactItemUtil {
         container.getChildren().addAll(avatarContainer, statusIndicator);
         return container;
     }
-
-    public static Label createUnreadBadge(int userId) {
-        Label badge = new Label("0");
-        badge.setVisible(false);
-        badge.setId("unread-badge-" + userId);
-        badge.getStyleClass().add("unread-badge");
-        return badge;
-    }
-
 }
