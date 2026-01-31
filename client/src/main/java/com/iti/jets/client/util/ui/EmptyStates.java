@@ -13,6 +13,7 @@ import javafx.scene.layout.VBox;
 
 public final class EmptyStates {
 
+
     private static VBox emptyConversationState;
 
     public static VBox createEmptyContactState(EventHandler<ActionEvent> onAddContact) {
