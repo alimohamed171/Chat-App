@@ -408,15 +408,6 @@ public class ChatController {
             return;
         }
 
-//        if (contact.getLastMessageContent() != null || !contact.getLastMessageContent().isEmpty()){
-//            chatHeader.setVisible(true);
-//            chatHeader.setManaged(true);
-//
-//            chatBottom.setVisible(true);
-//            chatBottom.setManaged(true);
-//        }
-
-
         // Close any open tabs for the previous profile
         handleCloseProfile();
 
@@ -595,6 +586,15 @@ public class ChatController {
             messageInput.clear();
             messageService.performSendingMessage(message);
         }
+
+        if(selectedContact != null)
+            updateLastMessageUI(
+                    selectedContact.getUser().getUserId(),
+                    message.getContent(),
+                    message.getSentAt(),
+                    true
+            );
+
         messageScrollPane.setVvalue(messageScrollPane.getVmax());
     }
 
@@ -966,15 +966,43 @@ public class ChatController {
 
         // 5. Hide empty state if present
         EmptyStates.hideEmptyState(null, contactList, true);
-
-//        // UPDATE CHAT HEADER (if chatting with this group)
-//        if (Objects.equals(selectedGroup.getGroupId(), newGroup.getGroupId())) {
-//            chatHeaderAvatar.setGraphic(ProfilePicUtil.createAvatar(newGroup.getGroupName(), newGroup.getGroupPicture()));
-//            chatHeaderName.setText(newGroup.getGroupName());
-//            chatHeaderStatus.setText("Group chat");
-//        }
     }
 
+    public void updateLastMessageUI(int userId, String content, LocalDateTime time, boolean seen) {
+        for (Node node : contactList.getChildren()) {
+
+            if (!(node instanceof HBox row)) continue;
+
+            int rowUserId = (int) row.getUserData();
+            if (rowUserId != userId) continue;
+
+            // info box (name + message)
+            VBox infoBox = (VBox) row.getChildren().get(1);
+            Label messageLabel = (Label) infoBox.getChildren().get(1);
+
+            String text = content.length() > 30
+                    ? content.substring(0, 30) + "..."
+                    : content;
+
+            messageLabel.setText(text);
+            messageLabel.getStyleClass().remove("empty-last-message");
+            messageLabel.getStyleClass().remove("last-message");
+
+            if (!seen) {
+                messageLabel.getStyleClass().add("last-message");
+            }
+
+            // time label
+            Label timeLabel = (Label) row.getChildren().get(2);
+            timeLabel.setText(TimeUtil.formatMessageTime(time));
+
+            // move to top
+            contactList.getChildren().remove(row);
+            contactList.getChildren().add(0, row);
+
+            break;
+        }
+    }
 
     @FXML
     private void handleShowGroupInfo() {

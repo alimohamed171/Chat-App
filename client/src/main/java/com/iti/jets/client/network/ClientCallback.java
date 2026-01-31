@@ -136,6 +136,13 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                         }
                     }
 
+                    chatController.updateLastMessageUI(
+                            message.getSenderId(),
+                            message.getContent(),
+                            message.getSentAt(),
+                            false
+                    );
+
                 } catch (RuntimeException e) {
                     AlertFactory.showError(e.getMessage());
                 }
