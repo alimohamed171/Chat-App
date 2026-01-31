@@ -583,14 +583,14 @@ public class ChatController {
         if (isGroupChat && selectedGroup != null) {
             // Send group message
             GroupMessageService groupMessageService = new GroupMessageService(messageList, messageScrollPane);
-            EmptyStates.hideEmptyState(messageList, null);
+            EmptyStates.hideEmptyState(messageList, null, false);
             groupMessageService.addGroupMessage(message, true);
             messageInput.clear();
             groupMessageService.performSendingGroupMessage(message);
         } else if (!isGroupChat && selectedContact != null) {
             // Send direct message
             MessageService messageService = new MessageService(messageList, messageScrollPane);
-            EmptyStates.hideEmptyState(messageList, null);
+            EmptyStates.hideEmptyState(messageList, null, false);
             messageService.addMessage(message, true);
             messageInput.clear();
             messageService.performSendingMessage(message);
@@ -833,7 +833,7 @@ public class ChatController {
         contactList.getChildren().add(0, contactItem);
 
         // 5. Hide empty state if visible
-        EmptyStates.hideEmptyState(null, contactList);
+        EmptyStates.hideEmptyState(null, contactList, false);
     }
 
     public void updateUserStatusUI(int userId, UserStatus newStatus) {
@@ -965,7 +965,14 @@ public class ChatController {
         contactList.getChildren().add(0, groupItem);
 
         // 5. Hide empty state if present
-        EmptyStates.hideEmptyState(null, contactList);
+        EmptyStates.hideEmptyState(null, contactList, true);
+
+//        // UPDATE CHAT HEADER (if chatting with this group)
+//        if (Objects.equals(selectedGroup.getGroupId(), newGroup.getGroupId())) {
+//            chatHeaderAvatar.setGraphic(ProfilePicUtil.createAvatar(newGroup.getGroupName(), newGroup.getGroupPicture()));
+//            chatHeaderName.setText(newGroup.getGroupName());
+//            chatHeaderStatus.setText("Group chat");
+//        }
     }
 
 

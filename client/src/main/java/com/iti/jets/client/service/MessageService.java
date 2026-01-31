@@ -59,7 +59,7 @@ public class MessageService {
                 if (message.getContent() == null) continue;
 
                 if (!hasMessages) {
-                    EmptyStates.hideEmptyState(messageList, null);
+                    EmptyStates.hideEmptyState(messageList, null, false);
                     hasMessages = true;
                 }
                 boolean sentByMe = message.getSenderId() == currentUserId;
@@ -86,7 +86,7 @@ public class MessageService {
 
     public void addMessage(MessageDTO message, boolean sentByMe) {
         // Hide the empty state if exists
-        EmptyStates.hideEmptyState(messageList, null);
+        EmptyStates.hideEmptyState(messageList, null, false);
 
         VBox bubble = new VBox(4);
         bubble.setMaxWidth(500);
@@ -154,7 +154,7 @@ public class MessageService {
     }
 
     public void addFileMessage(MessageDTO message, boolean sentByMe) {
-        EmptyStates.hideEmptyState(messageList, null);
+        EmptyStates.hideEmptyState(messageList, null, false);
 
         VBox bubble = new VBox(4);
         bubble.setMaxWidth(500);
