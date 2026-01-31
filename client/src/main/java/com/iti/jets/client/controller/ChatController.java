@@ -111,15 +111,17 @@ public class ChatController {
 
     private final ContactClientService contactClientService = new ContactClientService();
     private final GroupChatClientService groupChatClientService = new GroupChatClientService();
-    private UpdateStatusService updateStatusService = new UpdateStatusService();
+    private final UpdateStatusService updateStatusService = new UpdateStatusService();
 
     private final List<ChatContactDTO> contacts = new ArrayList<>();
     private final List<GroupChatDTO> groups = new ArrayList<>();
     private final List<ChatContactDTO> filteredContacts = new ArrayList<>();
     private final List<GroupChatDTO> filteredGroups = new ArrayList<>();
+    // key = userId , value = unread count
+    private final Map<Integer, Integer> unreadCounterMap = new HashMap<>();
 
-    private ChatContactDTO selectedContact;
-    private GroupChatDTO selectedGroup;
+    public ChatContactDTO selectedContact;
+    public GroupChatDTO selectedGroup;
     private int selectedChatId;
     private boolean isGroupChat = false;
 
@@ -349,7 +351,10 @@ public class ChatController {
         // Time of last message
         Label timeLabel = TimeUtil.createTimeLabel(contact.getLastMessageTime());
 
-        root.getChildren().addAll(avatarContainer, info, timeLabel);
+        // Unread badge
+        Label unreadBadge = ContactItemUtil.createUnreadBadge(contact.getUser().getUserId());
+
+        root.getChildren().addAll(avatarContainer, info, timeLabel, unreadBadge);
         root.setOnMouseClicked(e -> selectContact(contact));
 
         return root;
@@ -421,6 +426,10 @@ public class ChatController {
 
         // Update chat header status with color and text
         ChatStatusUtil.updateChatHeaderStatus(chatHeaderStatus, contact.getUser());
+
+        // reset unread counter
+        unreadCounterMap.put(contact.getUser().getUserId(), 0);
+        updateUnreadBadge(contact.getUser().getUserId());
 
         MessageService messageService = new MessageService(messageList, messageScrollPane);
         selectedChatId = messageService.loadMessagesForContact(contact);
@@ -587,7 +596,7 @@ public class ChatController {
             messageService.performSendingMessage(message);
         }
 
-        if(selectedContact != null)
+        if (selectedContact != null)
             updateLastMessageUI(
                     selectedContact.getUser().getUserId(),
                     message.getContent(),
@@ -1003,6 +1012,46 @@ public class ChatController {
             break;
         }
     }
+
+    public void incrementUnread(MessageDTO message) {
+
+        // If chatting with this user → no unread
+        if (!isGroupChat
+                && selectedContact != null
+                && selectedContact.getUser().getUserId() == message.getSenderId()) {
+            return;
+        }
+
+        int senderId = message.getSenderId();
+
+        unreadCounterMap.merge(senderId, 1, Integer::sum);
+
+        updateUnreadBadge(senderId);
+    }
+
+    public void updateUnreadBadge(int userId) {
+
+        int count = unreadCounterMap.getOrDefault(userId, 0);
+
+        for (Node node : contactList.getChildren()) {
+
+            if (!(node instanceof HBox row)) continue;
+
+            Object data = row.getUserData();
+            if (!(data instanceof Integer)) continue; // SAFETY CHECK
+
+            if ((Integer) data == userId) {
+
+                Label badge = (Label) row.lookup("#unread-badge-" + userId);
+                if (badge != null) {
+                    badge.setText(String.valueOf(count));
+                    badge.setVisible(count > 0);
+                }
+                break;
+            }
+        }
+    }
+
 
     @FXML
     private void handleShowGroupInfo() {
