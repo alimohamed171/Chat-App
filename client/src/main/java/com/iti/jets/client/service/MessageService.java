@@ -59,7 +59,7 @@ public class MessageService {
                 if (message.getContent() == null) continue;
 
                 if (!hasMessages) {
-                    EmptyStates.hideEmptyConversationState(messageList);
+                    EmptyStates.hideEmptyState(messageList, null);
                     hasMessages = true;
                 }
                 boolean sentByMe = message.getSenderId() == currentUserId;
@@ -86,7 +86,7 @@ public class MessageService {
 
     public void addMessage(MessageDTO message, boolean sentByMe) {
         // Hide the empty state if exists
-        EmptyStates.hideEmptyConversationState(messageList);
+        EmptyStates.hideEmptyState(messageList, null);
 
         VBox bubble = new VBox(4);
         bubble.setMaxWidth(500);
@@ -154,7 +154,7 @@ public class MessageService {
     }
 
     public void addFileMessage(MessageDTO message, boolean sentByMe) {
-        EmptyStates.hideEmptyConversationState(messageList);
+        EmptyStates.hideEmptyState(messageList, null);
 
         VBox bubble = new VBox(4);
         bubble.setMaxWidth(500);
@@ -174,7 +174,8 @@ public class MessageService {
         fileNameLabel.setStyle("-fx-font-weight: bold; -fx-underline: true; -fx-cursor: hand;");
 
         fileNameLabel.setOnMouseClicked(event -> {
-            FileDownloadUtil.handleFileDownload(message);});
+            FileDownloadUtil.handleFileDownload(message);
+        });
 
         fileContent.getChildren().addAll(fileIcon, fileNameLabel);
 
@@ -221,9 +222,9 @@ public class MessageService {
             throw new RuntimeException(e);
         }
 
-        if(response.isSuccess())
+        if (response.isSuccess())
             return response.getData();
-        else{
+        else {
             AlertFactory.showError("Connection error: Cannot reach server");
             throw new RuntimeException("Invalid chat type");
         }

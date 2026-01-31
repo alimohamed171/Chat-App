@@ -15,12 +15,13 @@ public final class EmptyStates {
 
 
     private static VBox emptyConversationState;
+    private static VBox emptyContactState;
 
-    public static VBox createEmptyContactState(EventHandler<ActionEvent> onAddContact) {
-        VBox emptyState = new VBox(16);
-        emptyState.setAlignment(Pos.CENTER);
-        emptyState.setPadding(new Insets(40, 20, 40, 20));
-        emptyState.getStyleClass().add("empty-state");
+    public static void createEmptyContactState(EventHandler<ActionEvent> onAddContact) {
+        emptyContactState = new VBox(16);
+        emptyContactState.setAlignment(Pos.CENTER);
+        emptyContactState.setPadding(new Insets(40, 20, 40, 20));
+        emptyContactState.getStyleClass().add("empty-state");
 
         // Icon
         Label icon = new Label("👥");
@@ -41,9 +42,9 @@ public final class EmptyStates {
         addContactBtn.getStyleClass().add("btn-primary");
         addContactBtn.setOnAction(onAddContact);
 
-        emptyState.getChildren().addAll(icon, title, subtitle, addContactBtn);
+        emptyContactState.getChildren().addAll(icon, title, subtitle, addContactBtn);
 
-        return emptyState;
+//        return emptyState;
     }
 
     public static void showEmptyGroupsState(VBox contactList, VBox messageList, HBox chatHeader, HBox chatBottom, Label chatHeaderName,
@@ -137,7 +138,8 @@ public final class EmptyStates {
         messageList.getChildren().clear();
 
         // Empty state for contact list
-        VBox emptyContactState = EmptyStates.createEmptyContactState(onAddContact);
+        EmptyStates.createEmptyContactState(onAddContact);
+
         contactList.getChildren().add(emptyContactState);
 
         // Empty state for chat area
@@ -155,7 +157,7 @@ public final class EmptyStates {
     }
 
     public static void showEmptyConversationState(ChatContactDTO contact, VBox messageList) {
-        hideEmptyConversationState(messageList);
+        hideEmptyState(messageList,null);
 
         emptyConversationState = new VBox(16);
         emptyConversationState.setAlignment(Pos.CENTER);
@@ -188,7 +190,7 @@ public final class EmptyStates {
     }
 
     public static void showEmptyGroupConversationState(String groupName, VBox messageList) {
-        hideEmptyConversationState(messageList);
+        hideEmptyState(messageList, null);
 
         emptyConversationState = new VBox(16);
         emptyConversationState.setAlignment(Pos.CENTER);
@@ -211,10 +213,18 @@ public final class EmptyStates {
         messageList.getChildren().add(emptyConversationState);
     }
 
-    public static void hideEmptyConversationState(VBox messageList) {
-        if (emptyConversationState != null) {
-            messageList.getChildren().remove(emptyConversationState);
-            emptyConversationState = null;
+    public static void hideEmptyState(VBox messageList, VBox contactList) {
+        if (messageList != null) {
+            if (emptyConversationState != null) {
+                messageList.getChildren().remove(emptyConversationState);
+                emptyConversationState = null;
+            }
+        } else if (contactList != null) {
+            if (emptyContactState != null) {
+                contactList.getChildren().remove(emptyContactState);
+                emptyContactState = null;
+            }
         }
+
     }
 }

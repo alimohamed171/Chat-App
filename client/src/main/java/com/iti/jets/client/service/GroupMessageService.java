@@ -63,7 +63,7 @@ public class GroupMessageService {
                 if (message.getContent() == null) continue;
 
                 if (!hasMessages) {
-                    EmptyStates.hideEmptyConversationState(messageList);
+                    EmptyStates.hideEmptyState(messageList,null);
                     hasMessages = true;
                 }
 
@@ -93,6 +93,7 @@ public class GroupMessageService {
      * Adds a message to the group chat with sender information
      */
     public void addGroupMessage(MessageDTO message, boolean sentByMe) {
+        EmptyStates.hideEmptyState(messageList,null);
         VBox messageContainer = new VBox(2);
         messageContainer.setMaxWidth(550);
         messageContainer.setAlignment(sentByMe ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
@@ -143,7 +144,7 @@ public class GroupMessageService {
 
     public void addGroupFileMessage(MessageDTO message, boolean sentByMe) {
 
-        EmptyStates.hideEmptyConversationState(messageList);
+        EmptyStates.hideEmptyState(messageList,null);
 
         VBox messageContainer = new VBox(2);
         messageContainer.setMaxWidth(550);

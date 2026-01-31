@@ -49,9 +49,9 @@ public class ChatController {
     private VBox profilePanel;
 
     @FXML
-    private HBox chatHeader;
+    public HBox chatHeader;
     @FXML
-    private HBox chatBottom;
+    public HBox chatBottom;
 
     @FXML
     private Button sendMessageButton;
@@ -322,7 +322,7 @@ public class ChatController {
         }
     }
 
-    private void refreshContactListUI(List<ChatContactDTO>categoryList) {
+    private void refreshContactListUI(List<ChatContactDTO> categoryList) {
         contactList.getChildren().clear();
         categoryList.forEach(c -> contactList.getChildren().add(createContactItem(c)));
         chatHeader.setVisible(true);
@@ -354,6 +354,7 @@ public class ChatController {
 
         return root;
     }
+
     private void initializeCategoryDropdown() {
         categoryFilterMenu.getItems().clear();
 
@@ -386,6 +387,7 @@ public class ChatController {
         createNew.setOnAction(e -> handleCreateCategory());
         categoryFilterMenu.getItems().add(createNew);
     }
+
     private void resetDropdownSelection(CheckMenuItem selectedItem) {
         categoryFilterMenu.getItems().forEach(item -> {
             if (item instanceof CheckMenuItem && item != selectedItem) {
@@ -394,6 +396,7 @@ public class ChatController {
         });
         categoryFilterMenu.setText(selectedItem.getText());
     }
+
     private void handleCreateCategory() {
 
         PopupWindowFactory.showPopUpWindow("Create New Category",
@@ -404,6 +407,15 @@ public class ChatController {
         if (contact == null) {
             return;
         }
+
+        if (contact.getLastMessageContent() != null || !contact.getLastMessageContent().isEmpty()){
+            chatHeader.setVisible(true);
+            chatHeader.setManaged(true);
+
+            chatBottom.setVisible(true);
+            chatBottom.setManaged(true);
+        }
+
 
         // Close any open tabs for the previous profile
         handleCloseProfile();
@@ -571,14 +583,14 @@ public class ChatController {
         if (isGroupChat && selectedGroup != null) {
             // Send group message
             GroupMessageService groupMessageService = new GroupMessageService(messageList, messageScrollPane);
-            EmptyStates.hideEmptyConversationState(messageList);
+            EmptyStates.hideEmptyState(messageList, null);
             groupMessageService.addGroupMessage(message, true);
             messageInput.clear();
             groupMessageService.performSendingGroupMessage(message);
         } else if (!isGroupChat && selectedContact != null) {
             // Send direct message
             MessageService messageService = new MessageService(messageList, messageScrollPane);
-            EmptyStates.hideEmptyConversationState(messageList);
+            EmptyStates.hideEmptyState(messageList, null);
             messageService.addMessage(message, true);
             messageInput.clear();
             messageService.performSendingMessage(message);
@@ -821,7 +833,7 @@ public class ChatController {
         contactList.getChildren().add(0, contactItem);
 
         // 5. Hide empty state if visible
-        EmptyStates.hideEmptyConversationState(contactList);
+        EmptyStates.hideEmptyState(null, contactList);
     }
 
     public void updateUserStatusUI(int userId, UserStatus newStatus) {
@@ -936,7 +948,7 @@ public class ChatController {
 
     @FXML
     private void handleShowGroupInfo() {
-        if (selectedGroup ==null) return;
+        if (selectedGroup == null) return;
 
         PopupWindowFactory.showPopUpWindow(
                 "Group Information",
