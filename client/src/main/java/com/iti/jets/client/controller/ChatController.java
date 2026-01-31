@@ -408,13 +408,13 @@ public class ChatController {
             return;
         }
 
-        if (contact.getLastMessageContent() != null || !contact.getLastMessageContent().isEmpty()){
-            chatHeader.setVisible(true);
-            chatHeader.setManaged(true);
-
-            chatBottom.setVisible(true);
-            chatBottom.setManaged(true);
-        }
+//        if (contact.getLastMessageContent() != null || !contact.getLastMessageContent().isEmpty()){
+//            chatHeader.setVisible(true);
+//            chatHeader.setManaged(true);
+//
+//            chatBottom.setVisible(true);
+//            chatBottom.setManaged(true);
+//        }
 
 
         // Close any open tabs for the previous profile
@@ -946,6 +946,29 @@ public class ChatController {
         }
     }
 
+    public void addNewGroup(GroupChatDTO newGroup) {
+
+        // 1. Prevent duplicates
+        boolean exists = groups.stream()
+                .anyMatch(g -> g.getGroupId() == newGroup.getGroupId());
+
+        if (exists) return;
+
+        // 2. Update data model
+        groups.add(0, newGroup);
+
+        // 3. Only update UI if user is on Groups tab
+        if (!currentView.equals("groups")) return;
+
+        // 4. Add ONLY the new group to UI
+        HBox groupItem = createGroupItem(newGroup);
+        contactList.getChildren().add(0, groupItem);
+
+        // 5. Hide empty state if present
+        EmptyStates.hideEmptyState(null, contactList);
+    }
+
+
     @FXML
     private void handleShowGroupInfo() {
         if (selectedGroup == null) return;
@@ -966,5 +989,4 @@ public class ChatController {
             handleSelectedProfileInfo();
         }
     }
-
 }

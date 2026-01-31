@@ -242,7 +242,7 @@ public class GroupChatBusinessService {
         List<Integer> members = groupChatDao.getGroupMembers(chatId);
 
         List<UserDTO> users = new ArrayList<>();
-        for(Integer member : members){
+        for (Integer member : members) {
             Optional<UserEntity> ue = userDao.findById(member);
             ue.ifPresent(userEntity -> users.add(UserMapper.INSTANCE.toUserDTO(userEntity)));
         }

@@ -5,6 +5,7 @@ import com.iti.jets.client.service.GroupMessageService;
 import com.iti.jets.client.service.MessageService;
 import com.iti.jets.client.service.UpdateStatusService;
 import com.iti.jets.client.util.AlertFactory;
+import com.iti.jets.common.dto.model.GroupChatDTO;
 import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.request.UpdateUserDataRequestDTO;
@@ -160,6 +161,15 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
             Platform.runLater(() -> {
                 chatController.addNewContact(newContact);
             });
+        }
+    }
+
+    @Override
+    public void onGroupCreated(GroupChatDTO group) throws RemoteException {
+        if (chatController != null) {
+            Platform.runLater(() ->
+                    chatController.addNewGroup(group)
+            );
         }
     }
 }
