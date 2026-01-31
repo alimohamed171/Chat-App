@@ -30,7 +30,7 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
     private ChatController chatController;
 
     private ClientCallback() throws RemoteException {
-        super(0,new SslRMIClientSocketFactory(), new SslRMIServerSocketFactory());
+//        super(0,new SslRMIClientSocketFactory(), new SslRMIServerSocketFactory());
     }
 
     public void setChatController(ChatController controller) {

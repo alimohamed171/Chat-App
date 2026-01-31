@@ -18,6 +18,8 @@ public class GroupChatService extends UnicastRemoteObject implements IGroupChatS
     private final ChatService chatService;
 
     public GroupChatService(GroupChatBusinessService groupChatBusinessService, ChatService chatService) throws RemoteException {
+        //        super(0,new SslRMIClientSocketFactory(),
+//                new SslRMIServerSocketFactory());
         this.groupChatBusinessService = groupChatBusinessService;
         this.chatService = chatService;
     }

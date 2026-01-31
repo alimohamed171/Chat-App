@@ -22,8 +22,8 @@ public class UserService extends UnicastRemoteObject implements IUserService {
     private final ClientManager clientManager;
 
     public UserService(UserBusinessService userBusinessService) throws RemoteException {
-        super(0,new SslRMIClientSocketFactory(),
-                new SslRMIServerSocketFactory());
+//        super(0,new SslRMIClientSocketFactory(),
+//                new SslRMIServerSocketFactory());
         this.userBusinessService = userBusinessService;
         this.clientManager = ClientManager.getInstance();
     }

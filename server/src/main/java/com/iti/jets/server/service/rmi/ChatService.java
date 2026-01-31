@@ -25,8 +25,8 @@ public class ChatService extends UnicastRemoteObject implements IChatService {
     private final ClientManager clientManager;
 
     public ChatService(ChatBusinessService chatBusinessService) throws RemoteException {
-        super(0,new SslRMIClientSocketFactory(),
-                new SslRMIServerSocketFactory());
+//        super(0,new SslRMIClientSocketFactory(),
+//                new SslRMIServerSocketFactory());
         this.chatBusinessService = chatBusinessService;
         this.clientManager = ClientManager.getInstance();
     }

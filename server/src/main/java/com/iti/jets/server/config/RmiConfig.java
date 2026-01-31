@@ -11,6 +11,8 @@ import com.iti.jets.server.service.rmi.UserService;
 
 import javax.rmi.ssl.SslRMIClientSocketFactory;
 import javax.rmi.ssl.SslRMIServerSocketFactory;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.ExportException;
@@ -60,12 +62,15 @@ public final class RmiConfig {
      */
     private Registry createOrGetRegistry() throws Exception {
         try {
-            System.setProperty("javax.net.ssl.keyStore", "rmi-ssl/serverkeystore.jks");
-            System.setProperty("javax.net.ssl.keyStorePassword", "password");
-            System.setProperty("javax.net.ssl.trustStore", "rmi-ssl/serverkeystore.jks");
-            System.setProperty("javax.net.ssl.trustStorePassword", "password");
+//            Path trustStore = Paths.get("rmi-ssl", "serverkeystore.jks").toAbsolutePath();
+//            System.setProperty("javax.net.ssl.keyStore", trustStore);
+//            System.setProperty("javax.net.ssl.keyStorePassword", "password");
+//            System.setProperty("javax.net.ssl.trustStore", trustStore);
+//            System.setProperty("javax.net.ssl.trustStorePassword", "password");
 
-            return LocateRegistry.createRegistry(RMI_PORT, new SslRMIClientSocketFactory(), new SslRMIServerSocketFactory());
+//            return LocateRegistry.createRegistry(RMI_PORT, new SslRMIClientSocketFactory(), new SslRMIServerSocketFactory());
+            return LocateRegistry.createRegistry(RMI_PORT);
+
         } catch (ExportException e) {
             return LocateRegistry.getRegistry(RMI_PORT);
         }

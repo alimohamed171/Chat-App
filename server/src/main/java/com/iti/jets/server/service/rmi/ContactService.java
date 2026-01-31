@@ -20,8 +20,8 @@ public class ContactService extends UnicastRemoteObject implements IContactServi
     private final ClientManager clientManager;
 
     public ContactService(ContactBusinessService contactBusinessService) throws RemoteException {
-        super(0,new SslRMIClientSocketFactory(),
-                new SslRMIServerSocketFactory());
+//        super(0,new SslRMIClientSocketFactory(),
+//                new SslRMIServerSocketFactory());
         this.contactBusinessService = contactBusinessService;
         this.clientManager = ClientManager.getInstance();
     }

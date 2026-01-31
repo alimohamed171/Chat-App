@@ -604,7 +604,7 @@ public class ChatController {
             try {
                 DestroySessionService.destroySession(Integer.parseInt(GlobalPreferences.getSession()));
             } catch (NumberFormatException e) {
-                e.printStackTrace();
+                System.out.println("No session found");
             }
             GlobalPreferences.clearSession();
             GlobalPreferences.clearName();

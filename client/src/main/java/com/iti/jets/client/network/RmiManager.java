@@ -7,6 +7,8 @@ import com.iti.jets.common.rmi.server.IUserService;
 
 
 import javax.rmi.ssl.SslRMIClientSocketFactory;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 
@@ -19,11 +21,14 @@ public class RmiManager {
 
     private RmiManager() {
         try {
+//            Path trustStore = Paths.get("rmi-ssl", "clienttruststore.jks").toAbsolutePath();
 
-            System.setProperty("javax.net.ssl.trustStore", "rmi-ssl/clienttruststore.jks");
-            System.setProperty("javax.net.ssl.trustStorePassword", "password");
+//            System.setProperty("javax.net.ssl.trustStore", trustStore);
+//            System.setProperty("javax.net.ssl.trustStorePassword", "password");
 
-            Registry registry = LocateRegistry.getRegistry("localhost", 1099, new SslRMIClientSocketFactory());
+//            Registry registry = LocateRegistry.getRegistry("localhost", 1099, new SslRMIClientSocketFactory());
+            Registry registry = LocateRegistry.getRegistry("localhost", 1099);
+
             userService = (IUserService) registry.lookup("UserService");
             contactService = (IContactService) registry.lookup("ContactService");
             chatService = (IChatService) registry.lookup("ChatService");
