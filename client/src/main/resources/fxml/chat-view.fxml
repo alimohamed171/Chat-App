@@ -32,7 +32,7 @@
 
                 <StackPane fx:id="userAvatarContainer" minHeight="40.0" minWidth="40.0" prefHeight="40.0" prefWidth="40.0" />
 
-                <VBox alignment="CENTER_LEFT" fillWidth="false" spacing="2">
+                <VBox alignment="CENTER_LEFT" fillWidth="false" spacing="5.0">
                     <Label fx:id="userNameLabel" styleClass="header-name">
                         <font>
                             <Font name="System Bold" size="14.0" />
@@ -90,7 +90,7 @@
                 <TextField fx:id="searchBox" promptText="Search contacts..." styleClass="search-input" />
                 <HBox prefHeight="100.0" prefWidth="200.0" spacing="15.0">
                     <children>
-                        <Button fx:id="addContactsButton" mnemonicParsing="false" onAction="#handleAddContact" prefHeight="30.0" prefWidth="158.0" styleClass="add-contacts-button" text="+   Add Contacts">
+                        <Button fx:id="addContactsButton" mnemonicParsing="false" onAction="#handleAddContact" prefHeight="30.0" prefWidth="158.0" style="-fx-background-color: white;" styleClass="add-contacts-button" text="+   Add Contacts">
                             <HBox.margin>
                                 <Insets top="10.0" />
                             </HBox.margin>
@@ -98,7 +98,7 @@
                                 <Font size="14.0" />
                             </font>
                         </Button>
-                        <Button fx:id="addNewGroupButton" mnemonicParsing="false" onAction="#handleCreateGroup" prefHeight="30.0" prefWidth="158.0" styleClass="add-contacts-button" text="👥   New Group">
+                        <Button fx:id="addNewGroupButton" mnemonicParsing="false" onAction="#handleCreateGroup" prefHeight="30.0" prefWidth="158.0" style="-fx-background-color: white;" styleClass="add-contacts-button" text="👥   New Group">
                             <font>
                                 <Font size="14.0" />
                             </font>
@@ -110,11 +110,11 @@
                 </HBox>
             </VBox>
             <!--Categories drop down menu-->
-            <HBox alignment="CENTER_LEFT" prefHeight="50.0" prefWidth="354.0" spacing="10.0">
+            <HBox alignment="CENTER_LEFT" prefHeight="50.0" prefWidth="354.0" spacing="20.0">
                 <padding>
                     <Insets bottom="10" left="16" right="16" />
                 </padding>
-                <MenuButton fx:id="categoryFilterMenu" mnemonicParsing="false" prefHeight="35.0" prefWidth="322.0" style="-fx-background-color: white;" styleClass="add-contacts-button" text=" All Categories">
+                <MenuButton fx:id="categoryFilterMenu" mnemonicParsing="false" prefHeight="30.0" prefWidth="247.0" style="-fx-background-color: white;" styleClass="add-contacts-button" text=" All Categories">
 
                     <items>
                         <CheckMenuItem selected="true" text="All Categories" />
@@ -125,6 +125,13 @@
                   <Font size="14.0" />
                </font>
                 </MenuButton>
+
+                <StackPane fx:id="notificationButtonContainer">
+                    <Button fx:id="notificationButton" onAction="#handleShowNotifications" styleClass="icon-btn" text="🔔" />
+
+                    <!-- Red bubble -->
+                    <Circle fx:id="notificationBadge" fill="red" radius="6" translateX="-4" translateY="4" visible="false" StackPane.alignment="TOP_RIGHT" />
+                </StackPane>
             </HBox>
             <!-- Tabs: Contacts/Friend Requests -->
             <HBox alignment="CENTER" prefHeight="56.0" prefWidth="320.0" styleClass="tabs-container">
@@ -160,6 +167,7 @@
                     <Label fx:id="chatHeaderName" styleClass="chat-header-name" />
                     <Label fx:id="chatHeaderStatus" styleClass="chat-header-status" />
                 </VBox>
+
                 <Button styleClass="icon-btn" text="📞" />
                 <Button styleClass="icon-btn" text="📷" />
                 <Button fx:id="infoButton" onAction="#handleInfoAction" prefHeight="30.0" prefWidth="29.0" styleClass="icon-btn" text="i" />

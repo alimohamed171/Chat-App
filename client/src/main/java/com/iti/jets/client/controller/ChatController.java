@@ -118,8 +118,8 @@ public class ChatController {
     private final List<ChatContactDTO> filteredContacts = new ArrayList<>();
     private final List<GroupChatDTO> filteredGroups = new ArrayList<>();
 
-    private ChatContactDTO selectedContact;
-    private GroupChatDTO selectedGroup;
+    public ChatContactDTO selectedContact;
+    public GroupChatDTO selectedGroup;
     private int selectedChatId;
     private boolean isGroupChat = false;
 
@@ -1024,4 +1024,19 @@ public class ChatController {
             handleSelectedProfileInfo();
         }
     }
+
+    @FXML
+    public Circle notificationBadge;
+
+    @FXML
+    private void handleShowNotifications() {
+        PopupWindowFactory.showPopUpWindow(
+                "Notifications",
+                "/fxml/notifications-view.fxml"
+        );
+
+        // Hide badge when opened
+        notificationBadge.setVisible(false);
+    }
+
 }

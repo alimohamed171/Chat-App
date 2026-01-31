@@ -3,6 +3,7 @@ package com.iti.jets.client.network;
 import com.iti.jets.client.controller.ChatController;
 import com.iti.jets.client.service.GroupMessageService;
 import com.iti.jets.client.service.MessageService;
+import com.iti.jets.client.util.ui.NotificationService;
 import com.iti.jets.client.service.UpdateStatusService;
 import com.iti.jets.client.util.AlertFactory;
 import com.iti.jets.common.dto.model.GroupChatDTO;
@@ -17,8 +18,6 @@ import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.rmi.client.IClientCallback;
 import javafx.application.Platform;
 
-import javax.rmi.ssl.SslRMIClientSocketFactory;
-import javax.rmi.ssl.SslRMIServerSocketFactory;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 
@@ -118,8 +117,25 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
 
                 MessageService messageService = new MessageService(chatController.messageList, chatController.messageScrollPane);
                 try {
+
                     ChatType chatType = messageService.getChatType(message.getChatId());
                     if (chatType == ChatType.DIRECT) {
+
+                        chatController.updateLastMessageUI(
+                                message.getSenderId(),
+                                message.getContent(),
+                                message.getSentAt(),
+                                false
+                        );
+
+                        NotificationService.add(
+                                "New message from " + message.getSender().getUserName()
+                        );
+                        chatController.notificationBadge.setVisible(true);
+
+                        if(chatController.selectedContact.getUser().getUserId() != message.getSenderId()){
+                            return;
+                        }
 
                         if (message.getMessageType() == MessageType.FILE) {
                             messageService.addFileMessage(message, false);
@@ -128,21 +144,29 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                         }
 
                     } else {
+
+//                        NotificationService.add(
+//                                "New message in group " + message.getChatId()
+//                        );
+//                        chatController.notificationBadge.setVisible(true);
+
+                        NotificationService.add(
+                                "New message from " + message.getSender().getUserName()
+                        );
+                        chatController.notificationBadge.setVisible(true);
+
+                        if(chatController.selectedGroup.getChatId() != message.getChatId()){
+                            return;
+                        }
+
                         GroupMessageService groupMessageService = new GroupMessageService(chatController.messageList, chatController.messageScrollPane);
+
                         if (message.getMessageType() == MessageType.FILE) {
                             groupMessageService.addGroupFileMessage(message, false);
                         } else {
                             groupMessageService.addGroupMessage(message, false);
                         }
                     }
-
-                    chatController.updateLastMessageUI(
-                            message.getSenderId(),
-                            message.getContent(),
-                            message.getSentAt(),
-                            false
-                    );
-
                 } catch (RuntimeException e) {
                     AlertFactory.showError(e.getMessage());
                 }

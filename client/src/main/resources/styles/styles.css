@@ -251,8 +251,8 @@
 }
 
 .icon-btn:hover {
-    -fx-background-color: #f3f4f6;
-    -fx-background-radius: 50;
+    -fx-border-radius: 50;
+    -fx-background-color: #d1f0f0;
 }
 
 .icon-btn-light {
@@ -763,4 +763,12 @@
     -fx-border-color: #ddd;
     -fx-border-radius: 8;
     -fx-background-radius: 8;
+}
+
+.clear-btn-not{
+    -fx-background-color: transparent;
+}
+
+.clear-btn-not:hover{
+    -fx-background-color: #d1f0f0;
 }
