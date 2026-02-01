@@ -139,7 +139,6 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                             return;
                         }
 
-
                         if (message.getMessageType() == MessageType.FILE) {
                             messageService.addFileMessage(message, false);
                         } else {
@@ -147,11 +146,6 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                         }
 
                     } else {
-
-//                        NotificationService.add(
-//                                "New message in group " + message.getChatId()
-//                        );
-//                        chatController.notificationBadge.setVisible(true);
 
                         NotificationService.add(
                                 "New message from " + message.getSender().getUserName() + " in a group"

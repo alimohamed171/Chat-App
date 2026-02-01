@@ -176,26 +176,24 @@ public class GroupInfoController {
     }
 
     private void handleRemoveMember(UserDTO member) {
-        boolean confirmed = AlertFactory.showConfirmation(
-                "Remove Member",
-                "Are you sure you want to remove " + member.getUserName() + " from the group?"
-        );
 
-        if (!confirmed) return;
+        AlertFactory.showInfo("Remove member from group feature coming soon!");
 
-        try {
-            groupChatClientService.removeGroupMember(
-                    currentGroup.getChatId(),
-                    member.getUserId(),
-                    SessionManager.getCurrentUser().getUserId()
-            );
-
-            AlertFactory.showSuccess("Member removed successfully");
-            loadGroupMembers(); // Reload the list
-
-        } catch (RemoteException e) {
-            AlertFactory.showError("Failed to remove member: " + e.getMessage());
-        }
+//        if (!confirmed) return;
+//
+//        try {
+//            groupChatClientService.removeGroupMember(
+//                    currentGroup.getChatId(),
+//                    member.getUserId(),
+//                    SessionManager.getCurrentUser().getUserId()
+//            );
+//
+//            AlertFactory.showSuccess("Member removed successfully");
+//            loadGroupMembers(); // Reload the list
+//
+//        } catch (RemoteException e) {
+//            AlertFactory.showError("Failed to remove member: " + e.getMessage());
+//        }
     }
 
     @FXML

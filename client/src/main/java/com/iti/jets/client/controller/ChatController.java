@@ -1046,7 +1046,9 @@ public class ChatController {
     private void handleShowNotifications() {
         PopupWindowFactory.showPopUpWindow(
                 "Notifications",
-                "/fxml/notifications-view.fxml"
+                "/fxml/notifications-view.fxml",
+                (Void) -> {}
+
         );
 
         // Hide badge when opened
