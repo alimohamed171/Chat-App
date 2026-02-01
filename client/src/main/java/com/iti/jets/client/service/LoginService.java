@@ -117,7 +117,6 @@ public class LoginService {
                 GlobalPreferences.saveSession(sessionId);
                 GlobalPreferences.saveName(user.getUserName());
             }
-            AlertFactory.showSuccess("Welcome " + user.getUserName());
             // Update the user statues
             UpdateStatusService updateStatusService = new UpdateStatusService();
             updateStatusService.updateStatus(UserStatus.AVAILABLE);

@@ -151,7 +151,7 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
 //                        chatController.notificationBadge.setVisible(true);
 
                         NotificationService.add(
-                                "New message from " + message.getSender().getUserName()
+                                "New message from " + message.getSender().getUserName() + " in a group"
                         );
                         chatController.notificationBadge.setVisible(true);
 
@@ -191,6 +191,9 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
 
             Platform.runLater(() -> {
                 chatController.addNewContact(newContact);
+
+                NotificationService.add("You have a new friend: " + user.getUserName());
+                chatController.notificationBadge.setVisible(true);
             });
         }
     }
@@ -198,9 +201,12 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
     @Override
     public void onGroupCreated(GroupChatDTO group) throws RemoteException {
         if (chatController != null) {
-            Platform.runLater(() ->
-                    chatController.addNewGroup(group)
-            );
+            Platform.runLater(() -> {
+                chatController.addNewGroup(group);
+
+                NotificationService.add("You were added to a new group: " + group.getGroupName());
+                chatController.notificationBadge.setVisible(true);
+            });
         }
     }
 }

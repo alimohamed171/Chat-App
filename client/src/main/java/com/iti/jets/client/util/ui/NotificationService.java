@@ -21,6 +21,10 @@ public class NotificationService {
         notifications.clear();
     }
 
+    public static void remove(NotificationItem n) {
+        notifications.remove(n);
+    }
+
     public static boolean hasUnread() {
         return !notifications.isEmpty();
     }
