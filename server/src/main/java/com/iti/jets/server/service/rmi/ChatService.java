@@ -23,6 +23,7 @@ public class ChatService extends UnicastRemoteObject implements IChatService {
 
     private final ChatBusinessService chatBusinessService;
     private final ClientManager clientManager;
+    private static final String UPLOAD_PATH = "server_storage/uploads/";
 
     public ChatService(ChatBusinessService chatBusinessService) throws RemoteException {
 //        super(0,new SslRMIClientSocketFactory(),
@@ -54,7 +55,6 @@ public class ChatService extends UnicastRemoteObject implements IChatService {
             return ResponseFactory.failureResponse(res.getMessage());
         }
     }
-    private static final String UPLOAD_PATH = "server_storage/uploads/";
 
     @Override
     public BaseResponse<Void> sendFileChunk(int chatId, UserDTO sender, String fileName, byte[] chunk, boolean isLast, boolean isGroup) throws RemoteException {

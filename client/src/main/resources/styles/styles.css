@@ -5,7 +5,7 @@
 }
 
 .add-contacts-background {
-    -fx-background-color: #ffffff;
+    -fx-background-color: linear-gradient(to bottom, #e8f8f8, #ffffff);
 }
 
 /* ===== LOGIN/REGISTER PANELS ===== */
@@ -251,7 +251,7 @@
 }
 
 .icon-btn:hover {
-    -fx-background-color: #f3f4f6;
+    -fx-background-color: #d1f0f0;
     -fx-background-radius: 50;
 }
 
@@ -798,4 +798,8 @@
 
 .delete-btn:hover{
     -fx-background-color: #0ea5a4;
+}
+
+.notofication-container{
+    -fx-background-color: linear-gradient(to bottom, #e8f8f8, #ffffff);
 }

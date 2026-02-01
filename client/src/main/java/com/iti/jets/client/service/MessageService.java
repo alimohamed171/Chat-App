@@ -12,6 +12,7 @@ import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.common.dto.response.ChatContactDTO;
 import com.iti.jets.common.enums.ChatType;
 import com.iti.jets.common.enums.MessageType;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -199,17 +200,23 @@ public class MessageService {
     }
 
     public void performSendingMessage(MessageDTO message) {
-        try {
-            BaseResponse<Void> response = RmiManager.getInstance()
-                    .getChatService()
-                    .sendMessage(message);
+        new Thread(() -> {
+            try {
+                BaseResponse<Void> response = RmiManager.getInstance()
+                        .getChatService()
+                        .sendMessage(message);
 
-            if (!response.isSuccess()) {
-                AlertFactory.showError("Failed to send message: " + response.getMessage());
+                if (!response.isSuccess()) {
+                    Platform.runLater(() ->
+                            AlertFactory.showError("Failed to send message: " + response.getMessage())
+                    );
+                }
+            } catch (RemoteException e) {
+                Platform.runLater(() ->
+                        AlertFactory.showError("Connection error: Cannot reach server")
+                );
             }
-        } catch (RemoteException e) {
-            AlertFactory.showError("Connection error: Cannot reach server");
-        }
+        }).start();
     }
 
     public ChatType getChatType(int chatId) {

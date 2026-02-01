@@ -12,6 +12,7 @@ import com.iti.jets.common.dto.model.MessageFormatDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.common.enums.MessageType;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -282,16 +283,22 @@ public class GroupMessageService {
     }
 
     public void performSendingGroupMessage(MessageDTO message) {
-        try {
-            BaseResponse<Void> response = RmiManager.getInstance()
-                    .getGroupChatService()
-                    .sendGroupMessage(message);
+        new Thread(() -> {
+            try {
+                BaseResponse<Void> response = RmiManager.getInstance()
+                        .getGroupChatService()
+                        .sendGroupMessage(message);
 
-            if (!response.isSuccess()) {
-                AlertFactory.showError("Failed to send message: " + response.getMessage());
+                if (!response.isSuccess()) {
+                    Platform.runLater(() ->
+                            AlertFactory.showError("Failed to send message: " + response.getMessage())
+                    );
+                }
+            } catch (RemoteException e) {
+                Platform.runLater(() ->
+                        AlertFactory.showError("Connection error: Cannot reach server")
+                );
             }
-        } catch (RemoteException e) {
-            AlertFactory.showError("Connection error: Cannot reach server");
-        }
+        }).start();
     }
 }
