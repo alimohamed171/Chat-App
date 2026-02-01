@@ -784,3 +784,18 @@
 .error-border {
     -fx-border-color: #e74c3c !important;
 }
+.clear-btn-not{
+    -fx-background-color: transparent;
+}
+
+.clear-btn-not:hover{
+    -fx-background-color: #d1f0f0;
+}
+
+.delete-btn{
+    -fx-background-color: #77baba;
+}
+
+.delete-btn:hover{
+    -fx-background-color: #0ea5a4;
+}

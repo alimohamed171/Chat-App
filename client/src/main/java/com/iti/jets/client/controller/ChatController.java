@@ -49,9 +49,9 @@ public class ChatController {
     private VBox profilePanel;
 
     @FXML
-    private HBox chatHeader;
+    public HBox chatHeader;
     @FXML
-    private HBox chatBottom;
+    public HBox chatBottom;
 
     @FXML
     private Button sendMessageButton;
@@ -107,7 +107,7 @@ public class ChatController {
     private MenuButton categoryFilterMenu;
 
 
-    private String currentView = "contacts"; // "contacts", "groups", "requests"
+    public String currentView = "contacts"; // "contacts", "groups", "requests"
 
     private final ContactClientService contactClientService = new ContactClientService();
     private final GroupChatClientService groupChatClientService = new GroupChatClientService();
@@ -118,8 +118,8 @@ public class ChatController {
     private final List<ChatContactDTO> filteredContacts = new ArrayList<>();
     private final List<GroupChatDTO> filteredGroups = new ArrayList<>();
 
-    private ChatContactDTO selectedContact;
-    private GroupChatDTO selectedGroup;
+    public ChatContactDTO selectedContact;
+    public GroupChatDTO selectedGroup;
     private int selectedChatId;
     private boolean isGroupChat = false;
 
@@ -235,7 +235,7 @@ public class ChatController {
     }
 
     @FXML
-    private void showGroups() {
+    public void showGroups() {
         currentView = "groups";
         isGroupChat = true;
 
@@ -325,7 +325,7 @@ public class ChatController {
         }
     }
 
-    private void refreshContactListUI(List<ChatContactDTO>categoryList) {
+    private void refreshContactListUI(List<ChatContactDTO> categoryList) {
         contactList.getChildren().clear();
         categoryList.forEach(c -> contactList.getChildren().add(createContactItem(c)));
         chatHeader.setVisible(true);
@@ -357,6 +357,7 @@ public class ChatController {
 
         return root;
     }
+
     private void initializeCategoryDropdown() {
         categoryFilterMenu.getItems().clear();
 
@@ -389,6 +390,7 @@ public class ChatController {
         createNew.setOnAction(e -> handleCreateCategory());
         categoryFilterMenu.getItems().add(createNew);
     }
+
     private void resetDropdownSelection(CheckMenuItem selectedItem) {
         categoryFilterMenu.getItems().forEach(item -> {
             if (item instanceof CheckMenuItem && item != selectedItem) {
@@ -397,6 +399,7 @@ public class ChatController {
         });
         categoryFilterMenu.setText(selectedItem.getText());
     }
+
     private void handleCreateCategory() {
 
         PopupWindowFactory.showPopUpWindow("Create New Category",
@@ -470,6 +473,8 @@ public class ChatController {
         root.setPadding(new Insets(12));
         root.getStyleClass().add("contact-item");
 
+        root.setUserData(group.getChatId());
+
         // Group avatar (use group picture or create from name)
         Node avatar = ProfilePicUtil.createAvatar(group.getGroupName(), group.getGroupPicture());
 
@@ -491,6 +496,8 @@ public class ChatController {
 
     private void selectGroup(GroupChatDTO group) {
         if (group == null) return;
+
+        handleCloseProfile();
 
         this.selectedGroup = group;
         this.selectedContact = null;
@@ -574,18 +581,27 @@ public class ChatController {
         if (isGroupChat && selectedGroup != null) {
             // Send group message
             GroupMessageService groupMessageService = new GroupMessageService(messageList, messageScrollPane);
-            EmptyStates.hideEmptyConversationState(messageList);
+            EmptyStates.hideEmptyState(messageList, null, false);
             groupMessageService.addGroupMessage(message, true);
             messageInput.clear();
             groupMessageService.performSendingGroupMessage(message);
         } else if (!isGroupChat && selectedContact != null) {
             // Send direct message
             MessageService messageService = new MessageService(messageList, messageScrollPane);
-            EmptyStates.hideEmptyConversationState(messageList);
+            EmptyStates.hideEmptyState(messageList, null, false);
             messageService.addMessage(message, true);
             messageInput.clear();
             messageService.performSendingMessage(message);
         }
+
+        if (selectedContact != null)
+            updateLastMessageUI(
+                    selectedContact.getUser().getUserId(),
+                    message.getContent(),
+                    message.getSentAt(),
+                    true
+            );
+
         messageScrollPane.setVvalue(messageScrollPane.getVmax());
     }
 
@@ -633,7 +649,7 @@ public class ChatController {
         emojiService.handleShowEmoji(event);
     }
 
-    private void loadFriendRequests() {
+    public void loadFriendRequests() {
         contactList.getChildren().clear();
 
         try {
@@ -824,7 +840,7 @@ public class ChatController {
         contactList.getChildren().add(0, contactItem);
 
         // 5. Hide empty state if visible
-        EmptyStates.hideEmptyConversationState(contactList);
+        EmptyStates.hideEmptyState(null, contactList, false);
     }
 
     public void updateUserStatusUI(int userId, UserStatus newStatus) {
@@ -937,15 +953,80 @@ public class ChatController {
         }
     }
 
+    public void addNewGroup(GroupChatDTO newGroup) {
+        // Prevent duplicates
+        boolean exists = groups.stream()
+                .anyMatch(g -> g.getChatId() == newGroup.getChatId());
+
+        if (exists) return;
+
+        // Update data model
+        groups.add(0, newGroup);
+
+        // Only update UI if currently on groups tab
+        if (currentView.equals("groups")) {
+            // Add to UI
+            HBox groupItem = createGroupItem(newGroup);
+            contactList.getChildren().add(0, groupItem);
+
+            // Hide empty state if visible
+            EmptyStates.hideEmptyState(null, contactList, true);
+
+            // If this is the first group, select it and update header
+            if (groups.size() == 1) {
+                selectGroup(newGroup);
+            }
+        }
+    }
+
+
+    public void updateLastMessageUI(int userId, String content, LocalDateTime time, boolean seen) {
+        for (Node node : contactList.getChildren()) {
+
+            if (!(node instanceof HBox row)) continue;
+
+            Object data = row.getUserData();
+            if (!(data instanceof Integer rowUserId)) continue;
+
+            if (rowUserId != userId) continue;
+
+            // info box (name + message)
+            VBox infoBox = (VBox) row.getChildren().get(1);
+            Label messageLabel = (Label) infoBox.getChildren().get(1);
+
+            String text = content.length() > 30
+                    ? content.substring(0, 30) + "..."
+                    : content;
+
+            messageLabel.setText(text);
+            messageLabel.getStyleClass().remove("empty-last-message");
+            messageLabel.getStyleClass().remove("last-message");
+
+            if (!seen) {
+                messageLabel.getStyleClass().add("last-message");
+            }
+
+            // time label
+            Label timeLabel = (Label) row.getChildren().get(2);
+            timeLabel.setText(TimeUtil.formatMessageTime(time));
+
+            // move to top
+            contactList.getChildren().remove(row);
+            contactList.getChildren().add(0, row);
+
+            break;
+        }
+    }
+
     @FXML
     private void handleShowGroupInfo() {
-        if (selectedGroup ==null) return;
+        if (selectedGroup == null) return;
 
         PopupWindowFactory.showPopUpWindow(
                 "Group Information",
                 "/fxml/group-info-view.fxml",
                 (GroupInfoController controller) ->
-                        controller.setGroupData(selectedGroup)
+                        controller.setGroupData(selectedGroup, this)
         );
     }
 
@@ -956,6 +1037,20 @@ public class ChatController {
         } else if (!isGroupChat && selectedContact != null) {
             handleSelectedProfileInfo();
         }
+    }
+
+    @FXML
+    public Circle notificationBadge;
+
+    @FXML
+    private void handleShowNotifications() {
+        PopupWindowFactory.showPopUpWindow(
+                "Notifications",
+                "/fxml/notifications-view.fxml"
+        );
+
+        // Hide badge when opened
+        notificationBadge.setVisible(false);
     }
 
 }

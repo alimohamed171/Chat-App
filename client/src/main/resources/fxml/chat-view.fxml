@@ -2,6 +2,7 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckMenuItem?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.MenuButton?>
 <?import javafx.scene.control.MenuItem?>
@@ -18,12 +19,11 @@
 <?import javafx.scene.shape.Circle?>
 <?import javafx.scene.text.Font?>
 
-<?import javafx.scene.control.CheckMenuItem?>
 <BorderPane prefHeight="700" prefWidth="1200" styleClass="root" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.ChatController">
 
     <!-- Left Sidebar -->
     <left>
-        <VBox prefHeight="700.0" prefWidth="353.0" spacing="5.0" styleClass="sidebar">
+        <VBox prefHeight="700.0" prefWidth="353.0" spacing="3.0" styleClass="sidebar">
             <!-- User Header -->
             <HBox alignment="CENTER_LEFT" prefHeight="50.0" prefWidth="320.0" spacing="12" styleClass="sidebar-header">
                 <padding>
@@ -32,7 +32,7 @@
 
                 <StackPane fx:id="userAvatarContainer" minHeight="40.0" minWidth="40.0" prefHeight="40.0" prefWidth="40.0" />
 
-                <VBox alignment="CENTER_LEFT" fillWidth="false" spacing="2">
+                <VBox alignment="CENTER_LEFT" fillWidth="false" spacing="5.0">
                     <Label fx:id="userNameLabel" styleClass="header-name">
                         <font>
                             <Font name="System Bold" size="14.0" />
@@ -90,7 +90,7 @@
                 <TextField fx:id="searchBox" promptText="Search contacts..." styleClass="search-input" />
                 <HBox prefHeight="100.0" prefWidth="200.0" spacing="15.0">
                     <children>
-                        <Button fx:id="addContactsButton" mnemonicParsing="false" onAction="#handleAddContact" prefHeight="30.0" prefWidth="158.0" styleClass="add-contacts-button" text="+   Add Contacts">
+                        <Button fx:id="addContactsButton" mnemonicParsing="false" onAction="#handleAddContact" prefHeight="30.0" prefWidth="158.0" style="-fx-background-color: white;" styleClass="add-contacts-button" text="+   Add Contacts">
                             <HBox.margin>
                                 <Insets top="10.0" />
                             </HBox.margin>
@@ -98,7 +98,7 @@
                                 <Font size="14.0" />
                             </font>
                         </Button>
-                        <Button fx:id="addNewGroupButton" mnemonicParsing="false" onAction="#handleCreateGroup" prefHeight="30.0" prefWidth="158.0" styleClass="add-contacts-button" text="👥   New Group">
+                        <Button fx:id="addNewGroupButton" mnemonicParsing="false" onAction="#handleCreateGroup" prefHeight="30.0" prefWidth="158.0" style="-fx-background-color: white;" styleClass="add-contacts-button" text="👥   New Group">
                             <font>
                                 <Font size="14.0" />
                             </font>
@@ -110,19 +110,28 @@
                 </HBox>
             </VBox>
             <!--Categories drop down menu-->
-            <HBox alignment="CENTER_LEFT" spacing="10.0" >
+            <HBox alignment="CENTER_LEFT" prefHeight="50.0" prefWidth="354.0" spacing="20.0">
                 <padding>
-                    <Insets left="16" right="16" bottom="10" />
+                    <Insets bottom="10" left="16" right="16" />
                 </padding>
-                <MenuButton fx:id="categoryFilterMenu" mnemonicParsing="false" prefHeight="30.0" prefWidth="280.0"
-                             text="All Categories">
+                <MenuButton fx:id="categoryFilterMenu" mnemonicParsing="false" prefHeight="30.0" prefWidth="247.0" style="-fx-background-color: white;" styleClass="add-contacts-button" text=" All Categories">
 
                     <items>
                         <CheckMenuItem selected="true" text="All Categories" />
                         <SeparatorMenuItem />
                         <MenuItem text="+ Create New Category" />
                     </items>
+               <font>
+                  <Font size="14.0" />
+               </font>
                 </MenuButton>
+
+                <StackPane fx:id="notificationButtonContainer">
+                    <Button fx:id="notificationButton" onAction="#handleShowNotifications" styleClass="icon-btn" text="🔔" />
+
+                    <!-- Red bubble -->
+                    <Circle fx:id="notificationBadge" fill="red" radius="6" translateX="-4" translateY="4" visible="false" StackPane.alignment="TOP_RIGHT" />
+                </StackPane>
             </HBox>
             <!-- Tabs: Contacts/Friend Requests -->
             <HBox alignment="CENTER" prefHeight="56.0" prefWidth="320.0" styleClass="tabs-container">
@@ -158,6 +167,7 @@
                     <Label fx:id="chatHeaderName" styleClass="chat-header-name" />
                     <Label fx:id="chatHeaderStatus" styleClass="chat-header-status" />
                 </VBox>
+
                 <Button styleClass="icon-btn" text="📞" />
                 <Button styleClass="icon-btn" text="📷" />
                 <Button fx:id="infoButton" onAction="#handleInfoAction" prefHeight="30.0" prefWidth="29.0" styleClass="icon-btn" text="i" />

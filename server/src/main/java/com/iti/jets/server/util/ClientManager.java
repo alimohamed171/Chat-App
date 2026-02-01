@@ -1,5 +1,6 @@
 package com.iti.jets.server.util;
 
+import com.iti.jets.common.dto.model.GroupChatDTO;
 import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.dto.request.UpdateUserDataRequestDTO;
 import com.iti.jets.common.enums.UserStatus;
@@ -164,6 +165,22 @@ public class ClientManager {
             }
         }
     }
+
+    public void notifyNewGroupMembers(GroupChatDTO group, List<Integer> memberIds) {
+
+        for (Integer memberId : memberIds) {
+            IClientCallback callback = clientCallbacks.get(memberId);
+
+            if (callback != null) {
+                try {
+                    callback.onGroupCreated(group);
+                } catch (RemoteException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
 }
 
 

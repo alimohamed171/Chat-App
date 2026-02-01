@@ -13,13 +13,16 @@ import javafx.scene.layout.VBox;
 
 public final class EmptyStates {
 
-    private static VBox emptyConversationState;
 
-    public static VBox createEmptyContactState(EventHandler<ActionEvent> onAddContact) {
-        VBox emptyState = new VBox(16);
-        emptyState.setAlignment(Pos.CENTER);
-        emptyState.setPadding(new Insets(40, 20, 40, 20));
-        emptyState.getStyleClass().add("empty-state");
+    private static VBox emptyConversationState;
+    private static VBox emptyContactState;
+    private static VBox emptyGroupState;
+
+    public static void createEmptyContactState(EventHandler<ActionEvent> onAddContact) {
+        emptyContactState = new VBox(16);
+        emptyContactState.setAlignment(Pos.CENTER);
+        emptyContactState.setPadding(new Insets(40, 20, 40, 20));
+        emptyContactState.getStyleClass().add("empty-state");
 
         // Icon
         Label icon = new Label("👥");
@@ -40,18 +43,18 @@ public final class EmptyStates {
         addContactBtn.getStyleClass().add("btn-primary");
         addContactBtn.setOnAction(onAddContact);
 
-        emptyState.getChildren().addAll(icon, title, subtitle, addContactBtn);
+        emptyContactState.getChildren().addAll(icon, title, subtitle, addContactBtn);
 
-        return emptyState;
+//        return emptyState;
     }
 
     public static void showEmptyGroupsState(VBox contactList, VBox messageList, HBox chatHeader, HBox chatBottom, Label chatHeaderName,
                                             Label chatHeaderStatus, EventHandler<ActionEvent> onCreateGroup) {
         contactList.getChildren().clear();
 
-        VBox emptyState = new VBox(16);
-        emptyState.setAlignment(Pos.CENTER);
-        emptyState.setPadding(new Insets(40));
+        emptyGroupState = new VBox(16);
+        emptyGroupState.setAlignment(Pos.CENTER);
+        emptyGroupState.setPadding(new Insets(40));
 
         Label icon = new Label("👥");
         icon.getStyleClass().add("friend-icon");
@@ -67,8 +70,8 @@ public final class EmptyStates {
         createBtn.getStyleClass().add("btn-primary");
         createBtn.setOnAction(onCreateGroup);
 
-        emptyState.getChildren().addAll(icon, title, subtitle, createBtn);
-        contactList.getChildren().add(emptyState);
+        emptyGroupState.getChildren().addAll(icon, title, subtitle, createBtn);
+        contactList.getChildren().add(emptyGroupState);
 
         chatHeader.setVisible(false);
         chatHeader.setManaged(false);
@@ -136,7 +139,8 @@ public final class EmptyStates {
         messageList.getChildren().clear();
 
         // Empty state for contact list
-        VBox emptyContactState = EmptyStates.createEmptyContactState(onAddContact);
+        EmptyStates.createEmptyContactState(onAddContact);
+
         contactList.getChildren().add(emptyContactState);
 
         // Empty state for chat area
@@ -154,7 +158,7 @@ public final class EmptyStates {
     }
 
     public static void showEmptyConversationState(ChatContactDTO contact, VBox messageList) {
-        hideEmptyConversationState(messageList);
+        hideEmptyState(messageList, null, false);
 
         emptyConversationState = new VBox(16);
         emptyConversationState.setAlignment(Pos.CENTER);
@@ -187,7 +191,7 @@ public final class EmptyStates {
     }
 
     public static void showEmptyGroupConversationState(String groupName, VBox messageList) {
-        hideEmptyConversationState(messageList);
+        hideEmptyState(messageList, null, true);
 
         emptyConversationState = new VBox(16);
         emptyConversationState.setAlignment(Pos.CENTER);
@@ -210,10 +214,23 @@ public final class EmptyStates {
         messageList.getChildren().add(emptyConversationState);
     }
 
-    public static void hideEmptyConversationState(VBox messageList) {
-        if (emptyConversationState != null) {
-            messageList.getChildren().remove(emptyConversationState);
-            emptyConversationState = null;
+    public static void hideEmptyState(VBox messageList, VBox contactList, boolean isGroup) {
+        if (messageList != null) {
+            if (emptyConversationState != null) {
+                messageList.getChildren().remove(emptyConversationState);
+                emptyConversationState = null;
+            }
+        } else if (contactList != null) {
+            if (isGroup) {
+                if (emptyGroupState != null) {
+                    contactList.getChildren().remove(emptyGroupState);
+                    emptyGroupState = null;
+                }
+            } else if (emptyContactState != null) {
+                contactList.getChildren().remove(emptyContactState);
+                emptyContactState = null;
+            }
         }
+
     }
 }

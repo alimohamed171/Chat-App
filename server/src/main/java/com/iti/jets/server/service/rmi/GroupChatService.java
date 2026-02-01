@@ -7,6 +7,7 @@ import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.common.rmi.server.IGroupChatService;
 import com.iti.jets.server.service.business.GroupChatBusinessService;
+import com.iti.jets.server.util.ClientManager;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
@@ -16,12 +17,14 @@ public class GroupChatService extends UnicastRemoteObject implements IGroupChatS
 
     private final GroupChatBusinessService groupChatBusinessService;
     private final ChatService chatService;
+    private final ClientManager clientManager;
 
     public GroupChatService(GroupChatBusinessService groupChatBusinessService, ChatService chatService) throws RemoteException {
         //        super(0,new SslRMIClientSocketFactory(),
 //                new SslRMIServerSocketFactory());
         this.groupChatBusinessService = groupChatBusinessService;
         this.chatService = chatService;
+        this.clientManager = ClientManager.getInstance();
     }
 
     @Override
@@ -32,13 +35,18 @@ public class GroupChatService extends UnicastRemoteObject implements IGroupChatS
             int adminId,
             List<Integer> memberIds) throws RemoteException {
 
-        return groupChatBusinessService.handleCreateGroupChat(
+        BaseResponse<GroupChatDTO> res = groupChatBusinessService.handleCreateGroupChat(
                 groupName,
                 groupDescription,
                 groupPicture,
                 adminId,
                 memberIds
         );
+
+        if(res.isSuccess()){
+            clientManager.notifyNewGroupMembers(res.getData(), memberIds);
+        }
+        return res;
     }
 
     @Override

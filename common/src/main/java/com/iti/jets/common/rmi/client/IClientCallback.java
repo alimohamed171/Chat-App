@@ -1,8 +1,10 @@
 
 package com.iti.jets.common.rmi.client;
 
+import com.iti.jets.common.dto.model.GroupChatDTO;
 import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.dto.request.UpdateUserDataRequestDTO;
+import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
 import com.iti.jets.common.enums.UserStatus;
 
 import java.rmi.Remote;
@@ -33,4 +35,6 @@ public interface IClientCallback extends Remote {
     void onUserDataUpdate(UpdateUserDataRequestDTO request) throws RemoteException;
 
     void onFriendAdded(int friendId) throws RemoteException;
+
+    void onGroupCreated(GroupChatDTO group) throws RemoteException;
 }
