@@ -74,8 +74,21 @@ public class RegisterController {
         countryCombo.getItems().addAll(Countries.values());
         setupPasswordListeners();
         showStep(1);
+        addLengthLimiter(usernameField, 20);
+        addLengthLimiter(phoneField, 11);
+        addLengthLimiter(passwordField, 32);
+        addLengthLimiter(confirmPasswordField, 32);
+        addLengthLimiter(emailField, 32);
+
     }
 
+    private void addLengthLimiter(TextField field, int maxLength) {
+        field.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal.length() > maxLength) {
+                field.setText(oldVal);
+            }
+        });
+    }
     private void setupPasswordListeners() {
         passwordField.textProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal.length() >= 8) {
@@ -201,6 +214,7 @@ public class RegisterController {
                 showStep(3);
             }
         } else {
+
             if (validateStep3()) {
                 Gender selectedGender = maleRadio.isSelected() ? Gender.MALE : Gender.FEMALE;
                 RegisterRequestDTO request = new RegisterRequestDTO(
@@ -215,7 +229,12 @@ public class RegisterController {
                         null,
                         selectedProfilePicture
                 );
-                registerService.performRegister(request);
+                try{
+                    registerService.performRegister(request);
+                }catch(Exception e)
+                {
+                    showError("couldn't connect to server");
+                }
             }
         }
     }

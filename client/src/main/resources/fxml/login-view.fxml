@@ -65,7 +65,7 @@
             <!-- Phone -->
             <VBox spacing="6">
                 <Label styleClass="input-label" text="Phone Number" />
-                <TextField fx:id="phoneField" promptText="+20 000-0000-000 " styleClass="text-input" />
+                <TextField fx:id="phoneField" promptText="01211364738" styleClass="text-input" />
             </VBox>
 
             <!-- Password -->

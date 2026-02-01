@@ -137,6 +137,9 @@ public class ChatController {
         } catch (RemoteException e) {
             e.printStackTrace();
         }
+        messageList.heightProperty().addListener((obs, oldVal, newVal) -> {
+            messageScrollPane.setVvalue(1.0);
+        });
     }
 
     /* ===================== Setup Configurations ===================== */
