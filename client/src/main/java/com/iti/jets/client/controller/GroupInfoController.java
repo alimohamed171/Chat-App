@@ -51,10 +51,12 @@ public class GroupInfoController {
     private Button leaveGroupButton;
 
     private GroupChatDTO currentGroup;
+    private ChatController chatController;
     private final GroupChatClientService groupChatClientService = new GroupChatClientService();
 
-    public void setGroupData(GroupChatDTO group) {
+    public void setGroupData(GroupChatDTO group, ChatController chatController) {
         this.currentGroup = group;
+        this.chatController = chatController;
         loadGroupInfo();
         loadGroupMembers();
     }
@@ -131,13 +133,13 @@ public class GroupInfoController {
         );
 
         VBox info = new VBox(4);
-        
+
         HBox nameContainer = new HBox(8);
         nameContainer.setAlignment(Pos.CENTER_LEFT);
-        
+
         Label name = new Label(member.getUserName());
         name.getStyleClass().add("contact-name");
-        
+
         nameContainer.getChildren().add(name);
 
         // Show admin badge
@@ -164,7 +166,7 @@ public class GroupInfoController {
             Button removeButton = new Button("Remove");
             removeButton.getStyleClass().add("remove-member-btn");
             removeButton.setOnAction(e -> handleRemoveMember(member));
-            
+
             HBox spacer = new HBox();
             HBox.setHgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
             row.getChildren().addAll(spacer, removeButton);
@@ -205,7 +207,7 @@ public class GroupInfoController {
     @FXML
     private void handleLeaveGroup() {
         boolean isAdmin = SessionManager.getCurrentUser().getUserId() == currentGroup.getAdminId();
-        
+
         if (isAdmin) {
             AlertFactory.showError("Admin cannot leave the group. Please transfer admin rights first or delete the group.");
             return;
@@ -226,7 +228,13 @@ public class GroupInfoController {
             );
 
             AlertFactory.showSuccess("You have left the group");
+
             closeWindow();
+
+            // Refresh the groups list to remove the left group
+            if (chatController != null) {
+                chatController.showGroups();
+            }
 
         } catch (RemoteException e) {
             AlertFactory.showError("Failed to leave group: " + e.getMessage());

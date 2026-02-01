@@ -232,7 +232,7 @@ public class ChatController {
     }
 
     @FXML
-    private void showGroups() {
+    public void showGroups() {
         currentView = "groups";
         isGroupChat = true;
 
@@ -467,6 +467,9 @@ public class ChatController {
         root.setPadding(new Insets(12));
         root.getStyleClass().add("contact-item");
 
+        // Store group chat ID for later identification
+        root.setUserData(group.getChatId());
+
         // Group avatar (use group picture or create from name)
         Node avatar = ProfilePicUtil.createAvatar(group.getGroupName(), group.getGroupPicture());
 
@@ -489,15 +492,16 @@ public class ChatController {
     private void selectGroup(GroupChatDTO group) {
         if (group == null) return;
 
+        // Close any open profile panel
+        handleCloseProfile();
+
         this.selectedGroup = group;
         this.selectedContact = null;
         this.isGroupChat = true;
 
         chatHeaderAvatar.setGraphic(ProfilePicUtil.createAvatar(group.getGroupName(), group.getGroupPicture()));
         chatHeaderName.setText(group.getGroupName());
-//        chatHeaderStatus.setText(group.getGroupDescription() != null ? group.getGroupDescription() : "Group chat");
         chatHeaderStatus.setText("Group chat");
-
 
         GroupMessageService groupMessageService = new GroupMessageService(messageList, messageScrollPane);
         selectedChatId = groupMessageService.loadMessagesForGroup(group);
@@ -824,6 +828,32 @@ public class ChatController {
         EmptyStates.hideEmptyConversationState(contactList);
     }
 
+    public void addNewGroup(GroupChatDTO newGroup) {
+        // Prevent duplicates
+        boolean exists = groups.stream()
+                .anyMatch(g -> g.getChatId() == newGroup.getChatId());
+
+        if (exists) return;
+
+        // Update data model
+        groups.add(0, newGroup);
+
+        // Only update UI if currently on groups tab
+        if (currentView.equals("groups")) {
+            // Add to UI
+            HBox groupItem = createGroupItem(newGroup);
+            contactList.getChildren().add(0, groupItem);
+
+            // Hide empty state if visible
+            EmptyStates.hideEmptyConversationState(contactList);
+
+            // If this is the first group, select it and update header
+            if (groups.size() == 1) {
+                selectGroup(newGroup);
+            }
+        }
+    }
+
     public void updateUserStatusUI(int userId, UserStatus newStatus) {
         // 1. Sync the data list
         contacts.stream()
@@ -936,13 +966,13 @@ public class ChatController {
 
     @FXML
     private void handleShowGroupInfo() {
-        if (selectedGroup ==null) return;
+        if (selectedGroup == null) return;
 
         PopupWindowFactory.showPopUpWindow(
                 "Group Information",
                 "/fxml/group-info-view.fxml",
                 (GroupInfoController controller) ->
-                        controller.setGroupData(selectedGroup)
+                        controller.setGroupData(selectedGroup, this)
         );
     }
 
