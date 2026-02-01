@@ -12,6 +12,7 @@ import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.request.UpdateUserDataRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.ChatContactDTO;
+import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
 import com.iti.jets.common.enums.ChatType;
 import com.iti.jets.common.enums.MessageType;
 import com.iti.jets.common.enums.UserStatus;
@@ -133,9 +134,11 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                         );
                         chatController.notificationBadge.setVisible(true);
 
-                        if(chatController.selectedContact.getUser().getUserId() != message.getSenderId()){
+                        if (chatController.selectedContact == null ||
+                                chatController.selectedContact.getUser().getUserId() != message.getSenderId()) {
                             return;
                         }
+
 
                         if (message.getMessageType() == MessageType.FILE) {
                             messageService.addFileMessage(message, false);
@@ -155,7 +158,8 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                         );
                         chatController.notificationBadge.setVisible(true);
 
-                        if(chatController.selectedGroup.getChatId() != message.getChatId()){
+                        if (chatController.selectedGroup == null ||
+                                chatController.selectedGroup.getChatId() != message.getChatId()) {
                             return;
                         }
 
@@ -168,6 +172,7 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                         }
                     }
                 } catch (RuntimeException e) {
+                    e.printStackTrace();
                     AlertFactory.showError(e.getMessage());
                 }
             });
@@ -209,4 +214,24 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
             });
         }
     }
+//
+//    @Override
+//    public void onFriendRequestReceived(IncomingFriendRequestDTO request) throws RemoteException {
+//        Platform.runLater(() -> {
+//            if (chatController != null) {
+//                // Show notification
+//                NotificationService.add(
+//                        request.getSenderName() + " has sent you a friend request"
+//                );
+//
+//                // Show the badge
+//                chatController.notificationBadge.setVisible(true);
+//
+//                // Update the requests tab if currently viewing it
+//                if ("requests".equals(chatController.currentView)) {
+//                    chatController.loadFriendRequests();
+//                }
+//            }
+//        });
+//    }
 }

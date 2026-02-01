@@ -40,6 +40,9 @@ public class ContactService extends UnicastRemoteObject implements IContactServi
                             clientManager.notifyOnAcceptedRequest(request.getOwnerId(), receiverId);
                         }
                     }
+                    else if(res.getStatus() == AddContactStatus.REQUEST_SENT){
+//                        clientManager.notify
+                    }
                 }
             }
             return results;
