@@ -37,6 +37,4 @@ public interface IClientCallback extends Remote {
     void onFriendAdded(int friendId) throws RemoteException;
 
     void onGroupCreated(GroupChatDTO group) throws RemoteException;
-
-//    void onFriendRequestReceived(IncomingFriendRequestDTO request) throws RemoteException;
 }

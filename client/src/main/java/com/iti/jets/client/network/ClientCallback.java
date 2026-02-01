@@ -214,24 +214,4 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
             });
         }
     }
-//
-//    @Override
-//    public void onFriendRequestReceived(IncomingFriendRequestDTO request) throws RemoteException {
-//        Platform.runLater(() -> {
-//            if (chatController != null) {
-//                // Show notification
-//                NotificationService.add(
-//                        request.getSenderName() + " has sent you a friend request"
-//                );
-//
-//                // Show the badge
-//                chatController.notificationBadge.setVisible(true);
-//
-//                // Update the requests tab if currently viewing it
-//                if ("requests".equals(chatController.currentView)) {
-//                    chatController.loadFriendRequests();
-//                }
-//            }
-//        });
-//    }
 }
