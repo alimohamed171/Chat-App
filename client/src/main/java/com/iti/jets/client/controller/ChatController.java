@@ -107,7 +107,7 @@ public class ChatController {
     private MenuButton categoryFilterMenu;
 
 
-    private String currentView = "contacts"; // "contacts", "groups", "requests"
+    public String currentView = "contacts"; // "contacts", "groups", "requests"
 
     private final ContactClientService contactClientService = new ContactClientService();
     private final GroupChatClientService groupChatClientService = new GroupChatClientService();
@@ -642,7 +642,7 @@ public class ChatController {
         emojiService.handleShowEmoji(event);
     }
 
-    private void loadFriendRequests() {
+    public void loadFriendRequests() {
         contactList.getChildren().clear();
 
         try {
@@ -973,7 +973,9 @@ public class ChatController {
 
             if (!(node instanceof HBox row)) continue;
 
-            int rowUserId = (int) row.getUserData();
+            Object data = row.getUserData();
+            if (!(data instanceof Integer rowUserId)) continue;
+
             if (rowUserId != userId) continue;
 
             // info box (name + message)
