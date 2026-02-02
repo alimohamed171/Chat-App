@@ -12,7 +12,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<HBox prefHeight="600" prefWidth="900" styleClass="root" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.LoginController">
+<HBox prefHeight="600" prefWidth="900" styleClass="root" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.auth.LoginController">
 
     <!-- ================= LEFT BRAND PANEL ================= -->
     <VBox alignment="CENTER" prefWidth="400" spacing="24" styleClass="login-brand-panel">

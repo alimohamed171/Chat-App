@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox alignment="TOP_CENTER" prefHeight="476.0" prefWidth="500" spacing="20" styleClass="popup-container" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.CreateCategoryController">
+<VBox alignment="TOP_CENTER" prefHeight="476.0" prefWidth="500" spacing="20" styleClass="popup-container" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.contact.CreateCategoryController">
 
     <padding>
         <Insets bottom="24" left="24" right="24" top="24" />
