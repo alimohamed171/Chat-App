@@ -36,7 +36,6 @@
 .login-form-panel {
     -fx-background-color: linear-gradient(to bottom, #e8f8f8, #ffffff);
     -fx-padding: 40;
-    -fx-background-radius: 0 20 20 0;
 }
 
 .brand-title {

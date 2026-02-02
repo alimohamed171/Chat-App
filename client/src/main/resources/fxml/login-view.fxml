@@ -34,10 +34,10 @@
     </VBox>
 
     <!-- ================= RIGHT LOGIN FORM ================= -->
-    <VBox alignment="CENTER" spacing="28" styleClass="login-form-panel" HBox.hgrow="ALWAYS">
-        <padding>
-            <Insets bottom="40" left="40" right="40" top="40" />
-        </padding>
+    <VBox alignment="CENTER" spacing="20" styleClass="login-form-panel" HBox.hgrow="ALWAYS">
+<!--        <padding>-->
+<!--            <Insets bottom="40" left="40" right="40" top="40" />-->
+<!--        </padding>-->
 
         <!-- Title -->
         <VBox alignment="CENTER" spacing="6">

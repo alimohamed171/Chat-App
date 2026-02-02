@@ -488,8 +488,11 @@ public class ChatController {
         Label name = new Label(group.getGroupName());
         name.getStyleClass().add("contact-name");
 
-        Label description = new Label(group.getGroupDescription() != null ?
-                group.getGroupDescription() : "Group chat");
+//        Label description = new Label(group.getGroupDescription() != null ?
+//                group.getGroupDescription() : "Group chat");
+
+        Label description = new Label("Group chat");
+
         description.getStyleClass().add("contact-message");
 
         info.getChildren().addAll(name, description);
@@ -829,10 +832,8 @@ public class ChatController {
     }
 
     @FXML
-    private void extractChatToXml()
-    {
-        if(messageList.getChildren().isEmpty())
-        {
+    private void extractChatToXml() {
+        if (messageList.getChildren().isEmpty()) {
             AlertFactory.showError("Can't extract empty chat");
             return;
         }
@@ -907,7 +908,7 @@ public class ChatController {
             transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4");
 
             DOMSource source = new DOMSource(document);
-            StreamResult result = new StreamResult(new File(directory,username+ ".xml"));
+            StreamResult result = new StreamResult(new File(directory, username + ".xml"));
 
             transformer.transform(source, result);
 
@@ -918,6 +919,7 @@ public class ChatController {
         }
 
     }
+
     /* ===================== CALLBACK UPDATES ===================== */
     public void addNewContact(ChatContactDTO newContact) {
 
@@ -1150,7 +1152,8 @@ public class ChatController {
         PopupWindowFactory.showPopUpWindow(
                 "Notifications",
                 "/fxml/notifications-view.fxml",
-                (Void) -> {}
+                (Void) -> {
+                }
 
         );
 
