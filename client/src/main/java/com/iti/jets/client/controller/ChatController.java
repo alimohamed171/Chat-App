@@ -758,6 +758,14 @@ public class ChatController {
                         messageService.addFileMessage(fileMessage, true);
                         //scroll to bottom
                         messageScrollPane.setVvalue(1);
+
+                        if (selectedContact != null)
+                            updateLastMessageUI(
+                                    selectedContact.getUser().getUserId(),
+                                    fileMessage.getContent(),
+                                    fileMessage.getSentAt(),
+                                    true
+                            );
                     });
 
                 } catch (IOException e) {
