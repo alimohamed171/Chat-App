@@ -40,6 +40,11 @@ public class ServerMain extends Application {
             
             Scene scene = new Scene(root, 900, 600);
 
+            scene.getStylesheets().addAll(Objects.requireNonNull(getClass()
+                                    .getResource("/styles/styles.css"))
+                            .toExternalForm()
+            );
+
             primaryStage.getIcons().add(
                     new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/logo.png")))
             );

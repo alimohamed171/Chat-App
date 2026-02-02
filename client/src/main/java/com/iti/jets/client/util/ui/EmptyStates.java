@@ -90,7 +90,7 @@ public final class EmptyStates {
         icon.getStyleClass().add("chat-icon");
 
         // Title
-        Label title = new Label("Welcome to ChatApp");
+        Label title = new Label("Welcome to JetChat");
         title.getStyleClass().add("empty-chat-title");
         emptyState.getChildren().addAll(icon, title);
 
