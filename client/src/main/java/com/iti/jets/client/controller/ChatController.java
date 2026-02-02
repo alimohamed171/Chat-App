@@ -24,12 +24,18 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.stage.DirectoryChooser;
 import javafx.stage.FileChooser;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.*;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+import java.io.*;
 import java.rmi.RemoteException;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -814,7 +820,96 @@ public class ChatController {
         profilePanelService.hideProfilePanel();
     }
 
+    @FXML
+    private void extractChatToXml()
+    {
+        if(messageList.getChildren().isEmpty())
+        {
+            AlertFactory.showError("Can't extract empty chat");
+            return;
+        }
+        try {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document document = builder.newDocument();
 
+            String username = selectedContact.getUser().getUserName();
+
+            Element root = document.createElement("chat");
+            root.setAttribute("contact", username);
+            document.appendChild(root);
+
+
+            DirectoryChooser directoryChooser = new DirectoryChooser();
+            directoryChooser.setTitle("Choose export folder");
+
+            File directory = directoryChooser.showDialog(
+                    messageList.getScene().getWindow()
+            );
+            if (directory == null) {
+                return;
+            }
+
+            messageList.getChildren().forEach(node -> {
+
+                if (node instanceof HBox hbox && !hbox.getChildren().isEmpty()) {
+
+                    Node bubbleNode = hbox.getChildren().getFirst();
+
+                    if (bubbleNode instanceof VBox bubble &&
+                            bubble.getChildren().size() >= 2 &&
+                            (bubble.getChildren().get(0) instanceof Label || bubble.getChildren().get(0) instanceof HBox) &&
+                            bubble.getChildren().get(1) instanceof Label timeLabel) {
+
+
+                        boolean sentByMe = bubble.getStyleClass().contains("message-container-sent");
+                        var dataType = bubble.getChildren().getFirst();
+                        boolean isFile = !(dataType instanceof Label);
+                        String data = !isFile
+                                ? ((Label) dataType).getText()
+                                : dataType instanceof HBox file
+                                && file.getChildren().size() > 1
+                                && file.getChildren().get(1) instanceof Label fileLabel
+                                ? fileLabel.getText()
+                                : "";
+                        String timeText = timeLabel.getText();
+
+
+                        Element messageEl = document.createElement("message");
+                        messageEl.setAttribute("type", isFile ? "file" : "text");
+                        messageEl.setAttribute("sender", sentByMe ? "send" : "received");
+
+                        Element contentEl = document.createElement("content");
+                        contentEl.setTextContent(data);
+
+                        Element timeEl = document.createElement("time");
+                        timeEl.setTextContent(timeText);
+
+                        messageEl.appendChild(contentEl);
+                        messageEl.appendChild(timeEl);
+
+                        root.appendChild(messageEl);
+                    }
+                }
+            });
+            TransformerFactory transformerFactory = TransformerFactory.newInstance();
+            Transformer transformer = transformerFactory.newTransformer();
+
+            transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+            transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4");
+
+            DOMSource source = new DOMSource(document);
+            StreamResult result = new StreamResult(new File(directory,username+ ".xml"));
+
+            transformer.transform(source, result);
+
+        } catch (ParserConfigurationException e) {
+            e.printStackTrace();
+        } catch (TransformerException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
     /* ===================== CALLBACK UPDATES ===================== */
     public void addNewContact(ChatContactDTO newContact) {
 

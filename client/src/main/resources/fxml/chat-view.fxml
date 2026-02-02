@@ -259,8 +259,10 @@
             <Label fx:id="profileDateOfBirth" styleClass="profile-value" />
 
             <Region VBox.vgrow="ALWAYS" />
-
-            <Button onAction="#handleCloseProfile" styleClass="btn-secondary" text="Close" />
+            <HBox spacing="10">
+                <Button styleClass="btn-secondary" text="Extract chat" onAction="#extractChatToXml"/>
+                <Button onAction="#handleCloseProfile" styleClass="btn-secondary" text="Close" />
+            </HBox>
         </VBox>
     </right>
 </BorderPane>
