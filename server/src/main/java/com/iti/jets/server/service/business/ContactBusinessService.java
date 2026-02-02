@@ -333,7 +333,7 @@ public class ContactBusinessService {
             return ResponseFactory.failureResponse("User does not exist");
         }
 
-        boolean isValid = contactDao.createCategory(request.getOwnerId(), request.getMembersIds(), request.getCategoryName().trim().toUpperCase());
+        boolean isValid = contactDao.createCategory(request.getOwnerId(), request.getMembersIds(), request.getCategoryName().trim());
 
         if(!isValid)
             return ResponseFactory.failureResponse("Can not add this category for these contacts");

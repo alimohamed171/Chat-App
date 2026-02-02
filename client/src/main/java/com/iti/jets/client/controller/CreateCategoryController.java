@@ -54,7 +54,11 @@ public class CreateCategoryController {
 
     private final List<ChatContactDTO> contacts = new ArrayList<>();
     private final ObservableList<Integer> selectedContactIds = FXCollections.observableArrayList();
+    private ChatController parentController;
 
+    public void setParentController(ChatController parentController) {
+        this.parentController = parentController;
+    }
     @FXML
     private void initialize() {
         loadContacts();
@@ -195,6 +199,7 @@ public class CreateCategoryController {
 
             if (response.isSuccess()) {
                 AlertFactory.showSuccess("Category created successfully!");
+                parentController.updateContactsCategory(memberIds, categoryName);
                 closeWindow();
             } else {
                 AlertFactory.showError("Failed to create category: " + response.getMessage());

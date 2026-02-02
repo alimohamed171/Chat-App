@@ -403,7 +403,18 @@ public class ChatController {
     private void handleCreateCategory() {
 
         PopupWindowFactory.showPopUpWindow("Create New Category",
-                "/fxml/create-category.fxml");
+                "/fxml/create-category.fxml",(CreateCategoryController controller) -> {
+                    controller.setParentController(this);
+                });
+    }
+    public void updateContactsCategory(List<Integer> contactIds, String CategoryName) {
+        for (ChatContactDTO contact : this.contacts) {
+            if (contactIds.contains(contact.getUser().getUserId())) {
+                contact.setCategory(CategoryName);
+            }
+        }
+        initializeCategoryDropdown();
+        refreshContactListUI(this.contacts);
     }
 
     private void selectContact(ChatContactDTO contact) {
