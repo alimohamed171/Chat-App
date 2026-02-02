@@ -1,16 +1,14 @@
 package com.iti.jets.client;
 
-import com.iti.jets.client.service.UpdateStatusService;
-import com.iti.jets.client.util.ClientCleanup;
-import com.iti.jets.client.util.GlobalPreferences;
-import com.iti.jets.client.util.SessionManager;
-import com.iti.jets.client.util.ViewManager;
+import com.iti.jets.client.service.profile.UpdateStatusService;
+import com.iti.jets.client.util.helper.ClientCleanup;
+import com.iti.jets.client.util.helper.GlobalPreferences;
+import com.iti.jets.client.util.helper.SessionManager;
+import com.iti.jets.client.util.helper.ViewManager;
 import com.iti.jets.common.enums.UserStatus;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.stage.Stage;
-
-import java.util.prefs.Preferences;
 
 public class ClientMain extends Application {
 

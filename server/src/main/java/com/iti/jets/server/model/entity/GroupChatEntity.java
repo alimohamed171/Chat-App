@@ -1,5 +1,7 @@
 package com.iti.jets.server.model.entity;
 
+import java.time.LocalDateTime;
+
 public class GroupChatEntity {
 
     private int groupId;
@@ -8,7 +10,10 @@ public class GroupChatEntity {
     private String groupDescription;
     private int adminId;
     private int chatId;
-
+    private String lastMessageContent;
+    private LocalDateTime lastMessageTime;
+    private String lastMessageType;
+    private boolean isLastMessageSeen;
     public GroupChatEntity() {
     }
 
@@ -71,15 +76,51 @@ public class GroupChatEntity {
         this.chatId = chatId;
     }
 
+    public String getLastMessageContent() {
+        return lastMessageContent;
+    }
+
+    public void setLastMessageContent(String lastMessageContent) {
+        this.lastMessageContent = lastMessageContent;
+    }
+
+    public LocalDateTime getLastMessageTime() {
+        return lastMessageTime;
+    }
+
+    public void setLastMessageTime(LocalDateTime lastMessageTime) {
+        this.lastMessageTime = lastMessageTime;
+    }
+
+    public String getLastMessageType() {
+        return lastMessageType;
+    }
+
+    public void setLastMessageType(String lastMessageType) {
+        this.lastMessageType = lastMessageType;
+    }
+
+    public boolean isLastMessageSeen() {
+        return isLastMessageSeen;
+    }
+
+    public void setLastMessageSeen(boolean lastMessageSeen) {
+        isLastMessageSeen = lastMessageSeen;
+    }
+
     @Override
     public String toString() {
-        return "GroupChat{" +
+        return "GroupChatEntity{" +
                 "groupId=" + groupId +
                 ", groupName='" + groupName + '\'' +
                 ", groupPicture='" + groupPicture + '\'' +
                 ", groupDescription='" + groupDescription + '\'' +
                 ", adminId=" + adminId +
                 ", chatId=" + chatId +
+                ", lastMessageContent='" + lastMessageContent + '\'' +
+                ", lastMessageTime=" + lastMessageTime +
+                ", lastMessageType='" + lastMessageType + '\'' +
+                ", isLastMessageSeen=" + isLastMessageSeen +
                 '}';
     }
 }

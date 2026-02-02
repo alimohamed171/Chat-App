@@ -6,7 +6,7 @@
 
 <VBox xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
-      fx:controller="com.iti.jets.client.controller.CreateGroupChatController"
+      fx:controller="com.iti.jets.client.controller.group.CreateGroupChatController"
       prefWidth="500" prefHeight="700"
       styleClass="popup-container"
       spacing="20" alignment="TOP_CENTER">

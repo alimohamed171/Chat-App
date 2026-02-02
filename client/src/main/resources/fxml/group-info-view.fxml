@@ -6,7 +6,7 @@
 
 <VBox xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
-      fx:controller="com.iti.jets.client.controller.GroupInfoController"
+      fx:controller="com.iti.jets.client.controller.group.GroupInfoController"
       prefWidth="450" prefHeight="650"
       styleClass="group-info-panel">
 

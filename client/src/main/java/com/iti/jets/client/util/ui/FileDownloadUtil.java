@@ -1,7 +1,7 @@
 package com.iti.jets.client.util.ui;
 
 import com.iti.jets.client.network.RmiManager;
-import com.iti.jets.client.util.AlertFactory;
+import com.iti.jets.client.util.helper.AlertFactory;
 import com.iti.jets.common.dto.model.MessageDTO;
 import javafx.application.Platform;
 import javafx.stage.FileChooser;

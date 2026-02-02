@@ -1,18 +1,17 @@
 package com.iti.jets.client.network;
 
-import com.iti.jets.client.controller.ChatController;
-import com.iti.jets.client.service.GroupMessageService;
-import com.iti.jets.client.service.MessageService;
+import com.iti.jets.client.controller.home.ChatController;
+import com.iti.jets.client.service.group.GroupMessageService;
+import com.iti.jets.client.service.chat.MessageService;
 import com.iti.jets.client.util.ui.NotificationService;
-import com.iti.jets.client.service.UpdateStatusService;
-import com.iti.jets.client.util.AlertFactory;
+import com.iti.jets.client.service.profile.UpdateStatusService;
+import com.iti.jets.client.util.helper.AlertFactory;
 import com.iti.jets.common.dto.model.GroupChatDTO;
 import com.iti.jets.common.dto.model.MessageDTO;
 import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.request.UpdateUserDataRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.ChatContactDTO;
-import com.iti.jets.common.dto.response.IncomingFriendRequestDTO;
 import com.iti.jets.common.enums.ChatType;
 import com.iti.jets.common.enums.MessageType;
 import com.iti.jets.common.enums.UserStatus;
@@ -126,7 +125,9 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                                 message.getSenderId(),
                                 message.getContent(),
                                 message.getSentAt(),
-                                false
+                                false,
+                                false,
+                                message.getChatId()
                         );
 
                         NotificationService.add(
@@ -146,6 +147,14 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                         }
 
                     } else {
+                        chatController.updateLastMessageUI(
+                                message.getSenderId(),
+                                message.getContent(),
+                                message.getSentAt(),
+                                false,
+                                true,
+                                message.getChatId()
+                        );
 
                         NotificationService.add(
                                 "New message from " + message.getSender().getUserName() + " in a group"

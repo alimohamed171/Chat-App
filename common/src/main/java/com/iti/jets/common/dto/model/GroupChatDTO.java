@@ -1,6 +1,7 @@
 package com.iti.jets.common.dto.model;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 
 public class GroupChatDTO implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -11,18 +12,24 @@ public class GroupChatDTO implements Serializable {
     private String groupDescription;
     private int adminId;
     private int chatId;
-
+    private String lastMessageContent;
+    private LocalDateTime lastMessageTime;
+    private String lastMessageType;
+    private boolean isLastMessageSeen;
     public GroupChatDTO() {
     }
 
-    public GroupChatDTO(int groupId, String groupName, String groupPicture,
-                        String groupDescription, int adminId, int chatId) {
+    public GroupChatDTO(int groupId, String groupName, String groupPicture, String groupDescription, int adminId, int chatId, String lastMessageContent, LocalDateTime lastMessageTime, String lastMessageType, boolean isLastMessageSeen) {
         this.groupId = groupId;
         this.groupName = groupName;
         this.groupPicture = groupPicture;
         this.groupDescription = groupDescription;
         this.adminId = adminId;
         this.chatId = chatId;
+        this.lastMessageContent = lastMessageContent;
+        this.lastMessageTime = lastMessageTime;
+        this.lastMessageType = lastMessageType;
+        this.isLastMessageSeen = isLastMessageSeen;
     }
 
     // Getters and Setters
@@ -74,6 +81,38 @@ public class GroupChatDTO implements Serializable {
         this.chatId = chatId;
     }
 
+    public String getLastMessageContent() {
+        return lastMessageContent;
+    }
+
+    public void setLastMessageContent(String lastMessageContent) {
+        this.lastMessageContent = lastMessageContent;
+    }
+
+    public LocalDateTime getLastMessageTime() {
+        return lastMessageTime;
+    }
+
+    public void setLastMessageTime(LocalDateTime lastMessageTime) {
+        this.lastMessageTime = lastMessageTime;
+    }
+
+    public String getLastMessageType() {
+        return lastMessageType;
+    }
+
+    public void setLastMessageType(String lastMessageType) {
+        this.lastMessageType = lastMessageType;
+    }
+
+    public boolean isLastMessageSeen() {
+        return isLastMessageSeen;
+    }
+
+    public void setLastMessageSeen(boolean lastMessageSeen) {
+        isLastMessageSeen = lastMessageSeen;
+    }
+
     @Override
     public String toString() {
         return "GroupChatDTO{" +
@@ -83,6 +122,10 @@ public class GroupChatDTO implements Serializable {
                 ", groupDescription='" + groupDescription + '\'' +
                 ", adminId=" + adminId +
                 ", chatId=" + chatId +
+                ", lastMessageContent='" + lastMessageContent + '\'' +
+                ", lastMessageTime=" + lastMessageTime +
+                ", lastMessageType='" + lastMessageType + '\'' +
+                ", isLastMessageSeen=" + isLastMessageSeen +
                 '}';
     }
 }

@@ -14,7 +14,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.Circle?>
 
-<VBox prefHeight="314.0" prefWidth="341.0" style="-fx-background-color: linear-gradient(to bottom, #e8f8f8, #ffffff);;" styleClass="settings-container" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.SettingsController">
+<VBox prefHeight="314.0" prefWidth="341.0" style="-fx-background-color: linear-gradient(to bottom, #e8f8f8, #ffffff);;" styleClass="settings-container" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.profile.SettingsController">
    <Separator prefWidth="200.0" />
 
     <!-- Content Area -->

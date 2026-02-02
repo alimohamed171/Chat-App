@@ -1,6 +1,6 @@
 package com.iti.jets.client.util.ui;
 
-import com.iti.jets.client.service.NotificationItem;
+import com.iti.jets.client.service.profile.NotificationItem;
 
 import java.util.ArrayList;
 import java.util.List;

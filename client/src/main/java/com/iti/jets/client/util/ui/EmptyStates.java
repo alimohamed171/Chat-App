@@ -86,7 +86,7 @@ public final class EmptyStates {
         emptyState.setPadding(new Insets(100, 40, 100, 40));
 
         // Icon
-        Label icon = new Label("💬");
+        Label icon = new Label("✈");
         icon.getStyleClass().add("chat-icon");
 
         // Title

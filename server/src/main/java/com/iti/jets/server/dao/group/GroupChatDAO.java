@@ -187,18 +187,41 @@ public class GroupChatDAO implements IGroupChatDAO {
         List<GroupChatEntity> groupChats = new ArrayList<>();
 
         String sql = """
-                SELECT
-                    gc.group_id,
-                    gc.group_name,
-                    gc.group_picture,
-                    gc.group_description,
-                    gc.admin_id,
-                    gc.chat_id
-                FROM group_chats gc
-                JOIN chat_users cu ON gc.chat_id = cu.chat_id
-                WHERE cu.user_id = ?
-                ORDER BY gc.group_id DESC
-                """;
+        SELECT
+            gc.group_id,
+            gc.group_name,
+            gc.group_picture,
+            gc.group_description,
+            gc.admin_id,
+            gc.chat_id,
+
+            lm.message_content AS last_message_content,
+            lm.sent_at        AS last_message_time,
+            lm.message_type   AS last_message_type,
+            lm.is_seen        AS last_message_seen,
+            lm.sender_id      AS last_message_sender_id
+
+        FROM group_chats gc
+        JOIN chat_users cu
+            ON gc.chat_id = cu.chat_id
+
+        LEFT JOIN (
+            SELECT
+                m.chat_id,
+                m.message_content,
+                m.sent_at,
+                m.message_type,
+                m.is_seen,
+                m.sender_id,
+                ROW_NUMBER() OVER (PARTITION BY m.chat_id ORDER BY m.sent_at DESC) rn
+            FROM messages m
+        ) lm
+            ON lm.chat_id = gc.chat_id
+           AND lm.rn = 1
+
+        WHERE cu.user_id = ?
+        ORDER BY lm.sent_at DESC
+        """;
 
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -208,6 +231,7 @@ public class GroupChatDAO implements IGroupChatDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     GroupChatEntity groupChat = new GroupChatEntity();
+
                     groupChat.setGroupId(rs.getInt("group_id"));
                     groupChat.setGroupName(rs.getString("group_name"));
                     groupChat.setGroupPicture(rs.getString("group_picture"));
@@ -215,12 +239,27 @@ public class GroupChatDAO implements IGroupChatDAO {
                     groupChat.setAdminId(rs.getInt("admin_id"));
                     groupChat.setChatId(rs.getInt("chat_id"));
 
+                    //  Last message fields
+                    groupChat.setLastMessageContent(rs.getString("last_message_content"));
+                    Timestamp ts = rs.getTimestamp("last_message_time");
+                    if (ts != null) {
+                        groupChat.setLastMessageTime(ts.toLocalDateTime());
+                    } else {
+                        groupChat.setLastMessageTime(null);
+                    }
+
+                    groupChat.setLastMessageType(rs.getString("last_message_type"));
+                    groupChat.setLastMessageSeen(
+                            rs.getObject("last_message_seen") != null
+                                    && rs.getBoolean("last_message_seen")
+                    );
+
                     groupChats.add(groupChat);
                 }
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Failed to fetch group chats", e);
         }
 
         return groupChats;

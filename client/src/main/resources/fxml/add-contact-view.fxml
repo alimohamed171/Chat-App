@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox prefHeight="358.0" prefWidth="341.0" styleClass="add-contacts-background" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.AddContactController">
+<VBox prefHeight="358.0" prefWidth="341.0" styleClass="add-contacts-background" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.contact.AddContactController">
    <children>
       <VBox prefHeight="259.0" prefWidth="342.0">
          <children>
