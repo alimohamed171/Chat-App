@@ -443,15 +443,14 @@ public class ChatController {
     }
 
     /* ===================== GROUPS ===================== */
-    private void loadGroupsFromServer() {
+    public void loadGroupsFromServer() {
         groups.clear();
 
         try {
             BaseResponseWithListData<GroupChatDTO> response =
                     groupChatClientService.getUserGroups(SessionManager.getCurrentUser().getUserId());
 
-            System.out.println("loadGroupsFromServer");
-            System.out.println(response);
+
             if (!response.isSuccess() || response.getData() == null) {
                 EmptyStates.showEmptyGroupsState(contactList, messageList, chatHeader, chatBottom, chatHeaderName,
                         chatHeaderStatus, e -> handleCreateGroup());
@@ -483,30 +482,44 @@ public class ChatController {
     }
 
     private HBox createGroupItem(GroupChatDTO group) {
+
         HBox root = new HBox(12);
         root.setAlignment(Pos.CENTER_LEFT);
         root.setPadding(new Insets(12));
         root.getStyleClass().add("contact-item");
-
         root.setUserData(group.getChatId());
 
-        // Group avatar (use group picture or create from name)
-        Node avatar = ProfilePicUtil.createAvatar(group.getGroupName(), group.getGroupPicture());
+        // Avatar
+        Node avatar = ProfilePicUtil.createAvatar(
+                group.getGroupName(),
+                group.getGroupPicture()
+        );
 
-        VBox info = new VBox(2);
+        // Left content (name + message)
+        VBox info = new VBox(4);
+        info.setAlignment(Pos.CENTER_LEFT);
+
         Label name = new Label(group.getGroupName());
         name.getStyleClass().add("contact-name");
 
-//        Label description = new Label(group.getGroupDescription() != null ?
-//                group.getGroupDescription() : "Group chat");
+        Label message = ContactItemUtil.createLastMessageLabel(
+                group.getLastMessageContent()
+        );
+        message.getStyleClass().add("contact-message");
 
-        Label description = new Label(group.getLastMessageContent() != null ? group.getLastMessageContent() : "no message");
+        info.getChildren().addAll(name, message);
 
-        description.getStyleClass().add("contact-message");
+        // Spacer pushes time to the far right
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        info.getChildren().addAll(name, description);
+        // Time label (right side)
+        Label timeLabel = TimeUtil.createTimeLabel(group.getLastMessageTime());
+        timeLabel.getStyleClass().add("contact-time");
+        timeLabel.setAlignment(Pos.TOP_RIGHT);
 
-        root.getChildren().addAll(avatar, info);
+        root.getChildren().addAll(avatar, info, spacer, timeLabel);
+
         root.setOnMouseClicked(e -> selectGroup(group));
 
         return root;
@@ -619,6 +632,8 @@ public class ChatController {
                     message.getSentAt(),
                     true
             );
+        if (selectedGroup!=null)
+            //ToDo
 
         messageScrollPane.setVvalue(messageScrollPane.getVmax());
     }

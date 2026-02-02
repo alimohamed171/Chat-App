@@ -127,8 +127,7 @@ public class GroupChatBusinessService {
 
         List<GroupChatEntity> groupEntities = groupChatDao.getUserGroupChats(userId);
 
-        System.out.println("handleGetUserGroups");
-        System.out.println(groupEntities);
+
 
         return ResponseFactory.successResponseWithListData(
                 GroupChatMapper.INSTANCE.toDtoList(groupEntities),

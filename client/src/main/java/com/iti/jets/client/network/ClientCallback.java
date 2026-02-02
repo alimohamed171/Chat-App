@@ -145,6 +145,9 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                         }
 
                     } else {
+                        //ToDo
+                        chatController.loadGroupsFromServer();
+
 
                         NotificationService.add(
                                 "New message from " + message.getSender().getUserName() + " in a group"

@@ -8,7 +8,6 @@ module com.iti.jets.client {
     requires java.prefs;
 
     opens com.iti.jets.client to javafx.fxml, javafx.graphics;
-    opens com.iti.jets.client.controller to javafx.fxml;
     opens com.iti.jets.client.controller.group to javafx.fxml;
     opens com.iti.jets.client.controller.auth to javafx.fxml;
     opens com.iti.jets.client.controller.contact to javafx.fxml;

@@ -20,18 +20,17 @@ public class ContactItemUtil {
         name.getStyleClass().add("contact-name");
 
         // Last message preview
-        Label message = createLastMessageLabel(contact);
+        Label message = createLastMessageLabel(contact.getLastMessageContent());
 
         box.getChildren().addAll(name, message);
         return box;
     }
 
-    public static Label createLastMessageLabel(ChatContactDTO contact) {
+    public static Label createLastMessageLabel(String lastMessage) {
         Label messageLabel = new Label();
         messageLabel.getStyleClass().add("contact-message");
         messageLabel.setMaxWidth(200);
 
-        String lastMessage = contact.getLastMessageContent();
 
         if (lastMessage == null || lastMessage.isEmpty()) {
             messageLabel.setText("No messages yet");
@@ -45,10 +44,6 @@ public class ContactItemUtil {
 
             messageLabel.setText(displayText);
 
-            // Style unseen messages differently
-            if (!contact.isLastMessageSeen()) {
-                messageLabel.getStyleClass().add("last-message");
-            }
         }
 
         return messageLabel;
