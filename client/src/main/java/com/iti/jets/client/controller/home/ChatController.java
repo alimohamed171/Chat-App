@@ -1,5 +1,6 @@
 package com.iti.jets.client.controller.home;
 
+import com.iti.jets.client.controller.contact.CreateCategoryController;
 import com.iti.jets.client.controller.group.GroupInfoController;
 import com.iti.jets.client.network.ClientCallback;
 import com.iti.jets.client.network.RmiManager;
@@ -343,6 +344,13 @@ public class ChatController {
 
         chatBottom.setVisible(true);
         chatBottom.setManaged(true);
+
+        currentView = "contacts";
+        isGroupChat = false;
+
+        contactsTabButton.getStyleClass().setAll("tab-active");
+        groupsTabButton.getStyleClass().setAll("tab-inactive");
+        requestsTabButton.getStyleClass().setAll("tab-inactive");
     }
 
     private HBox createContactItem(ChatContactDTO contact) {

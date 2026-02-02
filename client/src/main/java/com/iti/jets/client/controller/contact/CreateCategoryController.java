@@ -1,5 +1,6 @@
 package com.iti.jets.client.controller.contact;
 
+import com.iti.jets.client.controller.home.ChatController;
 import com.iti.jets.client.network.RmiManager;
 import com.iti.jets.client.service.contact.ContactClientService;
 import com.iti.jets.client.util.helper.AlertFactory;
