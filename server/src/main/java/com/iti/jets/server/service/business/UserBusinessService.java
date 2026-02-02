@@ -67,7 +67,7 @@ public class UserBusinessService {
         if(!PasswordHasher.verify(request.getPassword(), userEntity.getPasswordHash())){
             return ResponseFactory.failureResponse("Wrong Password");
         }
-        // TODO: Create a session for this user
+
         String sessionId = null;
         if(request.isRememberMe()){
             if(request.getMacAddress() != null && !request.getMacAddress().isEmpty()) {

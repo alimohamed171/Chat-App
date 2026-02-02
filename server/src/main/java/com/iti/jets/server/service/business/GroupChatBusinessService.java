@@ -127,8 +127,6 @@ public class GroupChatBusinessService {
 
         List<GroupChatEntity> groupEntities = groupChatDao.getUserGroupChats(userId);
 
-
-
         return ResponseFactory.successResponseWithListData(
                 GroupChatMapper.INSTANCE.toDtoList(groupEntities),
                 "Groups loaded successfully"

@@ -68,9 +68,6 @@ public class LoginController {
             return;
         }
 
-        /* TODO: Add the remember me check box
-        * */
-
         // Attempt login
         loginService.performLogin(phone, password, rememberMeCheckBox.isSelected());
     }

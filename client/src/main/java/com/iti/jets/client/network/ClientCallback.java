@@ -125,7 +125,9 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                                 message.getSenderId(),
                                 message.getContent(),
                                 message.getSentAt(),
-                                false
+                                false,
+                                false,
+                                message.getChatId()
                         );
 
                         NotificationService.add(
@@ -145,9 +147,14 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                         }
 
                     } else {
-                        //ToDo
-                        chatController.loadGroupsFromServer();
-
+                        chatController.updateLastMessageUI(
+                                message.getSenderId(),
+                                message.getContent(),
+                                message.getSentAt(),
+                                false,
+                                true,
+                                message.getChatId()
+                        );
 
                         NotificationService.add(
                                 "New message from " + message.getSender().getUserName() + " in a group"

@@ -241,11 +241,19 @@ public class GroupChatDAO implements IGroupChatDAO {
 
                     //  Last message fields
                     groupChat.setLastMessageContent(rs.getString("last_message_content"));
-                    groupChat.setLastMessageTime(rs.getTimestamp("last_message_time").toLocalDateTime());
-                    groupChat.setLastMessageType(rs.getString("last_message_type"));
-                    groupChat.setLastMessageSeen(rs.getBoolean("last_message_seen"));
+                    Timestamp ts = rs.getTimestamp("last_message_time");
+                    if (ts != null) {
+                        groupChat.setLastMessageTime(ts.toLocalDateTime());
+                    } else {
+                        groupChat.setLastMessageTime(null);
+                    }
 
-                    System.out.println(groupChat);
+                    groupChat.setLastMessageType(rs.getString("last_message_type"));
+                    groupChat.setLastMessageSeen(
+                            rs.getObject("last_message_seen") != null
+                                    && rs.getBoolean("last_message_seen")
+                    );
+
                     groupChats.add(groupChat);
                 }
             }

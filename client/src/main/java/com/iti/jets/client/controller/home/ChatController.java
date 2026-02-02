@@ -115,16 +115,13 @@ public class ChatController {
     private StackPane userAvatarContainer;
 
     @FXML
-    private Button infoButton;
-    @FXML
     private MenuButton categoryFilterMenu;
-
 
     public String currentView = "contacts"; // "contacts", "groups", "requests"
 
     private final ContactClientService contactClientService = new ContactClientService();
     private final GroupChatClientService groupChatClientService = new GroupChatClientService();
-    private UpdateStatusService updateStatusService = new UpdateStatusService();
+    private final UpdateStatusService updateStatusService = new UpdateStatusService();
 
     private final List<ChatContactDTO> contacts = new ArrayList<>();
     private final List<GroupChatDTO> groups = new ArrayList<>();
@@ -630,10 +627,20 @@ public class ChatController {
                     selectedContact.getUser().getUserId(),
                     message.getContent(),
                     message.getSentAt(),
-                    true
+                    true,
+                    false,
+                    selectedChatId
             );
-        if (selectedGroup!=null)
-            //ToDo
+
+        if (selectedGroup != null)
+            updateLastMessageUI(
+                    selectedGroup.getAdminId(),
+                    message.getContent(),
+                    message.getSentAt(),
+                    true,
+                    true,
+                    selectedChatId
+            );
 
         messageScrollPane.setVvalue(messageScrollPane.getVmax());
     }
@@ -797,7 +804,19 @@ public class ChatController {
                                     selectedContact.getUser().getUserId(),
                                     fileMessage.getContent(),
                                     fileMessage.getSentAt(),
-                                    true
+                                    true,
+                                    false,
+                                    selectedChatId
+                            );
+
+                        if (selectedGroup != null)
+                            updateLastMessageUI(
+                                    selectedGroup.getAdminId(),
+                                    fileMessage.getContent(),
+                                    fileMessage.getSentAt(),
+                                    true,
+                                    true,
+                                    selectedChatId
                             );
                     });
 
@@ -1108,16 +1127,22 @@ public class ChatController {
         }
     }
 
-
-    public void updateLastMessageUI(int userId, String content, LocalDateTime time, boolean seen) {
+    public void updateLastMessageUI(int userId, String content, LocalDateTime time, boolean seen, boolean isGroup, int chatId) {
         for (Node node : contactList.getChildren()) {
 
             if (!(node instanceof HBox row)) continue;
 
             Object data = row.getUserData();
-            if (!(data instanceof Integer rowUserId)) continue;
+            if(isGroup){
+                if (!(data instanceof Integer rowChatId)) continue;
 
-            if (rowUserId != userId) continue;
+                if (rowChatId != chatId) continue;
+
+            }else{
+                if (!(data instanceof Integer rowUserId)) continue;
+
+                if (rowUserId != userId) continue;
+            }
 
             // info box (name + message)
             VBox infoBox = (VBox) row.getChildren().get(1);
@@ -1136,7 +1161,13 @@ public class ChatController {
             }
 
             // time label
-            Label timeLabel = (Label) row.getChildren().get(2);
+            Label timeLabel = null;
+            if (isGroup) {
+                timeLabel = (Label) row.getChildren().get(3);
+
+            } else {
+                timeLabel = (Label) row.getChildren().get(2);
+            }
             timeLabel.setText(TimeUtil.formatMessageTime(time));
 
             // move to top
@@ -1184,5 +1215,4 @@ public class ChatController {
         // Hide badge when opened
         notificationBadge.setVisible(false);
     }
-
 }
