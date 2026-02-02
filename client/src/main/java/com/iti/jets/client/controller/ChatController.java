@@ -443,6 +443,8 @@ public class ChatController {
             BaseResponseWithListData<GroupChatDTO> response =
                     groupChatClientService.getUserGroups(SessionManager.getCurrentUser().getUserId());
 
+            System.out.println("loadGroupsFromServer");
+            System.out.println(response);
             if (!response.isSuccess() || response.getData() == null) {
                 EmptyStates.showEmptyGroupsState(contactList, messageList, chatHeader, chatBottom, chatHeaderName,
                         chatHeaderStatus, e -> handleCreateGroup());
@@ -491,7 +493,7 @@ public class ChatController {
 //        Label description = new Label(group.getGroupDescription() != null ?
 //                group.getGroupDescription() : "Group chat");
 
-        Label description = new Label("Group chat");
+        Label description = new Label(group.getLastMessageContent() != null ? group.getLastMessageContent() : "no message");
 
         description.getStyleClass().add("contact-message");
 
