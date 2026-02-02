@@ -18,37 +18,25 @@
 <?import javafx.scene.shape.Circle?>
 <?import javafx.scene.text.Font?>
 
-<HBox prefHeight="600" prefWidth="900" styleClass="root" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.RegisterController">
+<HBox prefHeight="600" prefWidth="900" styleClass="root" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.RegisterController">
 
     <!-- Left Side - Branding -->
     <VBox alignment="CENTER" prefWidth="400" spacing="24" styleClass="login-brand-panel">
         <padding>
             <Insets bottom="40" left="40" right="40" top="40" />
         </padding>
+      <Label styleClass="logo-emoji" text="✈" />
 
-        <Label styleClass="brand-title" text="ChatApp" />
-        <Label maxWidth="280" styleClass="brand-subtitle" text="Connect with friends and colleagues" wrapText="true" />
+        <Label styleClass="brand-title" text="JetChat" />
+        <Label styleClass="brand-subtitle" text="Where conversations take off" wrapText="true">
+         <padding>
+            <Insets left="15.0" right="20.0" />
+         </padding>
+         <VBox.margin>
+            <Insets left="10.0" />
+         </VBox.margin></Label>
 
         <Region prefHeight="24" />
-
-        <VBox alignment="CENTER_LEFT" maxWidth="280" spacing="18" styleClass="features-list">
-
-            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="feature-item">
-                <Region styleClass="feature-dot" />
-                <Label styleClass="feature-text" text="Real-time messaging" />
-            </HBox>
-
-            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="feature-item">
-                <Region styleClass="feature-dot" />
-                <Label styleClass="feature-text" text="Group chats and channels" />
-            </HBox>
-
-            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="feature-item">
-                <Region styleClass="feature-dot" />
-                <Label styleClass="feature-text" text="File sharing made easy" />
-            </HBox>
-
-        </VBox>
     </VBox>
 
     <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" HBox.hgrow="ALWAYS">
@@ -69,7 +57,7 @@
             <VBox fx:id="step1" spacing="16">
                 <VBox spacing="6">
                     <Label styleClass="input-label" text="Phone Number *" />
-                    <TextField fx:id="phoneField" promptText="01211364738" styleClass="text-input" />
+                    <TextField fx:id="phoneField" promptText="Enter your phone number" styleClass="text-input" />
                 </VBox>
                 <VBox spacing="6">
                     <Label styleClass="input-label" text="Password *" />
@@ -77,10 +65,10 @@
 
                     <VBox spacing="4" style="-fx-padding: 4 0 0 5;">
                         <HBox alignment="CENTER_LEFT" spacing="8">
-                            <Label fx:id="lengthLabel" text="● At least 8 characters" style="-fx-text-fill: grey; -fx-font-size: 11px;" />
+                            <Label fx:id="lengthLabel" style="-fx-text-fill: grey; -fx-font-size: 11px;" text="● At least 8 characters" />
                         </HBox>
                         <HBox alignment="CENTER_LEFT" spacing="8">
-                            <Label fx:id="letterLabel" text="● Contains at least one letter" style="-fx-text-fill: grey; -fx-font-size: 11px;" />
+                            <Label fx:id="letterLabel" style="-fx-text-fill: grey; -fx-font-size: 11px;" text="● Contains at least one letter" />
                         </HBox>
                     </VBox>
                 </VBox>

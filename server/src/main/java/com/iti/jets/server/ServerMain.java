@@ -8,7 +8,10 @@ import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
+
+import java.util.Objects;
 
 public class ServerMain extends Application {
 
@@ -36,6 +39,11 @@ public class ServerMain extends Application {
             controller.setStage(primaryStage);
             
             Scene scene = new Scene(root, 900, 600);
+
+            primaryStage.getIcons().add(
+                    new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/logo.png")))
+            );
+
             primaryStage.setTitle("Chat Server - Admin Login");
             primaryStage.setScene(scene);
             primaryStage.setResizable(true);

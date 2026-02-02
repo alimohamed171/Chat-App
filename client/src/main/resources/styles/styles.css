@@ -22,22 +22,31 @@
     -fx-border-width: 1.5;
 }
 
+/* Left branding panel */
 .login-brand-panel {
-    -fx-background-color: #0ea5a4;
+    -fx-background-color: linear-gradient(
+            to bottom right,
+            #72c3c3,
+            #098a89
+    );
+    -fx-padding: 40;
 }
 
+/* Right login form panel */
 .login-form-panel {
-    -fx-background-color: #ffffff;
+    -fx-background-color: linear-gradient(to bottom, #e8f8f8, #ffffff);
+    -fx-padding: 40;
+    -fx-background-radius: 0 20 20 0;
 }
 
 .brand-title {
-    -fx-font-size: 36px;
+    -fx-font-size: 40px;
     -fx-font-weight: bold;
     -fx-text-fill: white;
 }
 
 .brand-subtitle {
-    -fx-font-size: 16px;
+    -fx-font-size: 20px;
     -fx-text-fill: rgba(255, 255, 255, 0.9);
 }
 

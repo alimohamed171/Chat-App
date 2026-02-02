@@ -3,6 +3,7 @@ package com.iti.jets.client.util;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
 import java.util.Objects;
@@ -98,10 +99,13 @@ public class ViewManager {
                         .toExternalForm()
         );
 
+        primaryStage.getIcons().add(
+                new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/logo.png")))
+        );
+
         primaryStage.setTitle(title);
         primaryStage.setScene(scene);
         primaryStage.setResizable(!isSplash);
-
 
         if (!primaryStage.isShowing()) {
             primaryStage.show();

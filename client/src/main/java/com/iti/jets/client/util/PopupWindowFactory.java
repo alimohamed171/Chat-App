@@ -4,6 +4,7 @@ import com.iti.jets.client.ClientMain;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
@@ -39,6 +40,10 @@ public class PopupWindowFactory {
             applyCommonStyles(scene);
 
             Stage stage = new Stage();
+            stage.getIcons().add(
+                    new Image(Objects.requireNonNull(ClientMain.class.getResourceAsStream("/images/logo.png")))
+            );
+
             stage.setTitle(title);
             stage.setScene(scene);
             stage.initModality(Modality.APPLICATION_MODAL);
@@ -74,6 +79,10 @@ public class PopupWindowFactory {
 
 
             Stage stage = new Stage();
+            stage.getIcons().add(
+                    new Image(Objects.requireNonNull(ClientMain.class.getResourceAsStream("/images/logo.png")))
+            );
+
             stage.setTitle(title);
             applyCommonStyles(scene);
             stage.setScene(scene);

@@ -19,30 +19,18 @@
         <padding>
             <Insets bottom="40" left="40" right="40" top="40" />
         </padding>
+      <Label styleClass="logo-emoji" text="✈" />
 
-        <Label styleClass="brand-title" text="ChatApp" />
-        <Label maxWidth="280" styleClass="brand-subtitle" text="Connect with friends and colleagues" wrapText="true" />
+        <Label styleClass="brand-title" text="JetChat" />
+        <Label styleClass="brand-subtitle" text="Where conversations take off" textAlignment="CENTER" wrapText="true">
+         <VBox.margin>
+            <Insets left="10.0" />
+         </VBox.margin>
+         <padding>
+            <Insets left="15.0" right="20.0" />
+         </padding></Label>
 
         <Region prefHeight="24" />
-
-        <VBox alignment="CENTER_LEFT" maxWidth="280" spacing="18" styleClass="features-list">
-
-            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="feature-item">
-                <Region styleClass="feature-dot" />
-                <Label styleClass="feature-text" text="Real-time messaging" />
-            </HBox>
-
-            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="feature-item">
-                <Region styleClass="feature-dot" />
-                <Label styleClass="feature-text" text="Group chats and channels" />
-            </HBox>
-
-            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="feature-item">
-                <Region styleClass="feature-dot" />
-                <Label styleClass="feature-text" text="File sharing made easy" />
-            </HBox>
-
-        </VBox>
     </VBox>
 
     <!-- ================= RIGHT LOGIN FORM ================= -->
@@ -54,7 +42,7 @@
         <!-- Title -->
         <VBox alignment="CENTER" spacing="6">
             <Label styleClass="form-title" text="Welcome Back" />
-            <Label styleClass="form-subtitle" text="Sign in to continue to ChatApp" />
+            <Label styleClass="form-subtitle" text="Sign in to continue to JetChat" />
         </VBox>
 
         <!-- Form -->
@@ -65,7 +53,7 @@
             <!-- Phone -->
             <VBox spacing="6">
                 <Label styleClass="input-label" text="Phone Number" />
-                <TextField fx:id="phoneField" promptText="01211364738" styleClass="text-input" />
+                <TextField fx:id="phoneField" promptText="Enter your phone number" styleClass="text-input" />
             </VBox>
 
             <!-- Password -->
