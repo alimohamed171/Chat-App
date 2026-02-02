@@ -67,6 +67,14 @@ public class CreateGroupChatController {
 
     private String selectedImagePath = null;
 
+    // Callback to notify parent controller
+    private java.util.function.Consumer<GroupChatDTO> onGroupCreated;
+
+    public void setOnGroupCreated(java.util.function.Consumer<GroupChatDTO> callback) {
+        this.onGroupCreated = callback;
+    }
+
+
     @FXML
     private void initialize() {
         loadContacts();
@@ -253,13 +261,20 @@ public class CreateGroupChatController {
             BaseResponse<GroupChatDTO> response = groupChatClientService.createGroupChat(
                     groupName,
                     groupDescription.isEmpty() ? null : groupDescription,
-                    selectedImagePath, // Pass the selected image path
+                    selectedImagePath,
                     SessionManager.getCurrentUser().getUserId(),
                     memberIds
             );
 
             if (response.isSuccess()) {
                 AlertFactory.showSuccess("Group created successfully!");
+                GroupChatDTO newGroup = response.getData();
+
+                // ✅ Notify the ChatController (sender side)
+                if (onGroupCreated != null) {
+                    onGroupCreated.accept(newGroup);
+                }
+
                 closeWindow();
             } else {
                 AlertFactory.showError("Failed to create group: " + response.getMessage());

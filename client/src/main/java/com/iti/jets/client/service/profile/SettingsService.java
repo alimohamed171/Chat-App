@@ -24,8 +24,6 @@ public class SettingsService {
         } catch (RemoteException e) {
             AlertFactory.showError("Server error");
         }
-
-        System.out.println(SessionManager.getCurrentUser());
     }
 
     private void updateUserSessionInfo(UpdateUserDataRequestDTO request) {
