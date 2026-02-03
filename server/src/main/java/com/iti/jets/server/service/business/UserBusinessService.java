@@ -18,7 +18,6 @@ import com.iti.jets.server.util.PasswordHasher;
 import com.iti.jets.server.util.PictureHelper;
 import com.iti.jets.server.util.ResponseFactory;
 
-import java.io.File;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -28,15 +27,11 @@ public class UserBusinessService {
     private final IUserDAO userDAO;
     private final IUserSessionDAO sessionDAO;
 
-    private static final String UPLOAD_DIR = "server/src/main/resources/uploads/profile_pics";
 
     public UserBusinessService(IUserDAO userDAO, IUserSessionDAO sessionDAO) {
         this.userDAO = userDAO;
         this.sessionDAO = sessionDAO;
-        File dir = new File(UPLOAD_DIR);
-        if (!dir.exists()) {
-            dir.mkdirs();
-        }
+
     }
 
     public BaseResponse<LoginResponse> loginUserLogic(LoginRequestDTO request) {
