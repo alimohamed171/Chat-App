@@ -76,14 +76,31 @@ CREATE TABLE messages
     FOREIGN KEY (sender_id) REFERENCES users (user_id)
 );
 
-CREATE TABLE user_sessions (
-    session_id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT UNSIGNED NOT NULL,
+CREATE TABLE notifications
+(
+    notification_id   INT AUTO_INCREMENT PRIMARY KEY,
+    receiver_id       INT UNSIGNED NOT NULL,
+    sender_id         INT UNSIGNED NULL,
+    notification_type ENUM('status','message','invitation') NOT NULL DEFAULT 'message',
+    content           TEXT NOT NULL,
+    message_id        INT UNSIGNED NULL,
+    is_read           BOOLEAN   DEFAULT FALSE,
+    created_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (receiver_id) REFERENCES users (user_id),
+    FOREIGN KEY (sender_id) REFERENCES users (user_id),
+    FOREIGN KEY (message_id) REFERENCES messages (message_id)
+);
+
+CREATE TABLE user_sessions
+(
+    session_id  INT AUTO_INCREMENT PRIMARY KEY,
+    user_id     INT UNSIGNED NOT NULL,
     mac_address VARCHAR(45) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    expires_at TIMESTAMP NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(user_id),
-	UNIQUE KEY uq_user_device (user_id, mac_address)
+    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    expires_at  TIMESTAMP   NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users (user_id),
+    UNIQUE KEY uq_user_device (user_id, mac_address)
 );
 
 CREATE TABLE admins
@@ -115,6 +132,13 @@ CREATE INDEX idx_messages_chat
 
 CREATE INDEX idx_messages_chat_time
     ON messages (chat_id, sent_at);
+
+-- notifications
+CREATE INDEX idx_notifications_receiver
+    ON notifications (receiver_id);
+
+CREATE INDEX idx_notifications_sender
+    ON notifications (sender_id);
 
 -- chat_users
 CREATE INDEX idx_chat_users_user
