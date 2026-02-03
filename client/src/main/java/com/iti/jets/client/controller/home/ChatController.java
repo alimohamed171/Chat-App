@@ -976,21 +976,10 @@ public class ChatController {
         }
     }
 
-
     private void acceptRequest(IncomingFriendRequestDTO req) {
         try {
             contactClientService.acceptFriendRequest(req.getSenderId(), SessionManager.getCurrentUser().getUserId());
-            friendRequests.removeIf(r -> r.getSenderId() == req.getSenderId());
-
-            // Get the user dto model
-            BaseResponse<UserDTO> user = RmiManager.getInstance().getUserService().findUserById(req.getSenderId());
-            if(user.isSuccess()){
-                contacts.add(0, new ChatContactDTO(user.getData(), null));
-            }
-
-            // Switch to contact list
-            showContacts();
-
+            loadFriendRequestsFromServer();
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -999,7 +988,7 @@ public class ChatController {
     private void rejectRequest(IncomingFriendRequestDTO req) {
         try {
             contactClientService.rejectFriendRequest(req.getSenderId(), SessionManager.getCurrentUser().getUserId());
-            friendRequests.removeIf(r -> r.getSenderId() == req.getSenderId());
+            loadFriendRequestsFromServer();
         } catch (Exception e) {
             e.printStackTrace();
         }
