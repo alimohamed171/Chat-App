@@ -62,35 +62,55 @@ public class PasswordResetController {
 
     @FXML
     private void toggleNewPasswordVisibility() {
-        boolean isPasswordVisible = newPasswordVisibleField.isVisible();
-        newPasswordField.setVisible(!isPasswordVisible);
-        newPasswordField.setManaged(!isPasswordVisible);
-        newPasswordVisibleField.setVisible(isPasswordVisible);
-        newPasswordVisibleField.setManaged(isPasswordVisible);
-        
-        if (isPasswordVisible) {
-            newPasswordField.setText(newPasswordVisibleField.getText());
-            newPasswordField.requestFocus();
-        } else {
+        boolean showPassword = !newPasswordVisibleField.isVisible();
+
+        if (showPassword) {
             newPasswordVisibleField.setText(newPasswordField.getText());
+            newPasswordVisibleField.setVisible(true);
+            newPasswordVisibleField.setManaged(true);
+
+            newPasswordField.setVisible(false);
+            newPasswordField.setManaged(false);
+
             newPasswordVisibleField.requestFocus();
+            newPasswordVisibleField.positionCaret(newPasswordVisibleField.getText().length());
+        } else {
+            newPasswordField.setText(newPasswordVisibleField.getText());
+            newPasswordField.setVisible(true);
+            newPasswordField.setManaged(true);
+
+            newPasswordVisibleField.setVisible(false);
+            newPasswordVisibleField.setManaged(false);
+
+            newPasswordField.requestFocus();
+            newPasswordField.positionCaret(newPasswordField.getText().length());
         }
     }
 
     @FXML
     private void toggleConfirmPasswordVisibility() {
-        boolean isPasswordVisible = confirmPasswordVisibleField.isVisible();
-        confirmPasswordField.setVisible(!isPasswordVisible);
-        confirmPasswordField.setManaged(!isPasswordVisible);
-        confirmPasswordVisibleField.setVisible(isPasswordVisible);
-        confirmPasswordVisibleField.setManaged(isPasswordVisible);
-        
-        if (isPasswordVisible) {
-            confirmPasswordField.setText(confirmPasswordVisibleField.getText());
-            confirmPasswordField.requestFocus();
-        } else {
+        boolean showPassword = !confirmPasswordVisibleField.isVisible();
+
+        if (showPassword) {
             confirmPasswordVisibleField.setText(confirmPasswordField.getText());
+            confirmPasswordVisibleField.setVisible(true);
+            confirmPasswordVisibleField.setManaged(true);
+
+            confirmPasswordField.setVisible(false);
+            confirmPasswordField.setManaged(false);
+
             confirmPasswordVisibleField.requestFocus();
+            confirmPasswordVisibleField.positionCaret(confirmPasswordVisibleField.getText().length());
+        } else {
+            confirmPasswordField.setText(confirmPasswordVisibleField.getText());
+            confirmPasswordField.setVisible(true);
+            confirmPasswordField.setManaged(true);
+
+            confirmPasswordVisibleField.setVisible(false);
+            confirmPasswordVisibleField.setManaged(false);
+
+            confirmPasswordField.requestFocus();
+            confirmPasswordField.positionCaret(confirmPasswordField.getText().length());
         }
     }
 
