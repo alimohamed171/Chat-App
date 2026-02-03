@@ -6,10 +6,10 @@ CREATE TABLE users
     phone_number       VARCHAR(15)  NOT NULL UNIQUE,
     user_name          VARCHAR(100) NOT NULL,
     password_hash      VARCHAR(255) NOT NULL,
-    email              VARCHAR(255) UNIQUE NULL,
-    gender             ENUM('MALE','FEMALE') NULL,
-    country            VARCHAR(50) NULL,
-    date_of_birth      DATE NULL,
+    email              VARCHAR(255) UNIQUE NOT NULL,
+    gender             ENUM('MALE','FEMALE') NOT NULL,
+    country            VARCHAR(50) NOT NULL,
+    date_of_birth      DATE NOT NULL,
     bio                TEXT,
     profile_picture    TEXT NULL,
     user_status        ENUM('OFFLINE','AVAILABLE','BUSY','AWAY')  NOT NULL DEFAULT 'AVAILABLE',
@@ -101,13 +101,6 @@ CREATE TABLE admins
 -- contacts
 CREATE INDEX idx_contacts_contact_user
     ON contacts (contact_user_id);
-
--- notifications
-CREATE INDEX idx_notifications_receiver
-    ON notifications (receiver_id);
-
-CREATE INDEX idx_notifications_sender
-    ON notifications (sender_id);
 
 -- messages
 CREATE INDEX idx_messages_chat
