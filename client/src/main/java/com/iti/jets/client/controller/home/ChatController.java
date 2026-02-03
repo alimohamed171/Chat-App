@@ -136,6 +136,8 @@ public class ChatController {
     public GroupChatDTO selectedGroup;
     private int selectedChatId;
 
+    private static final Comparator<LocalDateTime> NULL_SAFE_TIME_DESC = Comparator.nullsLast(Comparator.reverseOrder());
+
     @FXML
     private void initialize() {
         configureStatusMenu();
@@ -274,14 +276,50 @@ public class ChatController {
     /* ===================== CONTACTS ===================== */
     @FXML
     private void showContacts() {
+        showChatSelectionAndView();
+
         currentView = "contacts";
         isGroupChat = false;
         contactsTabButton.getStyleClass().setAll("tab-active");
         groupsTabButton.getStyleClass().setAll("tab-inactive");
         requestsTabButton.getStyleClass().setAll("tab-inactive");
 
+        sortContactsByLastMessage();
+
         if (contacts.isEmpty()) loadContactsFromServer();
-        else contactList.getChildren().setAll(contacts.stream().map(this::createContactItem).toList());
+        else contactList.getChildren().setAll(
+                contacts.stream()
+                        .map(this::createContactItem)
+                        .toList()
+        );
+
+        autoSelectFirstContact();
+    }
+
+    private void sortContactsByLastMessage() {
+        contacts.sort((c1, c2) ->
+                NULL_SAFE_TIME_DESC.compare(
+                        c1.getLastMessageTime(),
+                        c2.getLastMessageTime()
+                )
+        );
+    }
+
+    private void autoSelectFirstContact() {
+        if (contacts.isEmpty()) return;
+
+        ChatContactDTO first = contacts.get(0);
+        selectContact(first);
+    }
+
+    private void showChatSelectionAndView() {
+        messageScrollPane.setVisible(true);
+
+        chatHeader.setVisible(true);
+        chatHeader.setManaged(true);
+
+        chatBottom.setVisible(true);
+        chatBottom.setManaged(true);
     }
 
     private void loadContactsFromServer() {
@@ -320,15 +358,72 @@ public class ChatController {
     /* ===================== GROUPS ===================== */
     @FXML
     public void showGroups() {
+        showChatSelectionAndView();
+
         currentView = "groups";
         isGroupChat = true;
         contactsTabButton.getStyleClass().setAll("tab-inactive");
         groupsTabButton.getStyleClass().setAll("tab-active");
         requestsTabButton.getStyleClass().setAll("tab-inactive");
 
+        sortGroupsByLastMessage();
+
         if (groups.isEmpty()) loadGroupsFromServer();
-        else contactList.getChildren().setAll(groups.stream().map(this::createGroupItem).toList());
+        else contactList.getChildren().setAll(
+                groups.stream()
+                        .map(this::createGroupItem)
+                        .toList()
+        );
+
+        autoSelectFirstGroup();
     }
+
+    private void sortGroupsByLastMessage() {
+        groups.sort((g1, g2) ->
+                NULL_SAFE_TIME_DESC.compare(
+                        g1.getLastMessageTime(),
+                        g2.getLastMessageTime()
+                )
+        );
+    }
+
+    private void autoSelectFirstGroup() {
+        if (groups.isEmpty()) return;
+
+        GroupChatDTO first = groups.get(0);
+        selectGroup(first);
+    }
+
+    public void removeGroupFromUI(int groupChatId) {
+        // remove from local list
+        groups.removeIf(g -> g.getChatId() == groupChatId);
+
+        // if the removed group was selected, clear selection
+        if (selectedGroup != null && selectedGroup.getChatId() == groupChatId) {
+            selectedGroup = null;
+            clearChatView();
+        }
+
+        // refresh UI only if user is viewing groups
+        if ("groups".equals(currentView)) {
+            contactList.getChildren().setAll(
+                    groups.stream()
+                            .map(this::createGroupItem)
+                            .toList()
+            );
+
+            autoSelectFirstGroup();
+        }
+    }
+
+    private void clearChatView() {
+        messageList.getChildren().clear();
+        chatHeader.setVisible(false);
+        chatHeader.setManaged(false);
+        chatBottom.setVisible(false);
+        chatBottom.setManaged(false);
+    }
+
 
     private void loadGroupsFromServer() {
         try {
@@ -440,7 +535,22 @@ public class ChatController {
     }
 
     /* ===================== UPDATE LAST MESSAGE ===================== */
-    public void updateLastMessageUI(int id, String content, LocalDateTime time, boolean seen, boolean isGroup, int chatId) {
+    public void updateLastMessageUI(
+            int id,
+            String content,
+            LocalDateTime time,
+            boolean seen,
+            boolean isGroup,
+            int chatId
+    ) {
+        // 1️⃣ ALWAYS update data
+        updateLastMessageInData(id, content, time, seen, isGroup, chatId);
+
+        // 2️⃣ If current tab is not relevant → stop here
+        if (isGroup && !"groups".equals(currentView)) return;
+        if (!isGroup && !"contacts".equals(currentView)) return;
+
+        // 3️⃣ Update visible UI row (your original logic)
         for (Node node : contactList.getChildren()) {
             if (!(node instanceof HBox row)) continue;
 
@@ -450,12 +560,18 @@ public class ChatController {
                 VBox infoBox = (VBox) row.getChildren().get(1);
                 Label messageLabel = (Label) infoBox.getChildren().get(1);
 
-                String text = content.length() > 30 ? content.substring(0, 30) + "..." : content;
+                String text = content.length() > 30
+                        ? content.substring(0, 30) + "..."
+                        : content;
+
                 messageLabel.setText(text);
                 messageLabel.getStyleClass().removeAll("empty-last-message", "last-message");
                 if (!seen) messageLabel.getStyleClass().add("last-message");
 
-                Label timeLabel = isGroup ? (Label) row.getChildren().get(3) : (Label) row.getChildren().get(2);
+                Label timeLabel = isGroup
+                        ? (Label) row.getChildren().get(3)
+                        : (Label) row.getChildren().get(2);
+
                 timeLabel.setText(TimeUtil.formatMessageTime(time));
 
                 contactList.getChildren().remove(row);
@@ -464,6 +580,51 @@ public class ChatController {
             }
         }
     }
+
+
+    private void updateLastMessageInData(
+            int id,
+            String content,
+            LocalDateTime time,
+            boolean seen,
+            boolean isGroup,
+            int chatId
+    ) {
+        boolean updated = false;
+
+        if (isGroup) {
+            for (GroupChatDTO g : groups) {
+                if (g.getChatId() == chatId) {
+                    g.setLastMessageContent(content);
+                    g.setLastMessageTime(time);
+                    g.setLastMessageSeen(seen);
+                    updated = true;
+                    break;
+                }
+            }
+
+            if (updated) {
+                sortGroupsByLastMessage();
+            }
+
+        } else {
+            for (ChatContactDTO c : contacts) {
+                if (c.getUser() != null && c.getUser().getUserId() == id) {
+                    c.setLastMessageContent(content);
+                    c.setLastMessageTime(time);
+                    c.setLastMessageSeen(seen);
+                    updated = true;
+                    break;
+                }
+            }
+
+            if (updated) {
+                sortContactsByLastMessage();
+            }
+        }
+    }
+
+
 
     /* ===================== OTHER METHODS LIKE SEND MESSAGE, FILE, PROFILE, ETC. ===================== */
 
@@ -1110,9 +1271,22 @@ public class ChatController {
         groupsTabButton.getStyleClass().setAll("tab-inactive");
         requestsTabButton.getStyleClass().setAll("tab-active");
 
+        // CLEAR RIGHT SIDE
+        clearChatSelectionAndView();
+
         // Fetch from server only if first load
         if (friendRequests.isEmpty()) loadFriendRequestsFromServer();
         else refreshFriendRequestsUI();
+    }
+
+    private void clearChatSelectionAndView() {
+        messageScrollPane.setVisible(false);
+
+        chatHeader.setVisible(false);
+        chatHeader.setManaged(false);
+
+        chatBottom.setVisible(false);
+        chatBottom.setManaged(false);
     }
 
     private void setupMessageInputKeyHandling() {

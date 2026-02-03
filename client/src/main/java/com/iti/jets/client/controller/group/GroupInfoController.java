@@ -232,7 +232,7 @@ public class GroupInfoController {
 
             // Refresh the groups list to remove the left group
             if (chatController != null) {
-                chatController.showGroups();
+                chatController.removeGroupFromUI(currentGroup.getChatId());
             }
 
         } catch (RemoteException e) {

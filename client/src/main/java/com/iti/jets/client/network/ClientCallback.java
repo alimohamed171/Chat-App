@@ -107,14 +107,6 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
     public void onMessageReceived(MessageDTO message) throws RemoteException {
         if (message != null) {
             Platform.runLater(() -> {
-                if (!chatController.chatHeader.isVisible()){
-                    chatController.chatHeader.setVisible(true);
-                    chatController.chatHeader.setManaged(true);
-
-                    chatController.chatBottom.setVisible(true);
-                    chatController.chatBottom.setManaged(true);
-                }
-
                 MessageService messageService = new MessageService(chatController.messageList, chatController.messageScrollPane);
                 try {
 
