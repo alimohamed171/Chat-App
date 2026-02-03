@@ -8,6 +8,8 @@ import com.iti.jets.server.dao.contact.ContactDAO;
 import com.iti.jets.server.dao.contact.IContactDAO;
 import com.iti.jets.server.dao.group.GroupChatDAO;
 import com.iti.jets.server.dao.group.IGroupChatDAO;
+import com.iti.jets.server.dao.notification.INotificationDAO;
+import com.iti.jets.server.dao.notification.NotificationDAO;
 import com.iti.jets.server.dao.user.IUserDAO;
 import com.iti.jets.server.dao.user.UserDAO;
 import com.iti.jets.server.dao.userSession.IUserSessionDAO;
@@ -22,11 +24,14 @@ public final class ServerDependencyContainer {
     private final IChatDAO chatDAO;
     private final IGroupChatDAO groupChatDAO;
     private final IUserSessionDAO userSessionDAO;
+    private final INotificationDAO notificationDao;
+
     private final UserBusinessService userBusinessService;
     private final ContactBusinessService contactBusinessService;
     private final AdminBusinessService adminBusinessService;
     private final ChatBusinessService chatBusinessService;
     private final GroupChatBusinessService groupChatBusinessService;
+    private final NotificationBusinessService notificationBusinessService;
 
     private final RmiConfig rmiConfig;
 
@@ -38,19 +43,23 @@ public final class ServerDependencyContainer {
         chatDAO = new ChatDAO();
         groupChatDAO = new GroupChatDAO();
         userSessionDAO = new UserSessionDAO();
+        notificationDao = new NotificationDAO();
+
         // Business
         userBusinessService = new UserBusinessService(userDAO, userSessionDAO);
         contactBusinessService = new ContactBusinessService(contactDAO, userDAO);
         adminBusinessService = new AdminBusinessService(adminDAO);
         chatBusinessService = new ChatBusinessService(chatDAO);
         groupChatBusinessService = new GroupChatBusinessService(groupChatDAO, chatDAO, userDAO);
+        notificationBusinessService = new NotificationBusinessService(notificationDao);
 
         // RMI
         rmiConfig = new RmiConfig(
                 userBusinessService,
                 contactBusinessService,
                 chatBusinessService,
-                groupChatBusinessService
+                groupChatBusinessService,
+                notificationBusinessService
         );
     }
 

@@ -1,10 +1,12 @@
 package com.iti.jets.server.service.business;
 
+import com.iti.jets.common.dto.model.NotificationDTO;
 import com.iti.jets.common.dto.request.AddContactRequestDTO;
 import com.iti.jets.common.dto.request.CreateNewCategoryDTO;
 import com.iti.jets.common.dto.response.*;
 import com.iti.jets.common.enums.AddContactStatus;
 import com.iti.jets.common.enums.InvitationStatus;
+import com.iti.jets.common.enums.NotificationType;
 import com.iti.jets.common.util.ValidationUtility;
 import com.iti.jets.server.dao.contact.IContactDAO;
 import com.iti.jets.server.dao.user.IUserDAO;
@@ -15,6 +17,7 @@ import com.iti.jets.server.model.joins.ChatContact;
 import com.iti.jets.server.util.MailServiceUtil;
 import com.iti.jets.server.util.ResponseFactory;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -240,6 +243,44 @@ public class ContactBusinessService {
         return ResponseFactory.successResponse(null, "Friend request accepted");
     }
 
+    public void sendAcceptFriendNotification(int senderId, int receiverId, NotificationBusinessService notificationBusinessService){
+
+        // Notify sender
+        NotificationDTO senderNotification = new NotificationDTO();
+        senderNotification.setReceiverId(senderId);
+        senderNotification.setSenderId(receiverId);
+        senderNotification.setNotificationType(NotificationType.INVITATION);
+        senderNotification.setContent("Your friend request was accepted by " + userDao.findById(receiverId).get().getUserName());
+        senderNotification.setTime(LocalDateTime.now());
+
+        notificationBusinessService.sendNotificationLogic(senderNotification);
+    }
+
+    public void sendRejectFriendNotification(int senderId, int receiverId, NotificationBusinessService notificationBusinessService){
+
+        // Notify sender
+        NotificationDTO senderNotification = new NotificationDTO();
+        senderNotification.setReceiverId(senderId);
+        senderNotification.setSenderId(receiverId);
+        senderNotification.setNotificationType(NotificationType.INVITATION);
+        senderNotification.setContent("Your friend request was rejected by " + userDao.findById(receiverId).get().getUserName());
+        senderNotification.setTime(LocalDateTime.now());
+
+        notificationBusinessService.sendNotificationLogic(senderNotification);
+    }
+
+    public void sendFriendRequestNotification(int senderId, int receiverId, NotificationBusinessService notificationBusinessService){
+
+        // Notify receiver
+        NotificationDTO senderNotification = new NotificationDTO();
+        senderNotification.setReceiverId(receiverId);
+        senderNotification.setSenderId(senderId);
+        senderNotification.setNotificationType(NotificationType.INVITATION);
+        senderNotification.setContent(userDao.findById(senderId).get().getUserName() + " wants to follow you");
+        senderNotification.setTime(LocalDateTime.now());
+
+        notificationBusinessService.sendNotificationLogic(senderNotification);
+    }
 
     public BaseResponse<Void> rejectRequest(int senderId, int receiverId) {
 

@@ -15,6 +15,7 @@ import com.iti.jets.client.util.helper.*;
 import com.iti.jets.client.util.ui.*;
 import com.iti.jets.common.dto.model.GroupChatDTO;
 import com.iti.jets.common.dto.model.MessageDTO;
+import com.iti.jets.common.dto.model.NotificationDTO;
 import com.iti.jets.common.dto.request.UpdateUserDataRequestDTO;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.common.dto.response.ChatContactDTO;
@@ -40,13 +41,22 @@ import org.w3c.dom.Element;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
-import javax.xml.transform.*;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerException;
+import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
-import java.io.*;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.rmi.RemoteException;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class ChatController {
@@ -142,6 +152,7 @@ public class ChatController {
         setupSendButton();
         setupMessageInputKeyHandling();
         showContacts();
+        setupNotificationBadge();
         try {
             ClientCallback callback = ClientCallback.getInstance();
             callback.setChatController(this);
@@ -230,6 +241,24 @@ public class ChatController {
         UserStatus status = user.getUserStatus();
         statusMenuButton.setText(Helper.capitalize(status.name().toLowerCase()));
         statusCircle.setFill(ChatStatusUtil.mapStatusToColor(status));
+    }
+
+    private void setupNotificationBadge(){
+        try {
+            BaseResponseWithListData<NotificationDTO> res = RmiManager.getInstance()
+                    .getNotificationServiceService()
+                    .getNotifications(SessionManager.getCurrentUser().getUserId());
+
+            if(res.isSuccess()){
+                if(!res.getData().isEmpty()){
+                    notificationBadge.setVisible(true);
+                }else{
+                    notificationBadge.setVisible(false);
+                }
+            }
+        } catch (RemoteException e) {
+            e.printStackTrace();
+        }
     }
 
     /* ===================== TAB SWITCHING ===================== */
