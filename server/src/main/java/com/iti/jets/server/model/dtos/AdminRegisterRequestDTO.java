@@ -1,13 +1,6 @@
 package com.iti.jets.server.model.dtos;
 
-
-
-import java.io.Serial;
-import java.io.Serializable;
-
-public class AdminRegisterRequestDTO implements Serializable {
-    @Serial
-    private static final long serialVersionUID = 1L;
+public class AdminRegisterRequestDTO {
 
     private String phoneNumber;
     private String userName;

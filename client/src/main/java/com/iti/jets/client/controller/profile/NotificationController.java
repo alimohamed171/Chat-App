@@ -1,8 +1,8 @@
 package com.iti.jets.client.controller.profile;
 
-import com.iti.jets.client.service.profile.NotificationItem;
-import com.iti.jets.client.util.ui.NotificationService;
+import com.iti.jets.client.service.profile.NotificationService;
 import com.iti.jets.client.util.ui.TimeUtil;
+import com.iti.jets.common.dto.model.NotificationDTO;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.Separator;
@@ -27,11 +27,11 @@ public class NotificationController {
     private void loadNotifications() {
         notificationList.getChildren().clear();
 
-        for (NotificationItem n : NotificationService.getAll()) {
+        for (NotificationDTO n : NotificationService.getAll()) {
             HBox container = new HBox(10); // spacing between label and button
 
             Label label = new Label(
-                    n.getMessage() + "  " + TimeUtil.formatMessageTime(n.getTime())
+                    n.getContent() + "  " + TimeUtil.formatMessageTime(n.getTime())
             );
             label.getStyleClass().add("notification-item");
 

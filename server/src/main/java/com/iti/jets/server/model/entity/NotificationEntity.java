@@ -11,25 +11,20 @@ public class NotificationEntity  {
     private Integer senderId;
     private NotificationType notificationType;
     private String content;
-    private Integer messageId;
-    private boolean read;
-    private LocalDateTime createdAt;
+    private LocalDateTime time;
 
     public NotificationEntity() {
     }
 
     public NotificationEntity(int notificationId, int receiverId,
                               Integer senderId, NotificationType notificationType,
-                              String content, Integer messageId,
-                              boolean read, LocalDateTime createdAt) {
+                              String content, boolean read, LocalDateTime createdAt) {
         this.notificationId = notificationId;
         this.receiverId = receiverId;
         this.senderId = senderId;
         this.notificationType = notificationType;
         this.content = content;
-        this.messageId = messageId;
-        this.read = read;
-        this.createdAt = createdAt;
+        this.time = createdAt;
     }
 
     public int getNotificationId() {
@@ -72,41 +67,23 @@ public class NotificationEntity  {
         this.content = content;
     }
 
-    public Integer getMessageId() {
-        return messageId;
+    public LocalDateTime getTime() {
+        return time;
     }
 
-    public void setMessageId(Integer messageId) {
-        this.messageId = messageId;
-    }
-
-    public boolean isRead() {
-        return read;
-    }
-
-    public void setRead(boolean read) {
-        this.read = read;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
+    public void setTime(LocalDateTime time) {
+        this.time = time;
     }
 
     @Override
     public String toString() {
-        return "Notification{" +
+        return "NotificationEntity{" +
                 "notificationId=" + notificationId +
                 ", receiverId=" + receiverId +
                 ", senderId=" + senderId +
                 ", notificationType=" + notificationType +
                 ", content='" + content + '\'' +
-                ", messageId=" + messageId +
-                ", read=" + read +
-                ", createdAt=" + createdAt +
+                ", time=" + time +
                 '}';
     }
 }

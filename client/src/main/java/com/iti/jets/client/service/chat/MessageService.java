@@ -204,7 +204,7 @@ public class MessageService {
             try {
                 BaseResponse<Void> response = RmiManager.getInstance()
                         .getChatService()
-                        .sendMessage(message);
+                        .sendMessage(message, false);
 
                 if (!response.isSuccess()) {
                     Platform.runLater(() ->

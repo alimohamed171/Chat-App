@@ -1,9 +1,6 @@
 package com.iti.jets.client.network;
 
-import com.iti.jets.common.rmi.server.IChatService;
-import com.iti.jets.common.rmi.server.IContactService;
-import com.iti.jets.common.rmi.server.IGroupChatService;
-import com.iti.jets.common.rmi.server.IUserService;
+import com.iti.jets.common.rmi.server.*;
 
 
 import javax.rmi.ssl.SslRMIClientSocketFactory;
@@ -18,6 +15,7 @@ public class RmiManager {
     private IContactService contactService;
     private IChatService chatService;
     private IGroupChatService groupChatService;
+    private INotificationService notificationService;
 
     private RmiManager() {
         try {
@@ -33,6 +31,7 @@ public class RmiManager {
             contactService = (IContactService) registry.lookup("ContactService");
             chatService = (IChatService) registry.lookup("ChatService");
             groupChatService = (IGroupChatService) registry.lookup("GroupChatService");
+            notificationService = (INotificationService) registry.lookup("NotificationService");
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -58,5 +57,9 @@ public class RmiManager {
 
     public IGroupChatService getGroupChatService() {
         return groupChatService;
+    }
+
+    public INotificationService getNotificationServiceService() {
+        return notificationService;
     }
 }

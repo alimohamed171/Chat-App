@@ -181,6 +181,29 @@ public class ClientManager {
         }
     }
 
+    public void notifyFriendRequestReceived(int userId){
+        IClientCallback callback = clientCallbacks.get(userId);
+
+        if (callback != null) {
+            try {
+                callback.onFriendRequestReceived();
+            } catch (RemoteException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    public void notifyFriendRequestRejected(int userId){
+        IClientCallback callback = clientCallbacks.get(userId);
+
+        if (callback != null) {
+            try {
+                callback.onFriendRequestRejected();
+            } catch (RemoteException e) {
+                e.printStackTrace();
+            }
+        }
+    }
 }
 
 

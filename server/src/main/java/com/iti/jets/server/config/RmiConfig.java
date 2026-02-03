@@ -1,13 +1,7 @@
 package com.iti.jets.server.config;
 
-import com.iti.jets.server.service.business.ChatBusinessService;
-import com.iti.jets.server.service.business.ContactBusinessService;
-import com.iti.jets.server.service.business.GroupChatBusinessService;
-import com.iti.jets.server.service.business.UserBusinessService;
-import com.iti.jets.server.service.rmi.ChatService;
-import com.iti.jets.server.service.rmi.ContactService;
-import com.iti.jets.server.service.rmi.GroupChatService;
-import com.iti.jets.server.service.rmi.UserService;
+import com.iti.jets.server.service.business.*;
+import com.iti.jets.server.service.rmi.*;
 
 import javax.rmi.ssl.SslRMIClientSocketFactory;
 import javax.rmi.ssl.SslRMIServerSocketFactory;
@@ -25,6 +19,7 @@ public final class RmiConfig {
     public static final String CONTACT_SERVICE_NAME = "ContactService";
     public static final String CHAT_SERVICE_NAME = "ChatService";
     public static final String GROUP_CHAT_SERVICE_NAME = "GroupChatService";
+    public static final String NOTIFICATION_SERVICE_NAME = "NotificationService";
 
     private Registry registry;
 
@@ -32,15 +27,16 @@ public final class RmiConfig {
     private final ContactBusinessService contactBusinessService;
     private final ChatBusinessService chatBusinessService;
     private final GroupChatBusinessService groupChatBusinessService;
+    private final NotificationBusinessService notificationBusinessService;
 
     public RmiConfig(UserBusinessService userBusinessService,
                      ContactBusinessService contactBusinessService, ChatBusinessService chatBusinessService,
-                     GroupChatBusinessService groupChatBusinessService) {
+                     GroupChatBusinessService groupChatBusinessService, NotificationBusinessService notificationBusinessService) {
         this.chatBusinessService = chatBusinessService;
         this.userBusinessService = userBusinessService;
         this.contactBusinessService = contactBusinessService;
         this.groupChatBusinessService = groupChatBusinessService;
-
+        this.notificationBusinessService = notificationBusinessService;
     }
 
     /**
@@ -83,14 +79,16 @@ public final class RmiConfig {
 
         // RMI Services
         UserService userService = new UserService(userBusinessService);
-        ContactService contactService = new ContactService(contactBusinessService);
-        ChatService chatService = new ChatService(chatBusinessService);
-        GroupChatService groupChatService = new GroupChatService(groupChatBusinessService, chatService);
+        ContactService contactService = new ContactService(contactBusinessService, notificationBusinessService);
+        ChatService chatService = new ChatService(chatBusinessService, notificationBusinessService);
+        GroupChatService groupChatService = new GroupChatService(groupChatBusinessService, notificationBusinessService, chatService);
+        NotificationService notificationService = new NotificationService(notificationBusinessService);
 
         // Bind
         registry.rebind(USER_SERVICE_NAME, userService);
         registry.rebind(CONTACT_SERVICE_NAME, contactService);
         registry.rebind(CHAT_SERVICE_NAME, chatService);
         registry.rebind(GROUP_CHAT_SERVICE_NAME, groupChatService);
+        registry.rebind(NOTIFICATION_SERVICE_NAME, notificationService);
     }
 }

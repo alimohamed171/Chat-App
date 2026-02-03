@@ -2,13 +2,16 @@ package com.iti.jets.server.service.rmi;
 
 
 import com.iti.jets.common.dto.model.MessageDTO;
+import com.iti.jets.common.dto.model.NotificationDTO;
 import com.iti.jets.common.dto.model.UserDTO;
 import com.iti.jets.common.dto.response.BaseResponse;
 import com.iti.jets.common.dto.response.BaseResponseWithListData;
 import com.iti.jets.common.enums.ChatType;
 import com.iti.jets.common.enums.MessageType;
+import com.iti.jets.common.enums.NotificationType;
 import com.iti.jets.common.rmi.server.IChatService;
 import com.iti.jets.server.service.business.ChatBusinessService;
+import com.iti.jets.server.service.business.NotificationBusinessService;
 import com.iti.jets.server.util.ClientManager;
 import com.iti.jets.server.util.ResponseFactory;
 
@@ -22,13 +25,15 @@ import java.time.LocalDateTime;
 public class ChatService extends UnicastRemoteObject implements IChatService {
 
     private final ChatBusinessService chatBusinessService;
+    private final NotificationBusinessService notificationBusinessService;
     private final ClientManager clientManager;
     private static final String UPLOAD_PATH = "server_storage/uploads/";
 
-    public ChatService(ChatBusinessService chatBusinessService) throws RemoteException {
+    public ChatService(ChatBusinessService chatBusinessService, NotificationBusinessService notificationBusinessService) throws RemoteException {
 //        super(0,new SslRMIClientSocketFactory(),
 //                new SslRMIServerSocketFactory());
         this.chatBusinessService = chatBusinessService;
+        this.notificationBusinessService = notificationBusinessService;
         this.clientManager = ClientManager.getInstance();
     }
 
@@ -43,15 +48,35 @@ public class ChatService extends UnicastRemoteObject implements IChatService {
     }
 
     @Override
-    public BaseResponse<Void> sendMessage(MessageDTO message) throws RemoteException {
+    public BaseResponse<Void> sendMessage(MessageDTO message, boolean isGroup) throws RemoteException {
         BaseResponseWithListData<Integer> res = chatBusinessService.handleSendMessage(message);
 
-        if(res.isSuccess()){
-            for(Integer receiverId : res.getData()){
+        if (res.isSuccess()) {
+            for (Integer receiverId : res.getData()) {
+                // Notify all receivers using callback
                 clientManager.notifyMessageReceived(receiverId, message);
+
+                // Create notification
+                NotificationDTO notification = new NotificationDTO();
+                notification.setReceiverId(receiverId);
+                notification.setSenderId(message.getSender().getUserId());
+                notification.setNotificationType(NotificationType.MESSAGE);
+                if (isGroup) {
+                    notification.setContent(
+                            "New message from " + message.getSender().getUserName() + " in a group"
+                    );
+                } else {
+                    notification.setContent(
+                            "New message from " + message.getSender().getUserName()
+                    );
+                }
+                notification.setTime(LocalDateTime.now());
+
+                // Save notification in DB
+                notificationBusinessService.sendNotificationLogic(notification);
             }
             return ResponseFactory.successResponse(null, res.getMessage());
-        }else{
+        } else {
             return ResponseFactory.failureResponse(res.getMessage());
         }
     }
@@ -80,7 +105,7 @@ public class ChatService extends UnicastRemoteObject implements IChatService {
             fileMsg.setFilePath(serverFile.getAbsolutePath());
             fileMsg.setSentAt(LocalDateTime.now());
             fileMsg.setSender(sender);
-            sendMessage(fileMsg);
+            sendMessage(fileMsg, isGroup);
         }
         return ResponseFactory.successResponse(null, "Chunk received");
     }

@@ -1,9 +1,8 @@
 package com.iti.jets.client.network;
 
 import com.iti.jets.client.controller.home.ChatController;
-import com.iti.jets.client.service.group.GroupMessageService;
 import com.iti.jets.client.service.chat.MessageService;
-import com.iti.jets.client.util.ui.NotificationService;
+import com.iti.jets.client.service.group.GroupMessageService;
 import com.iti.jets.client.service.profile.UpdateStatusService;
 import com.iti.jets.client.util.helper.AlertFactory;
 import com.iti.jets.common.dto.model.GroupChatDTO;
@@ -107,13 +106,15 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
     public void onMessageReceived(MessageDTO message) throws RemoteException {
         if (message != null) {
             Platform.runLater(() -> {
-                if (!chatController.chatHeader.isVisible()){
+                if (!chatController.chatHeader.isVisible()) {
                     chatController.chatHeader.setVisible(true);
                     chatController.chatHeader.setManaged(true);
 
                     chatController.chatBottom.setVisible(true);
                     chatController.chatBottom.setManaged(true);
                 }
+
+                chatController.notificationBadge.setVisible(true);
 
                 MessageService messageService = new MessageService(chatController.messageList, chatController.messageScrollPane);
                 try {
@@ -129,11 +130,6 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                                 false,
                                 message.getChatId()
                         );
-
-                        NotificationService.add(
-                                "New message from " + message.getSender().getUserName()
-                        );
-                        chatController.notificationBadge.setVisible(true);
 
                         if (chatController.selectedContact == null ||
                                 chatController.selectedContact.getUser().getUserId() != message.getSenderId()) {
@@ -155,11 +151,6 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                                 true,
                                 message.getChatId()
                         );
-
-                        NotificationService.add(
-                                "New message from " + message.getSender().getUserName() + " in a group"
-                        );
-                        chatController.notificationBadge.setVisible(true);
 
                         if (chatController.selectedGroup == null ||
                                 chatController.selectedGroup.getChatId() != message.getChatId()) {
@@ -198,22 +189,32 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
             ChatContactDTO newContact = new ChatContactDTO(user, null);
 
             Platform.runLater(() -> {
-                chatController.addNewContact(newContact);
-
-                NotificationService.add("You have a new friend: " + user.getUserName());
                 chatController.notificationBadge.setVisible(true);
+                chatController.addNewContact(newContact);
             });
         }
+    }
+
+    @Override
+    public void onFriendRequestReceived() throws RemoteException {
+        Platform.runLater(() -> {
+            chatController.notificationBadge.setVisible(true);
+        });
+    }
+
+    @Override
+    public void onFriendRequestRejected() throws RemoteException {
+        Platform.runLater(() -> {
+            chatController.notificationBadge.setVisible(true);
+        });
     }
 
     @Override
     public void onGroupCreated(GroupChatDTO group) throws RemoteException {
         if (chatController != null) {
             Platform.runLater(() -> {
-                chatController.addNewGroup(group);
-
-                NotificationService.add("You were added to a new group: " + group.getGroupName());
                 chatController.notificationBadge.setVisible(true);
+                chatController.addNewGroup(group);
             });
         }
     }

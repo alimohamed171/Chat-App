@@ -83,13 +83,10 @@ CREATE TABLE notifications
     sender_id         INT UNSIGNED NULL,
     notification_type ENUM('status','message','invitation') NOT NULL DEFAULT 'message',
     content           TEXT NOT NULL,
-    message_id        INT UNSIGNED NULL,
-    is_read           BOOLEAN   DEFAULT FALSE,
     created_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (receiver_id) REFERENCES users (user_id),
     FOREIGN KEY (sender_id) REFERENCES users (user_id),
-    FOREIGN KEY (message_id) REFERENCES messages (message_id)
 );
 
 CREATE TABLE user_sessions
