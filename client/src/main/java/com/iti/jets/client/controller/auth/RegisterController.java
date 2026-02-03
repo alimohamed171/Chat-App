@@ -195,6 +195,11 @@ public class RegisterController {
             showError("Age must be greater than 3 years");
             return false;
         }
+        if(bioArea.getText().length() > 200)
+        {
+            showError("Bio length should be less than 200 Characters");
+            return false;
+        }
         return true;
     }
 

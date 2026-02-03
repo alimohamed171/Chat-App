@@ -89,6 +89,11 @@ public class SettingsController {
             AlertFactory.showError("Display name cannot be empty");
             return;
         }
+        if(bio.length() > 200)
+        {
+            AlertFactory.showError("Bio length should be less than 200 Characters");
+            return ;
+        }
 
         UpdateUserDataRequestDTO request = new UpdateUserDataRequestDTO(SessionManager.getCurrentUser().getUserId(),
                 displayName,
