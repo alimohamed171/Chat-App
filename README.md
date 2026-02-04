@@ -230,7 +230,7 @@ The UI is designed to be **clean, modern, and user-friendly**, using **JavaFX CS
 ---
 
 ### 🏠 Main Chat Screen
-<img width="1487" height="628" alt="Screenshot 2026-02-04 163012" src="https://github.com/user-attachments/assets/5a2b86e3-cda6-49a1-9b78-a69e7a6e752f" />
+<img width="1769" height="629" alt="Untitled design (1)" src="https://github.com/user-attachments/assets/fd4ff31b-b8cd-494f-9d86-2e612fd7b3ae" />
 
 ---
 
