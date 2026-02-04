@@ -243,16 +243,16 @@ public class ChatController {
         statusCircle.setFill(ChatStatusUtil.mapStatusToColor(status));
     }
 
-    private void setupNotificationBadge(){
+    private void setupNotificationBadge() {
         try {
             BaseResponseWithListData<NotificationDTO> res = RmiManager.getInstance()
                     .getNotificationServiceService()
                     .getNotifications(SessionManager.getCurrentUser().getUserId());
 
-            if(res.isSuccess()){
-                if(!res.getData().isEmpty()){
+            if (res.isSuccess()) {
+                if (!res.getData().isEmpty()) {
                     notificationBadge.setVisible(true);
-                }else{
+                } else {
                     notificationBadge.setVisible(false);
                 }
             }
@@ -271,6 +271,15 @@ public class ChatController {
         groupsTabButton.getStyleClass().setAll("tab-inactive");
         requestsTabButton.getStyleClass().setAll("tab-inactive");
 
+        if (!chatHeader.isVisible()) {
+            chatHeader.setVisible(true);
+            chatHeader.setManaged(true);
+
+            chatBottom.setVisible(true);
+            chatBottom.setManaged(true);
+            messageScrollPane.setVisible(true);
+        }
+
         loadContactsFromServer();
     }
 
@@ -283,6 +292,15 @@ public class ChatController {
         groupsTabButton.getStyleClass().setAll("tab-active");
         requestsTabButton.getStyleClass().setAll("tab-inactive");
 
+        if (!chatHeader.isVisible()) {
+            chatHeader.setVisible(true);
+            chatHeader.setManaged(true);
+
+            chatBottom.setVisible(true);
+            chatBottom.setManaged(true);
+            messageScrollPane.setVisible(true);
+        }
+
         loadGroupsFromServer();
     }
 
@@ -294,6 +312,15 @@ public class ChatController {
         contactsTabButton.getStyleClass().setAll("tab-inactive");
         groupsTabButton.getStyleClass().setAll("tab-inactive");
         requestsTabButton.getStyleClass().setAll("tab-active");
+
+        if (chatHeader.isVisible()) {
+            chatHeader.setVisible(false);
+            chatHeader.setManaged(false);
+
+            chatBottom.setVisible(false);
+            chatBottom.setManaged(false);
+            messageScrollPane.setVisible(false);
+        }
 
         loadFriendRequests();
     }
@@ -450,10 +477,11 @@ public class ChatController {
     private void handleCreateCategory() {
 
         PopupWindowFactory.showPopUpWindow("Create New Category",
-                "/fxml/create-category.fxml",(CreateCategoryController controller) -> {
+                "/fxml/create-category.fxml", (CreateCategoryController controller) -> {
                     controller.setParentController(this);
                 });
     }
+
     public void updateContactsCategory(List<Integer> contactIds, String CategoryName) {
         for (ChatContactDTO contact : this.contacts) {
             if (contactIds.contains(contact.getUser().getUserId())) {
@@ -1181,12 +1209,12 @@ public class ChatController {
             if (!(node instanceof HBox row)) continue;
 
             Object data = row.getUserData();
-            if(isGroup){
+            if (isGroup){
                 if (!(data instanceof Integer rowChatId)) continue;
 
                 if (rowChatId != chatId) continue;
 
-            }else{
+            } else{
                 if (!(data instanceof Integer rowUserId)) continue;
 
                 if (rowUserId != userId) continue;

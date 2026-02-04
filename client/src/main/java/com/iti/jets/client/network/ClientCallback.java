@@ -167,7 +167,6 @@ public class ClientCallback extends UnicastRemoteObject implements IClientCallba
                     }
                 } catch (RuntimeException e) {
                     e.printStackTrace();
-                    AlertFactory.showError(e.getMessage());
                 }
             });
         }
