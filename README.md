@@ -97,7 +97,6 @@ ChatApplication/
 |   
 ├── server/
 |   ├── java/
-|   ├── java/
 |   |    └── module-info.java
 |   |    ├── config/
 |   |    ├── controller/
@@ -113,8 +112,8 @@ ChatApplication/
 |   |    ├── styles/
 |   |    ├── images/
 |   |    ├── sql/
-|   ├── db.properties/
-|   ├── smtp_config.properties/
+|   |    ├── db.properties
+|   |    ├── smtp_config.properties
 |   |
 │   ├── pom.xml
 |   
