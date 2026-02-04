@@ -18,7 +18,7 @@ public class NotificationEntity  {
 
     public NotificationEntity(int notificationId, int receiverId,
                               Integer senderId, NotificationType notificationType,
-                              String content, boolean read, LocalDateTime createdAt) {
+                              String content, LocalDateTime createdAt) {
         this.notificationId = notificationId;
         this.receiverId = receiverId;
         this.senderId = senderId;

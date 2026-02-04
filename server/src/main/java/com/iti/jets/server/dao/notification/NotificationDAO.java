@@ -64,7 +64,6 @@ public class NotificationDAO implements INotificationDAO {
                         rs.getInt("sender_id"),
                         NotificationType.valueOf(rs.getString("notification_type")),
                         rs.getString("content"),
-                        rs.getBoolean("is_read"),
                         rs.getTimestamp("created_at").toLocalDateTime()
                 ));
             }
