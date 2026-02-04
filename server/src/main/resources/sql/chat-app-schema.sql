@@ -81,7 +81,7 @@ CREATE TABLE notifications
     notification_id   INT AUTO_INCREMENT PRIMARY KEY,
     receiver_id       INT UNSIGNED NOT NULL,
     sender_id         INT UNSIGNED NULL,
-    notification_type ENUM('status','message','invitation') NOT NULL DEFAULT 'message',
+    notification_type ENUM('STATUS','MESSAGE','INVITATION') NOT NULL DEFAULT 'MESSAGE',
     content           TEXT NOT NULL,
     created_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
