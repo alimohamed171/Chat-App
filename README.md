@@ -10,8 +10,6 @@
 
 ## 📌 Table of Contents
 
-## 📌 Table of Contents
-
 - [Overview](#-overview)
 - [Features](#-features)
 - [System Architecture](#-system-architecture)
@@ -27,8 +25,8 @@
 - [Installation & Run](#-installation--run)
 - [Configuration](#-configuration)
 - [Future Enhancements](#-future-enhancements)
-- [Demo Video](#demo-video)
-- [Team Members](#team-members)
+- [Demo Video](#-demo-video)
+- [Team Members](#-team-members)
 
 ---
 
