@@ -841,7 +841,7 @@ public class ChatController {
                         fileMessage.setContent(selectedFile.getName());
                         fileMessage.setSentAt(LocalDateTime.now());
                         fileMessage.setSender(SessionManager.getCurrentUser());
-
+                        fileMessage.setFilePath(selectedFile.getAbsolutePath());
                         MessageService messageService = new MessageService(messageList, messageScrollPane);
                         messageService.addFileMessage(fileMessage, true);
                         //scroll to bottom
