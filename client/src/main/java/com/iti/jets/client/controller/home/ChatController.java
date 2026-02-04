@@ -24,6 +24,7 @@ import com.iti.jets.common.enums.MessageType;
 import com.iti.jets.common.enums.UserStatus;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
+import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -952,91 +953,110 @@ public class ChatController {
 
     @FXML
     private void extractChatToXml() {
-        if (messageList.getChildren().isEmpty()) {
+        if (messageList.getChildren().isEmpty() || (messageList.getChildren().size() == 1 && messageList.getChildren().getFirst() instanceof VBox)) {
             AlertFactory.showError("Can't extract empty chat");
             return;
         }
-        try {
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            DocumentBuilder builder = factory.newDocumentBuilder();
-            Document document = builder.newDocument();
 
-            String username = selectedContact.getUser().getUserName();
+        DirectoryChooser directoryChooser = new DirectoryChooser();
+        directoryChooser.setTitle("Choose export folder");
 
-            Element root = document.createElement("chat");
-            root.setAttribute("contact", username);
-            document.appendChild(root);
+        File directory = directoryChooser.showDialog(
+                messageList.getScene().getWindow()
+        );
 
-
-            DirectoryChooser directoryChooser = new DirectoryChooser();
-            directoryChooser.setTitle("Choose export folder");
-
-            File directory = directoryChooser.showDialog(
-                    messageList.getScene().getWindow()
-            );
-            if (directory == null) {
-                return;
-            }
-
-            messageList.getChildren().forEach(node -> {
-
-                if (node instanceof HBox hbox && !hbox.getChildren().isEmpty()) {
-
-                    Node bubbleNode = hbox.getChildren().getFirst();
-
-                    if (bubbleNode instanceof VBox bubble &&
-                            bubble.getChildren().size() >= 2 &&
-                            (bubble.getChildren().get(0) instanceof Label || bubble.getChildren().get(0) instanceof HBox) &&
-                            bubble.getChildren().get(1) instanceof Label timeLabel) {
-
-
-                        boolean sentByMe = bubble.getStyleClass().contains("message-container-sent");
-                        var dataType = bubble.getChildren().getFirst();
-                        boolean isFile = !(dataType instanceof Label);
-                        String data = !isFile
-                                ? ((Label) dataType).getText()
-                                : dataType instanceof HBox file
-                                && file.getChildren().size() > 1
-                                && file.getChildren().get(1) instanceof Label fileLabel
-                                ? fileLabel.getText()
-                                : "";
-                        String timeText = timeLabel.getText();
-
-
-                        Element messageEl = document.createElement("message");
-                        messageEl.setAttribute("type", isFile ? "file" : "text");
-                        messageEl.setAttribute("sender", sentByMe ? "send" : "received");
-
-                        Element contentEl = document.createElement("content");
-                        contentEl.setTextContent(data);
-
-                        Element timeEl = document.createElement("time");
-                        timeEl.setTextContent(timeText);
-
-                        messageEl.appendChild(contentEl);
-                        messageEl.appendChild(timeEl);
-
-                        root.appendChild(messageEl);
-                    }
-                }
-            });
-            TransformerFactory transformerFactory = TransformerFactory.newInstance();
-            Transformer transformer = transformerFactory.newTransformer();
-
-            transformer.setOutputProperty(OutputKeys.INDENT, "yes");
-            transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4");
-
-            DOMSource source = new DOMSource(document);
-            StreamResult result = new StreamResult(new File(directory, username + ".xml"));
-
-            transformer.transform(source, result);
-
-        } catch (ParserConfigurationException e) {
-            e.printStackTrace();
-        } catch (TransformerException e) {
-            throw new RuntimeException(e);
+        if (directory == null) {
+            return;
         }
 
+        String username = selectedContact.getUser().getUserName();
+        List<Node> messageNodes =
+                new ArrayList<>(messageList.getChildren());
+        Task<Void> exportTask = new Task<>() {
+            @Override
+            protected Void call() throws Exception {
+
+                DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+                DocumentBuilder builder = factory.newDocumentBuilder();
+                Document document = builder.newDocument();
+
+                Element root = document.createElement("chat");
+                root.setAttribute("contact", username);
+                document.appendChild(root);
+
+                for (Node node : messageNodes) {
+
+                    if (node instanceof HBox hbox && !hbox.getChildren().isEmpty()) {
+
+                        Node bubbleNode = hbox.getChildren().getFirst();
+
+                        if (bubbleNode instanceof VBox bubble
+                                && bubble.getChildren().size() >= 2
+                                && (bubble.getChildren().get(0) instanceof Label
+                                || bubble.getChildren().get(0) instanceof HBox)
+                                && bubble.getChildren().get(1) instanceof Label timeLabel) {
+
+                            boolean sentByMe =
+                                    bubble.getStyleClass().contains("message-container-sent");
+
+                            Node dataType = bubble.getChildren().getFirst();
+                            boolean isFile = !(dataType instanceof Label);
+
+                            String data = !isFile
+                                    ? ((Label) dataType).getText()
+                                    : dataType instanceof HBox file
+                                    && file.getChildren().size() > 1
+                                    && file.getChildren().get(1) instanceof Label fileLabel
+                                    ? fileLabel.getText()
+                                    : "";
+
+                            String timeText = timeLabel.getText();
+
+                            Element messageEl = document.createElement("message");
+                            messageEl.setAttribute("type", isFile ? "file" : "text");
+                            messageEl.setAttribute("sender", sentByMe ? "send" : "received");
+
+                            Element contentEl = document.createElement("content");
+                            contentEl.setTextContent(data);
+
+                            Element timeEl = document.createElement("time");
+                            timeEl.setTextContent(timeText);
+
+                            messageEl.appendChild(contentEl);
+                            messageEl.appendChild(timeEl);
+
+                            root.appendChild(messageEl);
+                        }
+                    }
+                }
+
+                TransformerFactory transformerFactory = TransformerFactory.newInstance();
+                Transformer transformer = transformerFactory.newTransformer();
+
+                transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+                transformer.setOutputProperty(
+                        "{http://xml.apache.org/xslt}indent-amount", "4"
+                );
+
+                DOMSource source = new DOMSource(document);
+                StreamResult result =
+                        new StreamResult(new File(directory, username + ".xml"));
+
+                transformer.transform(source, result);
+
+                return null;
+            }
+        };
+
+        exportTask.setOnSucceeded(e ->
+                AlertFactory.showInfo("Chat exported successfully")
+        );
+
+        exportTask.setOnFailed(e ->
+                AlertFactory.showError("Failed to export chat")
+        );
+
+        new Thread(exportTask, "chat-export-thread").start();
     }
 
     /* ===================== CALLBACK UPDATES ===================== */

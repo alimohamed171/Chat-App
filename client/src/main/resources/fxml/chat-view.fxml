@@ -260,7 +260,7 @@
 
             <Region VBox.vgrow="ALWAYS" />
             <HBox spacing="10">
-                <Button styleClass="btn-secondary" text="Extract chat" onAction="#extractChatToXml"/>
+                <Button styleClass="btn-secondary" text="Export chat" onAction="#extractChatToXml"/>
                 <Button onAction="#handleCloseProfile" styleClass="btn-secondary" text="Close" />
             </HBox>
         </VBox>
