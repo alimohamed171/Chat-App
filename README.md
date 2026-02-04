@@ -138,7 +138,7 @@ ChatApplication/
 | Module     | Responsibility                                 |
 | ---------- | ---------------------------------------------- |
 | **client** | JavaFX UI, user interaction, client-side logic |
-| **server** | Business logic, RMI services, database access  |
+| **server** | Business logic, RMI services, database access and javaFX UI for admin user |
 | **common** | Shared models, DTOs, enums, utilities          |
 
 ---
@@ -147,8 +147,8 @@ ChatApplication/
 
 | Category      | Technology           |
 | ------------- | -------------------- |
-| Language      | Java 17              |
-| UI            | JavaFX + CSS         |
+| Language      | Java 24              |
+| UI            | JavaFX + FXML + CSS  |
 | Communication | Java RMI             |
 | Build Tool    | Maven (Multi-Module) |
 | Database      | MySQL                |
@@ -158,101 +158,58 @@ ChatApplication/
 
 ---
 
-## 🎨 UI & Design
+## 🔔 Real-Time Messaging & Notifications (RMI Callback)
 
-The UI is designed to be **clean, modern, and user-friendly**, using **JavaFX CSS styling**.
+The application supports **real-time messaging and notifications** using a **callback-based communication model** built on **Java RMI**.
 
-### 🎨 Color Palette
+Instead of clients continuously polling the server for updates, the system uses **server-to-client callbacks**, enabling instant message delivery and status updates.
 
-| Usage      | Color     |
-| ---------- | --------- |
-| Primary    | `#2D9CDB` |
-| Secondary  | `#56CCF2` |
-| Background | `#F9FAFB` |
-| Accent     | `#27AE60` |
-| Error      | `#EB5757` |
-| Text       | `#333333` |
+### 🔄 Callback Flow
+```
+Client Login
+     ↓
+Register Client Callback (RMI)
+     ↓
+Server Stores Callback Reference
+     ↓
+Event Occurs (Message / Status Change)
+     ↓
+Server Invokes Client Callback
+     ↓
+Client Updates UI Instantly
+```
 
+### 💬 Supported Real-Time Events
+
+* Incoming private messages
+* Group chat messages
+* Contact online / offline status
+* Status mode changes (Available / Busy / Away)
+* Server announcements
+* Notifications for new messages
 ---
 
-## 🖼 Screenshots
-
-> 📁 Place screenshots inside the `/screenshots` directory.
-
-### 🔐 Login Screen
-
-![Login](screenshots/login.png)
-
-### 🏠 Main Chat Screen
-
-![Main](screenshots/main_chat.png)
-
-### 👥 Contacts & Status
-
-![Contacts](screenshots/contacts.png)
-
-### 💬 Chat Conversation
-
-![Chat](screenshots/chat.png)
-
+## 🧠 Design Patterns
+* MVC 
+* DAO Pattern 
+* Singleton
+* Observer 
+* Factory Pattern
 ---
 
-## 🗄 Database Design
-
-The database is designed to ensure:
-
-* Data consistency
-* Offline message delivery
-* Fast retrieval of user and message data
-
-### 📊 Database Schema Diagram
-
-![Database Schema](screenshots/database_schema.png)
-
-### 🗃 Design Decisions
-
-* Phone number used as the unique identifier
-* Messages stored separately for offline delivery
-* Status handled independently for scalability
-* Indexed user and message tables for performance
-
----
-
-## 🧠 Design Patterns & Principles
-
-### Design Patterns
-
-* MVC (Client UI Architecture)
-* DAO Pattern (Database Access)
-* Singleton (Database Connection Management)
-* Observer (Status & message notifications)
-* Factory Pattern (Message creation)
-
-### Principles
-
-* SOLID principles
-* Separation of concerns
-* Loose coupling & high cohesion
-
----
 ## 📦 Third-Party Libraries
 
 The project uses the following third-party libraries to improve performance, maintainability, and development efficiency:
 
-| Library | Purpose |
-|------|--------|
-| **HikariCP** | High-performance JDBC connection pooling for efficient database access |
-| **MapStruct** | Compile-time mapping between DTOs and entities |
-| **MySQL Connector/J** | JDBC driver for MySQL database connectivity |
-| **JUnit** | Unit testing framework |
-| **SLF4J / Logback** | Application logging and debugging |
+| Library               | Purpose                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------- |
+| **HikariCP**          | High-performance JDBC connection pooling for efficient and scalable database access   |
+| **MapStruct**         | Compile-time mapping between DTOs and entities, reducing boilerplate code             |
+| **MySQL Connector/J** | JDBC driver for MySQL database connectivity                                           |
+| **Jakarta Mail**      | Sending email notifications and invitations (e.g. contact invitations, system emails) |
+| **jBCrypt**           | Secure password hashing and verification using the BCrypt algorithm                   |
+| **JUnit**             | Unit testing framework for validating business logic and services                     |
 
-### 🔍 Why These Libraries?
-
-- **HikariCP** ensures fast and reliable database connections under concurrent server load.
-- **MapStruct** eliminates boilerplate mapping code and improves type safety.
-- **SLF4J / Logback** provides structured and configurable logging.
-- **JUnit** ensures system reliability through automated testing.
 ---
 
 ## ⚡ Multithreading & Performance
@@ -260,16 +217,27 @@ The project uses the following third-party libraries to improve performance, mai
 * Server handles multiple clients using multithreaded RMI services
 * Database connections managed using connection pooling
 * UI updates executed on JavaFX Application Thread
-* Offline messages processed asynchronously
+* Sending messages processed asynchronously
+
+## 🎨 UI & Design
+
+The UI is designed to be **clean, modern, and user-friendly**, using **JavaFX CSS styling**.
+
+## 🖼 Screenshots
+
+### 🔐 Login Screen
+<img width="1487" height="628" alt="Untitled design" src="https://github.com/user-attachments/assets/6170c056-b764-40bb-8bf3-60339947918e" />
 
 ---
 
-## 🔐 Security
+### 🏠 Main Chat Screen
+<img width="1487" height="628" alt="Screenshot 2026-02-04 163012" src="https://github.com/user-attachments/assets/5a2b86e3-cda6-49a1-9b78-a69e7a6e752f" />
 
-* Encrypted communication between client and server
-* Secure password handling
-* Controlled RMI access
-* Input validation and error handling
+---
+
+### 📊 Database Schema Diagram
+
+![Database Schema](screenshots/database_schema.png)
 
 ---
 
@@ -277,7 +245,7 @@ The project uses the following third-party libraries to improve performance, mai
 
 ### Prerequisites
 
-* Java 17 or higher
+* Java 24 or higher
 * Maven
 * MySQL Server
 
@@ -290,13 +258,13 @@ mvn clean install
 ### Run Server
 
 ```bash
-java -jar server/target/server.jar
+java -jar server/target/server-1.0-SNAPSHOT.jar
 ```
 
 ### Run Client
 
 ```bash
-java -jar client/target/client.jar
+java -jar client/target/client-1.0-SNAPSHOT.jar
 ```
 
 ---
@@ -304,31 +272,13 @@ java -jar client/target/client.jar
 ## ⚙ Configuration
 
 * Database: `db.properties`
-* RMI: `rmi-config.xml`
-* Application settings stored in XML files
-
----
-
-## 🧪 Testing
-
-* Unit tests written using JUnit
-* DAO and service layers tested independently
-* Maven Surefire used for test execution
-
----
-
-## ⚠ Known Limitations
-
-* Voice and video chat not implemented
-* Desktop-only application
-* Requires local RMI registry
-
+* SMTP: `smtp_config.properties`
 ---
 
 ## 🚀 Future Enhancements
 
 * Voice & video calls
-* Emoji and sticker support
+* Enhance user experience more for our UI
 * Chatbot integration
 * Desktop installer
 * Cloud deployment
@@ -337,7 +287,9 @@ java -jar client/target/client.jar
 
 ## 👩‍💻 Team Members
 
+* **Ali Mohamed**
+* **Ahmed Ayman**
+* **Ibrahim Gad**
 * **Reem Mohy**
-* *(Add other members if applicable)*
-
+* **Yousef Abdallah**
 ---
