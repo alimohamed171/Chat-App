@@ -44,8 +44,4 @@ public class ProfilePicUtil {
 
         return label;
     }
-
-    public static void createSmallAvatar(String userName, String profilePicturePath, double size) {
-
-    }
 }

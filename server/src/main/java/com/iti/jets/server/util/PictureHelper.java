@@ -4,15 +4,19 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 
 public class PictureHelper {
-    private PictureHelper(){}
-    private static final String UPLOAD_DIR = "server/src/main/resources/uploads/profile_pics";
+    private PictureHelper() {}
 
+    private static final String APP_DATA_DIR = System.getProperty("user.home") + File.separator + "JETS_Chat_App";
+    private static final String UPLOAD_DIR = APP_DATA_DIR + File.separator + "profile_pics";
 
     public static String uploadProfilePicture(File file) {
-
         if (file == null) return null;
 
         if (!file.exists() || !file.isFile()) {
@@ -22,12 +26,11 @@ public class PictureHelper {
         String fileName = file.getName();
         String extension = "";
         int i = fileName.lastIndexOf('.');
-
         if (i > 0) {
             extension = fileName.substring(i + 1).toLowerCase();
         }
 
-        if (!extension.equals("png") && !extension.equals("jpg") && !extension.equals("jpeg")) {
+        if (!extension.matches("png|jpg|jpeg")) {
             return "Error: Invalid file extension. Only PNG, JPG, and JPEG allowed.";
         }
 
@@ -36,25 +39,21 @@ public class PictureHelper {
         }
 
         try {
-            String newFileName = UUID.randomUUID() + "." + extension;
-            File destFile = new File(UPLOAD_DIR, newFileName);
-
-            try (InputStream fileInputStream = new FileInputStream(file);
-                 FileOutputStream fos = new FileOutputStream(destFile)) {
-                byte[] buffer = new byte[1024];
-                int bytesRead;
-                while ((bytesRead = fileInputStream.read(buffer)) != -1) {
-                    fos.write(buffer, 0, bytesRead);
-                }
+            Path uploadPath = Paths.get(UPLOAD_DIR);
+            if (!Files.exists(uploadPath)) {
+                Files.createDirectories(uploadPath);
             }
 
-            return destFile.getAbsolutePath();
+            String newFileName = UUID.randomUUID().toString() + "." + extension;
+            Path destPath = uploadPath.resolve(newFileName);
+
+            Files.copy(file.toPath(), destPath, StandardCopyOption.REPLACE_EXISTING);
+
+            return destPath.toAbsolutePath().toString();
+
         } catch (Exception e) {
             e.printStackTrace();
             return "Error: Upload failed";
         }
     }
-
-
-
 }
