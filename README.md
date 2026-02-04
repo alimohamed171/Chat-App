@@ -10,25 +10,26 @@
 
 ## 📌 Table of Contents
 
-* [Overview](#-overview)
-* [Features](#-features)
-* [System Architecture](#-system-architecture)
-* [Project Structure](#-project-structure)
-* [Module Responsibilities](#-module-responsibilities)
-* [Technology Stack](#-technology-stack)
-* [UI & Design](#-ui--design)
-* [Screenshots](#-screenshots)
-* [Database Design](#-database-design)
-* [Design Patterns & Principles](#-design-patterns--principles)
-* [Multithreading & Performance](#-multithreading--performance)
-* [Security](#-security)
-* [Installation & Run](#-installation--run)
-* [Configuration](#-configuration)
-* [Testing](#-testing)
-* [Known Limitations](#-known-limitations)
-* [Future Enhancements](#-future-enhancements)
-* [Team Members](#-team-members)
-* [License](#-license)
+## 📌 Table of Contents
+
+- [Overview](#-overview)
+- [Features](#-features)
+- [System Architecture](#-system-architecture)
+- [Project Structure](#-project-structure)
+- [Module Responsibilities](#-module-responsibilities)
+- [Technology Stack](#-technology-stack)
+- [Real-Time Messaging & Notifications (RMI Callback)](#-real-time-messaging--notifications-rmi-callback)
+- [Design Patterns](#-design-patterns)
+- [Third-Party Libraries](#-third-party-libraries)
+- [Multithreading & Performance](#-multithreading--performance)
+- [UI & Design](#-ui--design)
+- [Screenshots](#-screenshots)
+- [Installation & Run](#-installation--run)
+- [Configuration](#-configuration)
+- [Future Enhancements](#-future-enhancements)
+- [Demo Video](#demo-video)
+- [Team Members](#team-members)
+
 ---
 
 ## 📖 Overview
@@ -236,11 +237,12 @@ The UI is designed to be **clean, modern, and user-friendly**, using **JavaFX CS
 ---
 
 ### 📊 Database Schema Diagram
+<img width="1487" height="628" alt="drawSQL-image-export-2026-02-04" src="https://github.com/user-attachments/assets/93f96044-7159-4b10-bb8c-0b53c9041122" />
 
-![Database Schema](screenshots/database_schema.png)
+### 🔗 DrawSQL Link 
+https://drawsql.app/teams/reem-mohy/diagrams/chat-app
 
 ---
-
 ## ▶ Installation & Run
 
 ### Prerequisites
@@ -284,7 +286,10 @@ java -jar client/target/client-1.0-SNAPSHOT.jar
 * Cloud deployment
 
 ---
+## 📽️ Demo Video
+https://drive.google.com/drive/folders/1jI8Dmm_rdy2YAywLxIVukIUCek8omo49?usp=sharing
 
+---
 ## 👩‍💻 Team Members
 
 * **Ali Mohamed**
