@@ -22,9 +22,10 @@
 - [Multithreading & Performance](#-multithreading--performance)
 - [UI & Design](#-ui--design)
 - [Screenshots](#-screenshots)
-- [Installation & Run](#-installation--run)
+- [Run our Code](#-run-our-code)
 - [Configuration](#-configuration)
 - [Future Enhancements](#-future-enhancements)
+- [Application Installation](#-application-installation)
 - [Demo Video](#-demo-video)
 - [Team Members](#-team-members)
 
@@ -240,7 +241,7 @@ The UI is designed to be **clean, modern, and user-friendly**, using **JavaFX CS
 https://drawsql.app/teams/reem-mohy/diagrams/chat-app
 
 ---
-## ▶ Installation & Run
+## ▶ Run our Code
 
 ### Prerequisites
 
@@ -281,6 +282,12 @@ java -jar client/target/client-1.0-SNAPSHOT.jar
 * Chatbot integration
 * Desktop installer
 * Cloud deployment
+
+---
+## ⬇️ Application Installation
+Refere to this document to be able to use our app 
+
+https://drive.google.com/file/d/1S-76UNxCnhfjoA7eDixnebY7Gfbk-5vG/view?usp=sharing
 
 ---
 ## 📽️ Demo Video
