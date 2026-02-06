@@ -4,7 +4,6 @@
 ![Maven](https://img.shields.io/badge/Maven-Multi--Module-orange)
 ![Architecture](https://img.shields.io/badge/Architecture-Client--Server-success)
 ![Status](https://img.shields.io/badge/Status-Completed-brightgreen)
-![License](https://img.shields.io/badge/License-ITI-green)
 > A full-featured **desktop chat application** built with **Java, JavaFX, RMI, and Maven**, following clean architecture, modern UI principles, and client–server communication.
 ---
 
@@ -146,13 +145,12 @@ ChatApplication/
 
 | Category      | Technology           |
 | ------------- | -------------------- |
-| Language      | Java 24              |
+| Language      | Java                 |
 | UI            | JavaFX + FXML + CSS  |
 | Communication | Java RMI             |
 | Build Tool    | Maven (Multi-Module) |
 | Database      | MySQL                |
 | Persistence   | JDBC                 |
-| Configuration | XML                  |
 | Testing       | JUnit                |
 
 ---
