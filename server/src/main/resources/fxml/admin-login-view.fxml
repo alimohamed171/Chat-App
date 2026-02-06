@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane stylesheets="@../styles/styles.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.server.controller.AdminLoginController">
+   <center>
+      <HBox alignment="CENTER" spacing="0">
+         <!-- Left Panel - Branding -->
+         <VBox alignment="CENTER" prefWidth="400.0" styleClass="login-brand-panel">
+            <padding>
+               <Insets bottom="40.0" left="40.0" right="40.0" top="40.0" />
+            </padding>
+            <VBox alignment="CENTER" spacing="20">
+               <Label styleClass="logo-emoji" text="✈" />
+               <Label styleClass="brand-title" text="JetChat Server" />
+               <VBox alignment="CENTER_LEFT" spacing="15" styleClass="features-list">
+                  <HBox alignment="CENTER_LEFT" spacing="10" styleClass="feature-item">
+                     <Region styleClass="feature-dot" />
+                     <Label styleClass="feature-text" text="Server Management" />
+                  </HBox>
+                  <HBox alignment="CENTER_LEFT" spacing="10" styleClass="feature-item">
+                     <Region styleClass="feature-dot" />
+                     <Label styleClass="feature-text" text="User Statistics" />
+                  </HBox>
+                  <HBox alignment="CENTER_LEFT" spacing="10" styleClass="feature-item">
+                     <Region styleClass="feature-dot" />
+                     <Label styleClass="feature-text" text="Broadcast Messages" />
+                  </HBox>
+               </VBox>
+            </VBox>
+         </VBox>
+
+         <!-- Right Panel - Login Form -->
+         <VBox alignment="CENTER" prefWidth="500.0" spacing="25" styleClass="login-form-panel">
+            <padding>
+               <Insets bottom="40.0" left="60.0" right="60.0" top="40.0" />
+            </padding>
+            <VBox alignment="CENTER" spacing="10">
+               <Label styleClass="form-title" text="Admin Login" />
+               <Label styleClass="form-subtitle" text="Sign in to access the server management console" />
+            </VBox>
+
+            <VBox prefWidth="380.0" spacing="20">
+               <VBox spacing="8">
+                  <Label styleClass="input-label" text="Phone Number" />
+                  <TextField fx:id="phoneField" promptText="Enter your phone number" styleClass="text-input" />
+               </VBox>
+
+               <VBox spacing="8">
+                  <Label styleClass="input-label" text="Password" />
+                  <HBox alignment="CENTER_LEFT">
+                      <StackPane HBox.hgrow="ALWAYS">
+                          <PasswordField fx:id="passwordField" promptText="Enter your password" styleClass="text-input" HBox.hgrow="ALWAYS" />
+
+                          <TextField fx:id="passwordVisibleField" managed="false" promptText="Enter your password" styleClass="text-input" visible="false" />
+
+                          <Button fx:id="togglePasswordButton" onAction="#togglePasswordVisibility" styleClass="eye-button" text="👁" StackPane.alignment="CENTER_RIGHT" />
+                      </StackPane>
+                  </HBox>
+               </VBox>
+
+               <Label fx:id="errorLabel" styleClass="error-label" text="" />
+
+               <Button fx:id="loginButton" onAction="#handleLogin" prefHeight="42.0" prefWidth="399.0" styleClass="btn-primary" text="Sign In" />
+            </VBox>
+         </VBox>
+      </HBox>
+   </center>
+</BorderPane>

@@ -1,40 +1,40 @@
 package com.iti.jets.server.service.business;
 
 import com.iti.jets.common.dto.model.UserDTO;
-import com.iti.jets.common.dto.request.LoginRequestDTO;
-import com.iti.jets.common.dto.request.RegisterRequestDTO;
+import com.iti.jets.common.dto.request.*;
 import com.iti.jets.common.dto.response.BaseResponse;
+import com.iti.jets.common.dto.response.LoginResponse;
 import com.iti.jets.common.enums.Countries;
 import com.iti.jets.common.enums.Gender;
 import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.common.util.ValidationUtility;
 import com.iti.jets.server.dao.user.IUserDAO;
-import com.iti.jets.server.model.entity.UserEntity;
+import com.iti.jets.server.dao.userSession.IUserSessionDAO;
 import com.iti.jets.server.mapper.UserMapper;
+import com.iti.jets.server.model.dtos.CreateUserSessionDTO;
+import com.iti.jets.server.model.entity.UserEntity;
+import com.iti.jets.server.model.entity.UserSessionEntity;
 import com.iti.jets.server.util.PasswordHasher;
+import com.iti.jets.server.util.PictureHelper;
 import com.iti.jets.server.util.ResponseFactory;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.InputStream;
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 public class UserBusinessService {
 
     private final IUserDAO userDAO;
-    private static final String UPLOAD_DIR = "server/uploads/profile_pics";
+    private final IUserSessionDAO sessionDAO;
 
-    public UserBusinessService(IUserDAO userDAO) {
+
+    public UserBusinessService(IUserDAO userDAO, IUserSessionDAO sessionDAO) {
         this.userDAO = userDAO;
-        File dir = new File(UPLOAD_DIR);
-        if (!dir.exists()) {
-            dir.mkdirs();
-        }
+        this.sessionDAO = sessionDAO;
+
     }
 
-    public BaseResponse<UserDTO> loginUserLogic(LoginRequestDTO request) {
+    public BaseResponse<LoginResponse> loginUserLogic(LoginRequestDTO request) {
 
         if (request == null ||
                 request.getPhoneNumber() == null ||
@@ -63,16 +63,50 @@ public class UserBusinessService {
             return ResponseFactory.failureResponse("Wrong Password");
         }
 
-        /* TODO: Create a session for this user
+        String sessionId = null;
         if(request.isRememberMe()){
-
+            if(request.getMacAddress() != null && !request.getMacAddress().isEmpty()) {
+                LocalDateTime expiry = LocalDateTime.now().plusDays(30);
+                String id = sessionDAO.createSessionId(new CreateUserSessionDTO(userEntity.getUserId(),request.getMacAddress(), expiry));
+                if(!id.isEmpty())
+                    sessionId = id;
+            }
         }
-        */
 
         // Update user status to ONLINE/AVAILABLE
         if(userEntity.getUserStatus() == UserStatus.OFFLINE){
             userEntity.setUserStatus(UserStatus.AVAILABLE);
-            userDAO.updateUserStatus(userEntity.getUserId(), UserStatus.AVAILABLE.toString());
+            userDAO.updateUserStatus(userEntity.getUserId(), UserStatus.AVAILABLE);
+        }
+
+        UserDTO userDto = UserMapper.INSTANCE.toUserDTO(userEntity);
+        return ResponseFactory.successResponse(new LoginResponse(userDto, sessionId), "Login successful");
+    }
+
+    public BaseResponse<UserDTO> loginWithTokenLogic(AutoLoginRequestDTO request) {
+
+        if (request == null ||
+                request.getMac_address() == null ||
+                 request.getSessionId() == null) {
+            return ResponseFactory.failureResponse("SessionId and MacAddress are required");
+        }
+        Optional<UserSessionEntity> session = sessionDAO.findById(request.getSessionId());
+
+        if (session.isEmpty() || !session.get().getExpiresAt().isAfter(LocalDateTime.now()) || !session.get().getMacAddress().equals(request.getMac_address())) {
+            return ResponseFactory.failureResponse("Invalid sessionId or mac address");
+        }
+
+        Optional<UserEntity> userOptional = userDAO.findById(session.get().getUserId());
+
+        if(userOptional.isEmpty()){
+            return ResponseFactory.failureResponse("user id does not exists");
+        }
+
+        UserEntity userEntity = userOptional.get();
+
+        if(userEntity.getUserStatus() == UserStatus.OFFLINE){
+            userEntity.setUserStatus(UserStatus.AVAILABLE);
+            userDAO.updateUserStatus(userEntity.getUserId(), UserStatus.AVAILABLE);
         }
 
         UserDTO userDto = UserMapper.INSTANCE.toUserDTO(userEntity);
@@ -153,7 +187,7 @@ public class UserBusinessService {
 
         userEntity.setPasswordHash(PasswordHasher.hash(request.getPassword()));
 
-        String picPath = uploadProfilePicture(request.getProfilePictureFile());
+        String picPath = PictureHelper.uploadProfilePicture(request.getProfilePictureFile());
 
         if (picPath != null && picPath.startsWith("Error")) {
             return ResponseFactory.failureResponse(picPath);
@@ -172,47 +206,68 @@ public class UserBusinessService {
         return ResponseFactory.successResponse(userDto,"Registration successful");
     }
 
-    private String uploadProfilePicture(File file) {
 
-        if (file == null) return null;
-
-        if (!file.exists() || !file.isFile()) {
-            return "Error: File not found";
+    public BaseResponse<Void> updateStatusLogic(UpdateStatusRequestDTO request)
+    {
+        if(request == null || request.getStatus() == null) {
+            return ResponseFactory.failureResponse("The new status is required");
         }
-
-        String fileName = file.getName();
-        String extension = "";
-        int i = fileName.lastIndexOf('.');
-
-        if (i > 0) {
-            extension = fileName.substring(i + 1).toLowerCase();
-        }
-
-        if (!extension.equals("png") && !extension.equals("jpg") && !extension.equals("jpeg")) {
-            return "Error: Invalid file extension. Only PNG, JPG, and JPEG allowed.";
-        }
-
-        if (file.length() > 2 * 1024 * 1024) {
-            return "Error: Profile picture too large (max 2 MB)";
-        }
-
-        try {
-            String newFileName = UUID.randomUUID() + "." + extension;
-            File destFile = new File(UPLOAD_DIR, newFileName);
-
-            try (InputStream fileInputStream = new FileInputStream(file);
-                 FileOutputStream fos = new FileOutputStream(destFile)) {
-                byte[] buffer = new byte[1024];
-                int bytesRead;
-                while ((bytesRead = fileInputStream.read(buffer)) != -1) {
-                    fos.write(buffer, 0, bytesRead);
-                }
-            }
-
-            return UPLOAD_DIR + "/" + newFileName;
-        } catch (Exception e) {
-            e.printStackTrace();
-            return "Error: Upload failed";
-        }
+        int userId = request.getUserId();
+        UserStatus status = request.getStatus();
+        if(userDAO.updateUserStatus(userId,status))
+            return ResponseFactory.successResponse(null,"Status updated");
+        else
+            return ResponseFactory.failureResponse("Failed to update the status");
     }
+
+    public BaseResponse<Void> updateUserDataLogic(UpdateUserDataRequestDTO request){
+        if(request == null) {
+            return ResponseFactory.failureResponse("Error");
+        }
+
+        if((request.getDisplayName() == null) && (request.getBio() == null) && (request.getProfilePicturePath() == null)){
+            return ResponseFactory.failureResponse("Invalid request format");
+        }
+
+        Optional<UserEntity> oUser = userDAO.findById(request.getUserId());
+        if(oUser.isEmpty()){
+            return ResponseFactory.failureResponse("This user is not found");
+        }
+
+        UserEntity user = oUser.get();
+        if(request.getDisplayName() != null)
+            user.setUserName(request.getDisplayName());
+        if(request.getBio() != null)
+            user.setBio(request.getBio());
+        if(request.getProfilePicturePath() != null)
+            user.setProfilePicturePath(request.getProfilePicturePath());
+
+        boolean isUpdated = userDAO.updateUserData(user);
+        if(!isUpdated){
+            return ResponseFactory.failureResponse("Database error");
+        }
+        return ResponseFactory.successResponse(null,"Data updated successfully");
+    }
+
+    public List<Integer> getFriendIds(int userId) {
+        return userDAO.getFriendsIdsById(userId);
+    }
+
+    public BaseResponse<UserDTO> findUserByIdLogic(int userId){
+        Optional<UserEntity> oUser = userDAO.findById(userId);
+
+        if(oUser.isEmpty()){
+            return ResponseFactory.failureResponse("User does not exist");
+        }
+
+        return ResponseFactory.successResponse(UserMapper.INSTANCE.toUserDTO(oUser.get()),
+                "Return the user successfully");
+    }
+    public BaseResponse<Boolean> destroySessionLogic(int sessionId)
+    {
+        boolean isSuccess = sessionDAO.deleteById(sessionId);
+        return isSuccess? ResponseFactory.successResponse(true,
+                "Session deleted successfully") : ResponseFactory.failureResponse("User does not exist");
+    }
+
 }

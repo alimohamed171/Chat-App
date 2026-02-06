@@ -5,10 +5,7 @@ import java.time.LocalDate;
 public class ValidationUtility {
 
     public static boolean isValidPhoneNumber(String phoneNumber) {
-        return phoneNumber != null
-                && phoneNumber.length() == 11
-                && phoneNumber.startsWith("01")
-                && phoneNumber.matches("\\d+"); // All digits
+        return phoneNumber != null && phoneNumber.matches("^01[0125][0-9]{8}$");
     }
 
     public static boolean isValidEmail(String email) {

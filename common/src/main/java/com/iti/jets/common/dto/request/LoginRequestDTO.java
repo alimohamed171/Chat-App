@@ -10,6 +10,7 @@ public class LoginRequestDTO implements Serializable {
     private String phoneNumber;
     private String password;
     private boolean rememberMe;
+    private String macAddress;
 
     public LoginRequestDTO() {}
 
@@ -17,6 +18,12 @@ public class LoginRequestDTO implements Serializable {
         this.phoneNumber = phoneNumber;
         this.password = password;
         this.rememberMe = rememberMe;
+    }
+    public LoginRequestDTO(String phoneNumber, String password, boolean rememberMe, String macAddress) {
+        this.phoneNumber = phoneNumber;
+        this.password = password;
+        this.rememberMe = rememberMe;
+        this.macAddress = macAddress;
     }
 
     public String getPhoneNumber() {
@@ -43,11 +50,21 @@ public class LoginRequestDTO implements Serializable {
         this.rememberMe = rememberMe;
     }
 
+    public String getMacAddress() {
+        return macAddress;
+    }
+
+    public void setMacAddress(String macAddress) {
+        this.macAddress = macAddress;
+    }
+
     @Override
     public String toString() {
         return "LoginRequestDTO{" +
                 "phoneNumber='" + phoneNumber + '\'' +
                 ", password='" + password + '\'' +
+                ", mac address='" + macAddress + '\'' +
+
                 ", rememberMe=" + rememberMe +
                 '}';
     }

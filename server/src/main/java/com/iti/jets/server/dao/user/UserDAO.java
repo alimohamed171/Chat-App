@@ -1,10 +1,13 @@
 package com.iti.jets.server.dao.user;
 
+import com.iti.jets.common.enums.UserStatus;
 import com.iti.jets.server.config.DBConnection;
-import com.iti.jets.server.model.entity.UserEntity;
 import com.iti.jets.server.mapper.ResultSetMapper;
+import com.iti.jets.server.model.entity.UserEntity;
 
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public class UserDAO implements IUserDAO{
@@ -100,21 +103,7 @@ public class UserDAO implements IUserDAO{
         }
 
         String sql = """
-                    SELECT
-                        user_id,
-                        phone_number,
-                        user_name,
-                        email,
-                        gender,
-                        country,
-                        date_of_birth,
-                        bio,
-                        profile_picture,
-                        user_status,
-                        is_appear_offline,
-                        is_chatbot_enabled
-                    FROM users
-                    WHERE user_id = ?
+                SELECT * FROM users WHERE user_id = ?
                 """;
 
         try (Connection con = DBConnection.getConnection();
@@ -184,7 +173,7 @@ public class UserDAO implements IUserDAO{
     }
 
     @Override
-    public boolean updateUserStatus(int userId, String status) {
+    public boolean updateUserStatus(int userId, UserStatus status) {
         if (userId < 0 || status == null) {
             return false;
         }
@@ -193,7 +182,7 @@ public class UserDAO implements IUserDAO{
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
-            stmt.setString(1, status);
+            stmt.setString(1, status.name());
             stmt.setInt(2, userId);
 
             int affectedRows = stmt.executeUpdate();
@@ -203,5 +192,53 @@ public class UserDAO implements IUserDAO{
             e.printStackTrace();
             return false;
         }
+    }
+
+    @Override
+    public boolean updateUserData(UserEntity user){
+        String sql = """
+           UPDATE users SET 
+           user_name = ?,
+           bio = ?,
+           profile_picture = ?
+           WHERE user_id = ?     
+           """;
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, user.getUserName());
+            stmt.setString(2, user.getBio());
+            stmt.setString(3, user.getProfilePicturePath());
+            stmt.setInt(4, user.getUserId());
+
+            return stmt.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    @Override
+    public List<Integer> getFriendsIdsById(int userId) {
+        String sql = """
+           select contact_user_id
+           from contacts 
+           where owner_id = ? and invitation_status = 'ACCEPTED'    
+           """;
+        List<Integer> friendIds = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, userId);
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                friendIds.add(rs.getInt(1));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return friendIds;
     }
 }

@@ -1,11 +1,22 @@
 package com.iti.jets.server.dao.contact;
 
+import com.iti.jets.server.model.entity.ContactEntity;
+import com.iti.jets.server.model.joins.ChatContact;
+
+import java.util.List;
 import java.util.Optional;
 
 public interface IContactDAO {
-    Optional<GetValidContactResponse> getValidUserById(GetValidContactRequest request);
 
-    Optional<Integer> addContact(AddContact request);
+    boolean addContact(ContactEntity contact);
 
-    Optional<Integer> acceptContact(AddContact request);
+    boolean updateContact(ContactEntity contact);
+
+    Optional<ContactEntity> findRelation(int ownerId, int contactUserId);
+
+    List<ContactEntity> findIncomingFriendRequests(int userId);
+
+    List<ChatContact> findChatContacts(int ownerId);
+
+    boolean createCategory(int ownerId, List<Integer> membersIds, String categoryName);
 }

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+
+<VBox prefHeight="314.0" prefWidth="341.0" style="-fx-background-color: linear-gradient(to bottom, #e8f8f8, #ffffff);;" styleClass="settings-container" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.profile.SettingsController">
+   <Separator prefWidth="200.0" />
+
+    <!-- Content Area -->
+    <VBox fx:id="profileTabContent" prefHeight="215.0" prefWidth="342.0" spacing="16" styleClass="settings-content">
+        <padding>
+            <Insets bottom="10.0" left="20.0" right="20.0" top="5.0" />
+        </padding>
+
+        <!-- Profile Avatar and Change Photo -->
+        <HBox alignment="CENTER_LEFT" spacing="16">
+         <StackPane prefHeight="80.0" prefWidth="98.0">
+            <children>
+                  <ImageView fx:id="settingsAvatarImage" fitHeight="80" fitWidth="80" preserveRatio="false">
+                      <clip>
+                          <Circle centerX="40" centerY="40" radius="40" />
+                      </clip>
+                  </ImageView>
+               <Label fx:id="settingsAvatar" />
+            </children>
+         </StackPane>
+            <Button onAction="#handleChangePhoto" styleClass="btn-secondary" text="📥   Change Photo" />
+         <VBox.margin>
+            <Insets top="15.0" />
+         </VBox.margin>
+        </HBox>
+
+        <!-- Display Name -->
+        <VBox spacing="6">
+            <Label styleClass="profile-label" text="Display Name" />
+            <TextField fx:id="displayNameField" promptText="Enter your display name" styleClass="text-input" />
+        </VBox>
+
+        <!-- Bio -->
+        <VBox spacing="6">
+            <Label styleClass="profile-label" text="Bio" />
+            <TextArea fx:id="bioField" prefRowCount="4" promptText="Tell others about yourself" styleClass="text-area-input" wrapText="true" />
+        </VBox>
+
+        <Region VBox.vgrow="ALWAYS" />
+    </VBox>
+
+    <!-- Bot Tab Content -->
+    <VBox fx:id="botTabContent" managed="false" spacing="16" styleClass="settings-content" visible="false">
+        <padding>
+            <Insets topRightBottomLeft="20" />
+        </padding>
+
+        <!-- Auto-Reply Bot -->
+        <HBox alignment="TOP_LEFT" spacing="12" styleClass="bot-option-box">
+            <padding>
+                <Insets topRightBottomLeft="12" />
+            </padding>
+            <Label style="-fx-font-size: 24px;" text="🤖" />
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" styleClass="profile-label" text="Auto-Reply Bot" />
+                <Label style="-fx-font-size: 12px;" styleClass="profile-label" text="Answer messages when you're away" />
+            </VBox>
+            <ToggleButton fx:id="autoReplyToggle" styleClass="toggle-switch" text="" />
+        </HBox>
+
+        <Region VBox.vgrow="ALWAYS" />
+    </VBox>
+
+    <!-- Buttons -->
+    <HBox alignment="CENTER_RIGHT" spacing="12" styleClass="settings-footer">
+        <padding>
+            <Insets bottom="10.0" left="20.0" right="20.0" top="10.0" />
+        </padding>
+        <Button onAction="#handleCancel" styleClass="btn-secondary" text="Cancel" />
+        <Button onAction="#handleSaveChanges" styleClass="btn-primary" text="Save Changes" />
+    </HBox>
+
+</VBox>

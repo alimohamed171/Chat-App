@@ -1,48 +1,38 @@
 package com.iti.jets.common.dto.response;
 
-import com.iti.jets.common.dto.model.ContactDTO;
+import com.iti.jets.common.enums.AddContactStatus;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.List;
 
 public class AddContactResponseDTO implements Serializable {
+
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private List<ContactDTO> addedContacts;
-    private List<String> failedContacts;
+    private String phoneNumber;
+    private AddContactStatus status;
+    private String message;
 
     public AddContactResponseDTO() {}
 
-    public AddContactResponseDTO(List<ContactDTO> addedContacts,
-                                 List<String> failedContacts) {
-
-        this.addedContacts = addedContacts;
-        this.failedContacts = failedContacts;
+    public AddContactResponseDTO(String phoneNumber,
+                               AddContactStatus status,
+                               String message) {
+        this.phoneNumber = phoneNumber;
+        this.status = status;
+        this.message = message;
     }
 
-    public List<ContactDTO> getAddedContacts() {
-        return addedContacts;
+    public String getPhoneNumber() {
+        return phoneNumber;
     }
 
-    public void setAddedContacts(List<ContactDTO> addedContacts) {
-        this.addedContacts = addedContacts;
+    public AddContactStatus getStatus() {
+        return status;
     }
 
-    public List<String> getFailedContacts() {
-        return failedContacts;
-    }
-
-    public void setFailedContacts(List<String> failedContacts) {
-        this.failedContacts = failedContacts;
-    }
-
-    @Override
-    public String toString() {
-        return "AddContactResponseDTO{" +
-                "addedContacts=" + addedContacts +
-                ", failedContacts=" + failedContacts +
-                '}';
+    public String getMessage() {
+        return message;
     }
 }

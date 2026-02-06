@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane styleClass="root-border-pane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.auth.SplashController">
+
+    <center>
+        <StackPane>
+            <!-- Gradient overlay for depth -->
+            <VBox styleClass="gradient-overlay" />
+
+            <!-- Main content -->
+            <VBox alignment="CENTER" spacing="0" styleClass="main-content">
+                <!-- Top spacing -->
+                <VBox VBox.vgrow="ALWAYS" />
+
+                <!-- Centered content container -->
+                <VBox alignment="CENTER" spacing="48" styleClass="content-container">
+
+                    <!-- Logo and Branding Section -->
+                    <VBox alignment="CENTER" spacing="10.0" styleClass="branding-section">
+                        <!-- Animated logo background -->
+                        <StackPane styleClass="logo-background">
+                            <VBox styleClass="radial-gradient-bg" />
+                            <Label styleClass="logo-emoji" text="✈">
+                                <padding>
+                                    <Insets top="15.0" />
+                                </padding>
+                            </Label>
+                        </StackPane>
+
+                        <!-- Brand name -->
+                        <Label styleClass="brand-name" text="JetChat" />
+
+                        <!-- Tagline -->
+                        <Label styleClass="tagline" text="Modern Messaging Platform" />
+                    </VBox>
+
+                    <!-- Action buttons section -->
+                    <VBox spacing="14" styleClass="buttons-section">
+
+                        <!-- Primary button - Continue as User -->
+                        <VBox prefHeight="160.0" prefWidth="230.0" spacing="0" styleClass="continue-card">
+                            <HBox alignment="CENTER_LEFT" spacing="20" styleClass="user-info-container">
+                                <Label styleClass="user-emoji" text="👤" />
+                                <VBox spacing="6" HBox.hgrow="ALWAYS">
+                                    <Label fx:id="userNameLabel" styleClass="user-name" text="John Doe" />
+                                </VBox>
+                            </HBox>
+                            <Button fx:id="continueButton" onAction="#handleContinueAsSavedUser" styleClass="continue-button" text="Continue" />
+                        </VBox>
+
+                        <!-- Divider with text -->
+                        <HBox alignment="CENTER" spacing="12" styleClass="divider-container">
+                            <VBox styleClass="divider-line" HBox.hgrow="ALWAYS" />
+                            <Label styleClass="divider-text" text="OR" />
+                            <VBox styleClass="divider-line" HBox.hgrow="ALWAYS" />
+                        </HBox>
+
+                        <!-- Secondary button - Login New Account -->
+                        <Button fx:id="loginNewBtn" onAction="#handleSwitchAccount" styleClass="login-new-button" text="Login with New Account" />
+                    </VBox>
+                </VBox>
+
+                <!-- Bottom spacing -->
+                <VBox VBox.vgrow="ALWAYS" />
+
+                <!-- Footer info -->
+                <HBox alignment="BOTTOM_CENTER" styleClass="footer-container" />
+            </VBox>
+        </StackPane>
+    </center>
+</BorderPane>

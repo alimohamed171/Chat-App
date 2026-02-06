@@ -1,0 +1,399 @@
+/* Add these styles to your existing CSS file */
+
+/* Group sender name in messages */
+.group-sender-name {
+    -fx-font-size: 11px;
+    -fx-text-fill: #666;
+    -fx-font-weight: bold;
+}
+
+/* Group chat header */
+.group-chat-header {
+    -fx-background-color: #4CAF50;
+    -fx-padding: 12px 16px;
+}
+
+/* Create group button */
+.create-group-button {
+    -fx-background-color: #4CAF50;
+    -fx-text-fill: white;
+    -fx-padding: 10px 20px;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.create-group-button:hover {
+    -fx-background-color: #45a049;
+}
+
+/* Tab buttons for contacts/groups/requests */
+.tab-active {
+    -fx-text-fill: #0ea5a4;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16;
+    -fx-border-color: #0ea5a4;
+    -fx-border-width: 0 0 2 0;
+    -fx-cursor: hand;
+}
+
+.tab-inactive {
+    -fx-text-fill: #6b7280;
+    -fx-font-size: 14px;
+    -fx-padding: 8 16;
+    -fx-cursor: hand;
+}
+
+.tab-inactive:hover {
+    -fx-text-fill: #0ea5a4;
+}
+
+/* Form elements in popup */
+.popup-overlay {
+    -fx-background-color: rgba(0, 0, 0, 0.35);
+}
+.popup-container {
+    -fx-background-color: linear-gradient(to bottom, #e8f8f8, #ffffff);
+    -fx-background-radius: 18;
+    -fx-padding: 24;
+
+    -fx-effect: dropshadow(
+        gaussian,
+        rgba(0, 0, 0, 0.25),
+        30,
+        0.3,
+        0,
+        10
+    );
+}
+
+.popup-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #333;
+}
+
+.form-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #555;
+}
+
+.form-input {
+    -fx-background-color: #f9fafb;
+    -fx-background-radius: 10;
+    -fx-padding: 12 14;
+    -fx-border-color: #e5e7eb;
+    -fx-border-width: 1.2;
+    -fx-border-radius: 10;
+
+    -fx-font-size: 13px;
+    -fx-text-fill: #1f2937;
+
+    -fx-prompt-text-fill: #9ca3af;
+}
+
+/* Hover (subtle, premium) */
+.form-input:hover {
+    -fx-border-color: #0ea5a4;
+    -fx-background-color: #ffffff;
+}
+
+/* Focused */
+.form-input:focused {
+    -fx-border-color: #0ea5a4;
+    -fx-border-width: 2;
+    -fx-background-color: #ffffff;
+
+    -fx-effect: dropshadow(
+        gaussian,
+        rgba(14,165,164,0.25),
+        6,
+        0.3,
+        0,
+        0
+    );
+}
+
+/* Primary and secondary buttons */
+.btn-primary {
+    -fx-background-color: #0ea5a4;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 12 24;
+    -fx-background-radius: 3;
+    -fx-cursor: hand;
+}
+
+/* Empty state styling */
+.empty-state-label {
+    -fx-font-size: 14px;
+    -fx-text-fill: #999;
+    -fx-padding: 20px;
+    -fx-text-alignment: center;
+}
+/* ===== ENHANCED CHECKBOX STYLES ===== */
+/* ===== MODERN BRAND CHECKBOX ===== */
+.modern-checkbox {
+    -fx-cursor: hand;
+}
+
+.modern-checkbox .box {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #d1d5db;
+    -fx-border-width: 2;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 3;
+}
+
+/* Hover */
+.modern-checkbox:hover .box {
+    -fx-border-color: #0ea5a4;
+    -fx-background-color: #f0fdfa;
+}
+
+/* Selected */
+.modern-checkbox:selected .box {
+    -fx-background-color: #0ea5a4;
+    -fx-border-color: #0ea5a4;
+}
+
+/* Check mark */
+.modern-checkbox:selected .mark {
+    -fx-background-color: white;
+    -fx-shape: "M 2 6 L 5 9 L 10 2";
+}
+
+/* Disabled */
+.modern-checkbox:disabled {
+    -fx-opacity: 0.5;
+}
+
+/* ===== CONTACT ROW STATES ===== */
+.contact-checkbox-item {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10;
+    -fx-cursor: hand;
+    -fx-transition: background-color 0.15s ease;
+
+}
+
+.contact-checkbox-item:hover {
+    -fx-background-color: #f0f9f9;
+}
+
+.contact-checkbox-item:selected {
+    -fx-background-color: #e8f8f8;
+    -fx-border-color: #0ea5a4;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+}
+
+/* ===== GROUP IMAGE CONTAINER ===== */
+.group-image-container {
+    -fx-background-color: #e8f8f8;
+    -fx-border-color: #0ea5a4;
+    -fx-border-width: 2;
+    -fx-border-style: dashed;
+    -fx-background-radius: 60;
+    -fx-border-radius: 60;
+}
+
+.group-image-container:hover {
+    -fx-background-color: #d1f0f0;
+    -fx-border-style: solid;
+}
+
+.upload-image-button {
+    -fx-background-color: #e8f8f8;
+    -fx-text-fill: #0ea5a4;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16;
+    -fx-background-radius: 6;
+    -fx-border-color: #0ea5a4;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+    -fx-cursor: hand;
+}
+
+.upload-image-button:hover {
+    -fx-background-color: #d1f0f0;
+}
+
+/* ===== GROUP INFO PANEL ===== */
+.group-info-panel {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 18, 0.3, 0, 6);
+}
+
+.group-info-header {
+    -fx-background-color: linear-gradient(to bottom, #e8f8f8, #ffffff);
+    -fx-border-color: #e5e7eb;
+    -fx-border-width: 0 0 1 0;
+}
+.avatar-ring {
+    -fx-border-color: #0ea5a4;
+    -fx-border-width: 3;
+    -fx-border-radius: 999;
+}
+
+
+.group-name-label {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1a1a1a;
+}
+
+.group-description-label {
+    -fx-font-size: 14px;
+    -fx-text-fill: #6b7280;
+    -fx-wrap-text: true;
+}
+
+.member-count-label {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0ea5a4;
+}
+
+/* ===== MEMBER LIST ===== */
+.member-item {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-padding: 12 16;
+    -fx-border-color: #e5e7eb;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.04), 6, 0.2, 0, 2);
+
+}
+
+.member-item:hover {
+    -fx-background-color: #f9fafb;
+    -fx-border-color: #0ea5a4;
+}
+
+.member-list-scroll {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.member-list-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* ===== ADMIN BADGE ===== */
+.admin-badge {
+    -fx-background-color: linear-gradient(to right, #0ea5a4, #14b8a6);
+    -fx-text-fill: white;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 10;
+    -fx-background-radius: 999;
+}
+
+
+/* ===== GROUP ACTION BUTTONS ===== */
+.edit-group-btn {
+    -fx-background-color: linear-gradient(to right, #0ea5a4, #14b8a6);
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 20;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+
+}
+
+.edit-group-btn:hover {
+    -fx-background-color: #0c8a89;
+}
+
+.leave-group-btn {
+    -fx-background-color: #fee2e2;
+    -fx-text-fill: #dc2626;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 20;
+    -fx-background-radius: 8;
+    -fx-border-color: #dc2626;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-cursor: hand;
+}
+
+.leave-group-btn:hover {
+    -fx-background-color: #fecaca;
+}
+
+.add-member-btn {
+     -fx-background-color: #ffffff;
+    -fx-text-fill: #0ea5a4;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 20;
+    -fx-background-radius: 8;
+    -fx-border-color: #0ea5a4;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 8;
+    -fx-cursor: hand;
+
+}
+
+.add-member-btn:hover {
+    -fx-background-color: #d1f0f0;
+}
+
+.remove-member-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #dc2626;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 12;
+    -fx-background-radius: 6;
+    -fx-border-color: #dc2626;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+    -fx-cursor: hand;
+}
+
+.remove-member-btn:hover {
+    -fx-background-color: #fee2e2;
+}
+
+/* ===== SELECTED COUNT LABEL ===== */
+.selected-count-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+/* ===== FILE CONTENT WRAPPER (for file messages) ===== */
+.file-content-wrapper {
+    -fx-background-color: #f9fafb;
+    -fx-background-radius: 8;
+    -fx-border-color: #e5e7eb;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+}
+
+.file-content-wrapper:hover {
+    -fx-background-color: #f3f4f6;
+}
+
+/* ===== GROUP HEADER IN CHAT ===== */
+.group-header-info-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #6b7280;
+    -fx-font-size: 16px;
+    -fx-cursor: hand;
+    -fx-padding: 8;
+}
+
+.group-header-info-btn:hover {
+    -fx-background-color: #f3f4f6;
+    -fx-background-radius: 50;
+}

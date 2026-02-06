@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox prefHeight="344.0" prefWidth="330.0" spacing="10" styleClass="notofication-container" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iti.jets.client.controller.profile.NotificationController">
+
+    <!-- Set proper padding -->
+    <padding>
+        <Insets bottom="10" left="10" right="10" top="10" />
+    </padding>
+
+    <!-- Example header -->
+    <HBox spacing="30.0">
+        <Label prefHeight="28.0" prefWidth="86.0" text="Notifications">
+         <font>
+            <Font name="System Bold" size="14.0" />
+         </font></Label>
+        <Button onAction="#handleClearNotifications" prefHeight="26.0" prefWidth="106.0" styleClass="clear-btn-not" text="&quot;Mark as read&quot;">
+         <font>
+            <Font size="13.0" />
+         </font></Button>
+    </HBox>
+   <Separator prefWidth="247.0" />
+
+    <!-- Notification items -->
+    <VBox fx:id="notificationList" spacing="5">
+        <!-- Individual notifications will be added dynamically -->
+    </VBox>
+
+</VBox>

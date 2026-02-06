@@ -7,24 +7,22 @@ public class UserSessionEntity {
     private int sessionId;
     private int userId;
     private String macAddress;
-    private LocalDateTime loginTime;
-    private LocalDateTime lastActivity;
-    private boolean online;
+    private LocalDateTime createdAt;
+    private LocalDateTime expiresAt;
 
     public UserSessionEntity() {
     }
 
     public UserSessionEntity(int sessionId, int userId,
                              String macAddress,
-                             LocalDateTime loginTime,
-                             LocalDateTime lastActivity,
-                             boolean online) {
+                             LocalDateTime createdAt,
+                             LocalDateTime expiresAt
+                             ) {
         this.sessionId = sessionId;
         this.userId = userId;
         this.macAddress = macAddress;
-        this.loginTime = loginTime;
-        this.lastActivity = lastActivity;
-        this.online = online;
+        this.createdAt = createdAt;
+        this.expiresAt = expiresAt;
     }
 
     public int getSessionId() {
@@ -51,29 +49,22 @@ public class UserSessionEntity {
         this.macAddress = macAddress;
     }
 
-    public LocalDateTime getLoginTime() {
-        return loginTime;
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
-    public void setLoginTime(LocalDateTime loginTime) {
-        this.loginTime = loginTime;
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 
-    public LocalDateTime getLastActivity() {
-        return lastActivity;
+    public LocalDateTime getExpiresAt() {
+        return expiresAt;
     }
 
-    public void setLastActivity(LocalDateTime lastActivity) {
-        this.lastActivity = lastActivity;
+    public void setExpiresAt(LocalDateTime expiresAt) {
+        this.expiresAt = expiresAt;
     }
 
-    public boolean isOnline() {
-        return online;
-    }
-
-    public void setOnline(boolean online) {
-        this.online = online;
-    }
 
     @Override
     public String toString() {
@@ -81,9 +72,8 @@ public class UserSessionEntity {
                 "sessionId=" + sessionId +
                 ", userId=" + userId +
                 ", macAddress='" + macAddress + '\'' +
-                ", loginTime=" + loginTime +
-                ", lastActivity=" + lastActivity +
-                ", online=" + online +
+                ", createdAt=" + createdAt +
+                ", expiresAt=" + expiresAt +
                 '}';
     }
 }
